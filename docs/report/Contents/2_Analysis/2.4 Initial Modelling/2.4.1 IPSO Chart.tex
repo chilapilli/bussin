@@ -1,0 +1,73 @@
+% chart of IPSOn with bullet poitns on how it is done 
+\subsection{Input, Processing, Storage and Output}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}} 
+\begin{longtable}{|L{0.47\linewidth}|L{0.47\linewidth}|}
+    \hline
+    \cellcolor{teal!80}\textcolor{white}{\textbf{User Input}} & \cellcolor{teal!80}\textcolor{white}{\textbf{Data Processing}} \\ \hline
+    \endfirsthead
+    \hline 
+    \rowcolor{teal!80} \multicolumn{2}{|c|}{{\textcolor{white}{\textbf{Continued from previous page}}}} \\ \hline
+    \endhead
+
+    \hline
+    \endfoot
+
+    \caption{\textbf{IPSO Chart, Bussin}}
+    \label{tab:ipso_chart}
+    \endlastfoot
+
+    \begin{itemize}[leftmargin=*, itemsep=1pt, topsep=0pt]
+        \item \textbf{Coordinates} (Latitude \& Longitude) or a \textbf{postcode} - supplied when the user opens the app 
+        \item \textbf{Bus Route Number} - supplied when the user searches for information about a particular bus route 
+    \end{itemize}
+    & 
+    \begin{itemize}[leftmargin=*, nosep, topsep=0pt]
+        \item $\textbf{Locality Information}^{I}$ - queried from APIs/ Databases
+        \item $\textbf{Regionality Information}^{II}$ - queried from APIs/ Databases
+        \item \textbf{Relevant local bus routes} - fetched and parsed from APIs
+        \item \textbf{Bus Live Locations} - fetched and parsed from APIs 
+        \item \textbf{Bus Timetables} - downloaded from APIs, the relevant timetables selected, processed and formatted
+    \end{itemize} \\ \hline
+    \rowcolor{olive!10}
+    \multicolumn{2}{|c|}{} \\[-1em] 
+    \hline
+
+    \rowcolor{teal!80} 
+    \textcolor{white}{\textbf{Data Storage}} & \textcolor{white}{\textbf{User Output}} \\ \hline
+    \begin{itemize}[leftmargin=*, nosep, topsep=0pt]
+        \item \textbf{Holiday Names} and \textbf{Dates} - updated dynamically as necessary. These are used to check against bus timetables to determine if a bus runs on a particular holiday.
+        \item \textbf{Locality Information} - updated periodically as necessary
+        \item \textbf{Bus Stop Points Information} - updated periodically as necessary 
+    \end{itemize}
+    &
+    \begin{itemize}[leftmargin=*, itemsep=0.5pt, topsep=0pt]
+        \item \textbf{Full bus timetables}
+        \item Indication of the \textbf{most relevant $\textbf{bus service}^{III}$}
+        \item \textbf{Closest bus stop }
+        \item \textbf{Live bus locations}, showing which bus stop the bus is closest to currently (e.g., \texttt{`Bus between Stop A and Stop B'})
+    \end{itemize} \\ \hline
+\end{longtable}
+\vspace{-40pt}
+\textcolor{darkgray!90}{\footnotesize
+\begin{longtable}{L{0.05\linewidth}L{0.9\linewidth}}
+    \textbf{I}  & Throughout this documentation, `\textbf{locality}' denotes a local area, such as a city, town, village, and any other settlement.\\
+    \textbf{II} & Throughout this documentation, `\textbf{regionality}' denotes a wider region, such as a county, a major city or territory. \textit{E.g., Buckinghamshire or the North of England}.\\
+    \textbf{III}& Throughout this documentation, `\textbf{bus service}' denotes a particular service that leaves the origin at a particular time. \textit{E.g., the service for route 84 leaving Stop A for Stop B at 12:32}.\\
+    \label{tab:footnotes}
+\end{longtable}
+}
+\vspace{-50pt}
+\subsubsection{User Input}
+My analysis of existing systems, including Google Maps (see Section \ref{fig:google_maps_route_page}) suggest that using the user's location as an \textcolor{olive}{\textbf{entry point}} reduces irrelevant data and improves the overall user experience. Therefore, my proposed solution require users to \thighlight{provide either their coordinates or a postcode before any searches}. From there, they will be prompted to enter a specific bus route, or select from a list of \textbf{only local} routes.
+
+This design would be able to deliver comprehensive, relevant information in a way that \textcolor{teal}{\textbf{does not overload the user}}.
+
+\subsubsection{Data Processing}
+This is the part where the majority of the application's logic takes place. As seen in the `Data Sources' section (Page \pageref{analysis:initial_modelling:data_sources}), algorithms is devised to parse each separate retrieved datasets into a user readable format, and link them together to provide additional insights such as the service deviation time (Page \pageref{analysis:formula_for_google_maps_arrival_predictions}). These include \rhighlight{tagging each bus vehicle to an entry in the timetable}, as well as \rhighlight{handling discrepancies between data sources} etc.
+
+\noindent \textit{For the user interface, a mock-up can be found on page \pageref{fig:initial_prototype:bus_info_page}.} \\ 
+\noindent \textit{For storage, a database schema can be found on page \pageref{design:database_schema}.}
+
+
+

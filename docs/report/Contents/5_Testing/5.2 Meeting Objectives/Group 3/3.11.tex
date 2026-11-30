@@ -1,0 +1,48 @@
+\testTitle{
+    29
+    }
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{0.12\linewidth}|>{\raggedright\arraybackslash}p{0.32\linewidth}|>{\raggedright\arraybackslash}p{0.24\linewidth}|>{\raggedright\arraybackslash}p{0.24\linewidth}|} 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test No.} & 
+            \newTest
+        & \cellcolor{teal!40}\textbf{Objective No.} & 
+            \testReq
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Purpose} & \multicolumn{3}{p{0.8\linewidth}|}{
+            Be able to update the dates of holiday relations automatically from APIs             
+        } \\ \hline 
+        \cellcolor{teal!40}\textbf{Test Type} & 
+        \multicolumn{3}{p{0.85\linewidth}|}{\cellcolor{olive!25}\textbf{Typical Data}}\\ 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test Data} & 
+            \multicolumn{3}{p{0.8\linewidth}|}{
+       Setting \texttt{DB\_STOP\_POINTS\_TABLE\_UPDATE\_INTERVAL\_INT\_IN\_DAYS} for each particular table in the database as \texttt{0}, we are able to force any tables to update.
+            }
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Expected Result} & 
+            \multicolumn{3}{p{0.8\linewidth}|}{
+        Database to be updated with logs printed out to console at real time
+            }
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Actual Result} & 
+            \multicolumn{3}{p{0.8\linewidth}|}{
+            As above
+            }
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Met} & 
+            \multicolumn{3}{p{0.8\linewidth}|}{
+            \met
+            }
+        \\ \hline
+    \end{tabular}
+\end{table}    
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images//Testing//Group 3/testing:grp3:3.12:updating_stop_points_table.png}
+\end{figure}
+
+The image above show situation when the database is not out of date. The terminal shows that the database was first updated \texttt{0 days ago} and no downloads were made from the API as seen by the absence of printed log statements.

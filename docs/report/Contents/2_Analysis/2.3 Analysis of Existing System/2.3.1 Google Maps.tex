@@ -1,0 +1,155 @@
+\subsection{Google Maps}\label{analysis:analysis_of_existing_systems:Google_Maps}
+
+Google Maps is the world’s largest route-planning service provider, with over 1 billion active users \cite{GoogleMapsStats} offering service in over 250 countries. It provides comprehensive coverage of traffic data across different regions, as well as providing live bus delay predictions and ETAs. 
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=1.00\linewidth]{Images/google_maps_route_page.png}
+    \captionsetup{fontsize=small, labelfont=bf, labelsep=period}
+    \caption{\textbf{Bus Route Information Page, Google Maps}}
+    \label{fig:google_maps_route_page}
+\end{figure}
+
+\subsubsection{Mathematical Model - Arrival Predictions Algorithm}\label{analysis:google_maps:eta}
+Considering how the travel distance in a bus journey is often \thighlight{not proportional} to the travel time, Google Map uses grid-based modelling to derive approximations to bus arrival times \cite{google_maps_ml}. Bus routes are divided into a collection of grids, and the travel time for each are computed based on factors including traffic and weather. Signals from users in these individual grid are also analysed to obtain an estimate travel time for each grid.
+
+The \thighlight{service deviation duration}, that is the number of minutes that a service is late or early by compared to its scheduled time of arrival, is given by
+
+\begin{equation}
+    t_{\text{deviation}} = \sum_{i=1}^{n} \left( w_i \cdot (t_{\text{journey}, i} + t_{\text{current}, i} - t_{\text{timetable}, i}) + h_i \cdot t_{\text{historical}, i} + r_i \cdot t_{\text{traffic}, i} \right)
+    \label{analysis:formula_for_google_maps_arrival_predictions}
+\end{equation}
+
+\noindent where: \vspace{-5pt}
+\begin{itemize}[itemsep=0.5pt, bottomsep=1pt]
+    \item \( t_{\text{journey}, i} \) is the \brhighlight{predicted journey time} for grid \(i\).
+    \item \( t_{\text{current}, i} \) is the \brhighlight{current delay factor} for grid \(i\).
+    \item \( t_{\text{timetable}, i} \) is the scheduled (timetabled) travel time for grid \(i\).
+    \item \( t_{\text{historical}, i} \) is the \brhighlight{historical delay factor} for grid \(i\) based on past data. This is often a weighted average of $t_{current, \space i}$ in the past 30 days.
+    \item \( t_{\text{traffic}, i} \) is the \brhighlight{real-time traffic delay factor} for grid \(i\).
+    \item \( w_i \) is the weight assigned to the \brhighlight{predicted journey time} and \brhighlight{current delay} for grid \(i\).
+    \item \( h_i \) is the weight assigned to the \brhighlight{historical delay factor} for grid \(i\).
+    \item \( r_i \) is the weight assigned to the \brhighlight{real-time traffic delay factor} for grid \(i\).
+    \item \( n \) is the total number of grids in the route.
+\end{itemize}
+
+These weights, such as $w_i$, $h_i$, $r_i$, are often determined by smoothing functions that assigns more weight to recent data, and \rhighlight{exponentially less} for older data.
+
+The use of \textcolor{olive}{\textbf{weights}} allow the algorithm to put more emphasis on more recent data or data collected during particular periods if it exhibits seasonal trends. Meanwhile, the current delay factor, $t_{current}$, is estimated using machine learning methods with neural networks based approaches \cite{lau2020google}. Despite having a remarkable percentage accuracy of over \textcolor{olive}{97\%}, this method demands substantial computational power and large, high quality historical datasets, which I would not have access to. 
+\\ 
+\keyFindingsBox{Prediction Mechanism Evaluation}{
+    \item Using grid-based approaches allows for generating accurate ETA estimations from vehicle location 
+    \item Limitations in available computational power and storage capacity means that I have to look for a more lightweight solution (i.e. machine learning is not my way out)
+}
+
+\subsubsection{User Interface Design}\label{analysis:subsection:user_interface_design}
+The user interface as shown in Figure \ref{fig:google_maps_route_page} uses prominent colours to create a \thighlight{strong contrast} to the white background, making important information such as bus route numbers stand out more. Different routes are rendered as buttons which, when clicked, direct the user to the page containing relevant information for that route. 
+
+Meanwhile, we can see that the application only shows one or two possible bus services I could take. Users are \brhighlight{unable to browse the whole bus timetable}, or look for a particular service leaving at a particular time. The claim made by Christy in the interview on page \pageref{analysis:interview transcript:Christy} is true.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.75\linewidth]{Contents//2_Analysis//2.3 Analysis of Existing System/searching_for_bus_routes.png}
+    \captionsetup{fontsize=small, labelfont=bf, labelsep=period}
+    \caption{\textbf{Searching for Bus Routes, Google Maps}}
+    \label{fig:bus_route_search_google_maps}
+\end{figure}
+
+Upon opening the app, Google Maps displays a map centred on the user's current location. Search results are customised for the local area, and route suggestions only include buses operating within that region. This allows for a cleaner, more compact interface for less information have to be displayed.
+
+However, the app \thighlight{lacks support users searching specific bus routes}, which would be inconvenient for users seeking to take a particular service.
+
+\keyFindingsBox{Design Language Evaluation}{
+    \item Employing contrasting colours could effectively communicate important information 
+    \item Choosing consistent colour scheme increases uniformity and consistency
+    \item Showing to users a smaller amount of information that is relevant is superior than bombarding them with excessive and irrelevant information
+}
+
+\subsubsection{System Flow Diagram}
+Figure \ref{fig:bus_lookup_flowchart} outlines a high-level overview of system flow of Google Maps.
+
+\begin{figure}[h]
+    \centering
+    \begin{tikzpicture}[node distance=1.9cm]
+
+        \tikzstyle{startstop} = [rectangle, rounded corners, minimum width=3.5cm, minimum height=1.2cm, text centered, draw=black, fill=blue!20, font=\sffamily]
+        \tikzstyle{process} = [rectangle, minimum width=1cm, minimum height=1.2cm, text centered, draw=black, fill=orange!30, font=\sffamily, text width=4cm]
+        \tikzstyle{decision} = [diamond, minimum width=3.8cm, minimum height=1cm, text centered, draw=black, fill=green!20, font=\sffamily, text width=4cm, aspect=2]
+        \tikzstyle{io} = [trapezium, trapezium left angle=70, trapezium right angle=110, 
+                  text width=4cm, minimum height=1.2cm, text centered, draw=black, fill=purple!20, font=\sffamily]
+        \tikzstyle{arrow} = [thick,->,>=stealth]
+
+        % Define nodes
+        \node (start) [startstop] {Search Route};
+        \node (input) [io, right of=start, xshift = 3.5cm] {Fetch user location \& establish server connection};
+        \node (searchBus) [process, right of=input, xshift= 4cm] {Determine relevant bus routes};
+        \node (fetchData) [process, below of=searchBus, xshift=0cm] {Relevant data filtered and returned to UI};
+        \node (checkDelay) [decision, left of=fetchData, yshift=-1cm, xshift=-3.7cm] {Does bus’s location match intended grid sections?};
+        \node (showDelay) [process, left of=checkDelay, xshift=-4.8cm, yshift=0cm] {Apply Arrival Predictions Algorithm};
+        \node (showOnTime) [process, below right of=checkDelay, yshift=0cm, xshift=4cm] {Show timetabled arrival time};
+        \node (end) [startstop, left of=showOnTime, xshift=-8cm] {End};
+
+        % Draw arrows
+        \draw [arrow] (start) -- (input);
+        \draw [arrow] (input) -- (searchBus);
+        \draw [arrow] (searchBus) -- (fetchData);
+        \draw [arrow] (fetchData) -- (checkDelay);
+        \draw [arrow] (checkDelay) -- node[anchor=south, xshift=0.1cm, yshift=0.2cm] {Yes} (showDelay);
+        \draw [arrow] (checkDelay) -- node[anchor=east, yshift=-0.2cm, xshift=0.2cm] {No} (showOnTime);
+        \draw [arrow] (showDelay) |- (end);
+        % \draw [arrow] (showOnTime) -- (end);
+        \draw [arrow] (showOnTime.south) |- ++(0, -0.3) -| (end.south);
+        
+
+    \end{tikzpicture}
+    \captionsetup{fontsize=small, labelfont=bf, labelsep=period}
+    \caption{\textbf{System Flowchart, Google Maps}}
+    \label{fig:bus_lookup_flowchart}
+\end{figure}
+
+\begin{itemize}[itemsep=0.5pt, bottomsep=1pt]
+    \item Google Maps uses the \blhighlight{user's location} as an \blhighlight{entry point} to the system. This ensures that only relevant information is displayed, avoiding to have to make the user \rhighlight{manually filter} through nationwide data to find the ones that matter to them.
+    \item Sources Transport Access Points Data, i.e., data about individual bus stops, from the \brhighlight{National Public Transport Access Node database (NaPTAN)} \cite{naptan}.
+    \item Employs a team of localised data managers for manually cleaning and verifying of data.
+    \item Uses a \thighlight{client-server model} and handles processing via Google Cloud Servers. This enables efficient querying even with low-performance hardware and poor internet connection.
+\end{itemize}
+
+\keyFindingsBox{System Flow Evaluation}{
+    \item Succeed in providing a restricted range of information with short query time through client-server scripting
+    \item Fail to provide full bus timetables, individual bus route information, and were unable to meet the needs of the end user as discovered in the interviews (see P.\pageref{analysis:interview transcript:Matei})
+}
+
+\subsubsection{Overall Evaluation and Takeaways}
+
+Whilst the design of Google Maps has its strengths which I could adopt in my proposed solution, it also has its own weaknesses which my proposed solution shall seek to address. These are summarised in Table \ref{tab:google_data_model_analysis}.
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}} 
+
+\begin{table}[H]
+    \centering
+    \caption{\textbf{Summary of Investigation Findings, Google Maps}}
+    \begin{tabular}{|L{0.15\linewidth}|L{0.8\linewidth}|}
+        \hline
+        \rowcolor{teal!80} 
+        \textcolor{white}{\textbf{Aspect}} & \textcolor{white}{\textbf{Details}} \\
+        \hline
+        \cellcolor{olive!10}{\textbf{Strengths}} & 
+        \begin{itemize}[leftmargin=*, topsep=0.6pt, itemsep=1pt]
+            \item \textbf{Clean User Interface}: 
+            Application provides strong visual contrasts with larger buttons, making it easy to navigate.
+            \item \textbf{Client-Server Model}: 
+            Using a server to process and filter data, returning only relevant data to the user interface, increasing efficiency and reduces query times.
+            \item \textbf{Regional Filters}: 
+            Allowing the user to provide their location ensures only pertinent data are searched and returned.
+        \end{itemize} \\
+        \hline
+        \cellcolor{olive!10}{\textbf{Weaknesses}} & 
+        \begin{itemize}[leftmargin=*, topsep=1pt, itemsep=1pt]
+            \item \textbf{Incomprehensive Data}: 
+            The intuitive interface comes at the cost of not providing all available data such as bus timetables. My solution should strike a balance by displaying full timetables defaulted to the most relevant one. Bus routes would only be shown to the user if they operate in the user's local region.
+        \end{itemize} \\
+        \hline
+    \end{tabular}
+    \label{tab:google_data_model_analysis}
+\end{table}
+

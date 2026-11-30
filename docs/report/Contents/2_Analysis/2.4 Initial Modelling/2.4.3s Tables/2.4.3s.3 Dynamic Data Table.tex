@@ -1,0 +1,32 @@
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}} % Custom column type for wrapping text
+
+
+\begin{table}[H]
+    \centering
+    \captionsetup{font=small, labelfont=bf, labelsep=period}
+    \caption{\textbf{Dynamic Data Information}}
+    \begin{tabular}{|L{2.2cm}|L{8.5cm}|L{3.5cm}|L{2cm}|}
+        \hline
+        \rowcolor{teal!80} 
+        \textcolor{white}{\textbf{Data}} & 
+        \textcolor{white}{\textbf{Attributes}} & 
+        \textcolor{white}{\textbf{Sources}} & 
+        \textcolor{white}{\textbf{API Key}} \\ \hline
+
+        \cellcolor{olive!10} \textbf{Bus Live Location} & 
+        \begin{itemize}[itemsep=0.3pt,leftmargin=*,topsep=0pt]
+            \item \textbf{recorded\_at\_time -} timestamp for which the bus location was recorded
+            \item \textbf{direction\_ref -} name of the direction the bus is travelling, e.g., \texttt{inbound}, \texttt{outbound} etc.
+            \item \textbf{published\_line\_name -} route number
+            \item \textbf{operator\_ref -} corresponds to the \texttt{noc} in Table \ref{tab:initial_prototyping:data_sources:on_demand_static_data_table}
+            \item \textbf{vehicle\_unique\_id -} a unique code used to identify the vehicle within the operator organisation, can be a number plate or often times a meaningless string of characters
+            \item \textbf{latitude \& longitude -} coordinate of where the bus is at when the dataset is recorded 
+            \item \textbf{origin\_ref \& destination\_ref -} Corresponds to \texttt{AtcoCode} (see Table \ref{tab:initial_prototyping:data_sources:off_demand_static_data_table}) of the origin and destination bus stop
+            \item \textbf{origin\_name \& destination\_name}
+        \end{itemize} &
+        \href{https://data.bus-data.dft.gov.uk}{Open Bus Data Service} \newline \newline \url{https://data.bus-data.dft.gov.uk} \newline \newline \textbf{Endpoint:} /api/v1/datafeed \newline \newline  \newline \newline An example dataset can be found at this \href{https://drive.google.com/file/d/10Rf1C21GYwIE_91AmiXWDt1fJCBZEuaX/view?usp=sharing}{Google Drive}. & 
+        \textbf{Required} \\ \hline
+    \end{tabular}
+    \label{tab:initial_prototyping:data_sources:dynamic_data_table}
+\end{table}
+

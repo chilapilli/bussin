@@ -1,0 +1,64 @@
+\codeBanner{
+    3.8
+            }{
+    Exception Handling
+            }{
+    Python
+            }{
+    microservices/Timetable\_Service/timetable\_parser.py
+            }   % req num, requirement name, language
+
+\begin{lstlisting}[language=Python]
+class TimetableParser:
+    ...
+    def parse_file(self, file_name: str) -> None:
+        try:
+            handler = Parser(file_name).parser() ...
+        except FileNotFoundError:
+            print(f"Error: File not found: {self.file_str}")
+        except ET.ParseError as e:
+            print(f"Error parsing XML: {e}")
+        except AttributeError as e:
+            print(f"Unable to parse XML file {self.file_str}: {e}")
+    ...
+class TimetableGenerator:
+    ...
+    def process_timetables(self) -> ...:
+        # get the valid services and the filename
+        valid_services = self._get_valid_services()
+        try:
+            selected_filename = valid_services['file_name']
+            selected_service_ids = valid_services['valid_services_ids']
+
+        except:
+            print('Timetable Parser: No valid services found')
+            return {}, {}
+
+        timetable_parser = TimetableParser(file_str=selected_filename)  # parse the valid file only
+        parsed_timetable = self._generate_timetables(parser=timetable_parser,
+                valid_service_ids=selected_service_ids)
+        return parsed_timetable, self.stop_points_dict
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cccccccccccc}
+% \hline
+\rowcolor{teal!40} 
+\textbf{M1} & \textbf{M2} & \textbf{M3} & 
+\textbf{M4} & \textbf{M5} & \textbf{M6} \\
+  &   &   & 
+    & \checkmark   &   \\
+\hline
+\rowcolor{teal!40} 
+\textbf{A1} & \textbf{A2} & \textbf{A3} & \textbf{A4} & 
+\textbf{A5} & \textbf{A6} & \textbf{A7} & \textbf{A8} & 
+\textbf{A9} & \textbf{A10} & \textbf{A11} & \textbf{A12} \\
+\hline
+    &   &   &   &   
+    &   &   &   &   
+    &   &   & \checkmark   \\
+\hline
+\end{tabular}
+\end{table}
+\raggedright

@@ -1,0 +1,61 @@
+\testTitle{
+    21
+    }
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{0.12\linewidth}|>{\raggedright\arraybackslash}p{0.32\linewidth}|>{\raggedright\arraybackslash}p{0.20\linewidth}|>{\raggedright\arraybackslash}p{0.28\linewidth}|} 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test No.} & 
+            \newTest
+        & \cellcolor{teal!40}\textbf{Objective No.} & 
+            \testReq
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Purpose} & \multicolumn{3}{p{0.72\linewidth}|}{
+        Be able to download a timetable dataset from an operator code (\texttt{noc}) and a \texttt{atco\_code}
+        } \\ \hline
+        \cellcolor{teal!40}\textbf{Test Type} & \cellcolor{olive!25}\textbf{Typical Data} & \cellcolor{olive!25}\textbf{Boundary Data} & \cellcolor{olive!25}\textbf{Erroneous Data} \\ 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test Data} & 
+            \texttt{atco\_code = 210} \& 
+            \texttt{operator\_noc = 'SULV'}
+        & 
+            \nav        % boundary test data 
+        & 
+            \texttt{atco\_code=None} \& 
+            \texttt{operator\_noc = 'test'}            
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Expected Result} & 
+
+            List of dictionary containing dataset information
+        & 
+            \nav
+        & 
+            Empty list \texttt{[]}
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Actual Result} & 
+            As above 
+        & 
+            \nav
+        & 
+            As above
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Met} & 
+            \met 
+        & 
+            \nav
+        & 
+            \met
+        \\ \hline
+    \end{tabular}
+\end{table}    
+
+\nded{21}
+
+After retrieving information from the API successfully, as seen by \texttt{Status Code: 200}, the dataset information are parsed and returned as a dictionary. The hyperlinks can then be stored and when a user selects a \texttt{lines} from the frontend, the url is called to download the corresponding timetable file onto the local directory and parsed. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images/Testing/Group 3/testing:grp3:3.3:retrieving_timetable_datasets_from_line_info_normal_erroneous.png}
+\end{figure}
+

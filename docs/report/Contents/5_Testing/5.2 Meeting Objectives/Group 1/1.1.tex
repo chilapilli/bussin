@@ -1,0 +1,70 @@
+\renewcommand{\arraystretch}{1.35}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{0.12\linewidth}|>{\raggedright\arraybackslash}p{0.26\linewidth}|>{\raggedright\arraybackslash}p{0.26\linewidth}|>{\raggedright\arraybackslash}p{0.26\linewidth}|} 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test No.} & 
+            \newTest
+        & \cellcolor{teal!40}\textbf{Objective No.} & 
+            \testReq
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Purpose} & \multicolumn{3}{p{0.72\linewidth}|}{
+            Should accept a postcode or coordinate pair from the frontend
+        } \\ \hline 
+        \cellcolor{teal!40}\textbf{Test Type} & \cellcolor{olive!25}\textbf{Typical Data} & \cellcolor{olive!25}\textbf{Boundary Data} & \cellcolor{olive!25}\textbf{Erroneous Data} \\ 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test Data} & 
+            \textbf{(1)} Valid postcode \texttt{AL1 1UJ} \& \textbf{(2)} A valid coordinate point \texttt{(53.4774, -2.309)}
+        &  
+            \nav Not applicable for postcodes and coordinates take discrete values, rather than a continuous range
+        &  
+            An erroneous postcode \texttt{'INVALID POST CODE'}
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Expected Result} & 
+            \texttt{Cell Barnes \& Manchester}
+        &  
+            \nav 
+        &  
+            Error message at console, along with a 'service unavailable' pop-up displayed at the frontend
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Actual Result} & 
+            As above 
+        & 
+            \nav
+        & 
+            As above
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Met} & 
+            \met 
+        & 
+           \nav
+        & 
+            \met 
+        \\ \hline
+    \end{tabular}
+\end{table}    
+
+\nd{1}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images//Testing//Group 1/testing:grp1:1.1:postcode.png}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images/Testing/Group 1/testing:grp1:1.1:lat_long.png}
+\end{figure}
+
+The right of the first image shows the Python console and we can see that the frontend query string \texttt{AL1 1UJ} is received at the backend.
+
+Similarly on the second image, the coordinate passed by the iOS operating system \texttt{(53.4774, -2.2309)} can be seen on the first line of the Python console.
+
+\ed{1}
+
+Our system relies an external API to retrieve postcode data. If a postcode is incorrect/ invalid, an error is triggered by the API and this is interpreted as an 'Invalid Postcode' by my backend. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images/Testing/Group 1/testing:grp1:1.1:invalid_postcode.png}
+\end{figure}
+The image shows that after the string \texttt{'INVALID POST CODE'} is queried, the error raised at \texttt{API Client} results with an error message displayed at the backend console, with the white 'Service Unavailable' pop-up displayed.

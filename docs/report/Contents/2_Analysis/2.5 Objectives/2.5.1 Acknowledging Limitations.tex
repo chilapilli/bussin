@@ -1,0 +1,37 @@
+% bullet pointed list of what cannot and will not be done 
+
+
+\subsection{Acknowledging Limitations}\label{analysis:Objectives:Achnowledging_Limitations}
+
+Whilst including as many useful features as possible would be the \thighlight{ultimate goal} and could certainly enhance the usefulness of my proposed application, this project is subjected to \textcolor{red}{\textbf{strict constraints}} that prevents them from being realised. 
+
+\subsubsection{Hardware Limitations}
+My `server' is merely a script running on my 2021 Macbook Air with $8$ GB of RAM and $256$ GB of storage. Given these limitations, it renders the storage and processing data \textcolor{teal}{\textbf{at velocity and volume}} impractical. Features that requiring significant computational or storage capacity, such as \textcolor{red}{\textbf{Bus ETA estimation}} (see Page \pageref{analysis:google_maps:eta}) and \textcolor{red}{\textbf{providing historic bus arrival records}} would have to be omitted. 
+
+
+\subsubsection{Data Sources Constraints}
+\label{subsec:data_sources_constraints}
+
+\textbf{My application could not exist without data.} As explained in the `\textcolor{teal}{\textbf{Data Sources}}' section (see Page \pageref{analysis:initial_modelling:data_sources}), there are no alternative means of obtaining relevant data without resorting to web-scraping, which would be a violation of most websites' terms of service.
+
+Given this constraint, we have no choice but to \textcolor{olive}{\textbf{`trust the source'}}, and interpret data, or the absence thereof, directly from APIs despite its inherent \textcolor{red}{\textbf{incompleteness}} and \textcolor{red}{\textbf{inconsistencies}}. This is especially true given that datasets are prepared directly by individual bus operators, many of whom are smaller in scale and lack the resources to manage such data feeds, often resulting in datasets that are either \textcolor{red}{\textbf{malformed}} or contain large amounts of \textcolor{red}{\textbf{missing values}}.
+
+\boxed{\textbf{This trade-off sacrifices:}}
+
+\begin{enumerate}[itemsep=1pt, topsep=0.5pt]
+    \item \textcolor{teal}{\textbf{Comprehensiveness}} - \textcolor{olive}{\textbf{Malformed datasets}} cannot be interpreted, potentially preventing their service from displaying properly in the application.
+    \item \textcolor{teal}{\textbf{Accuracy}} - The data might not always be updated in real-time, leading to discrepancies between timetables and actual service delivery. Errors in the dataset, such as \textcolor{red}{\textbf{outdated timetables}} or \textcolor{red}{\textbf{incorrect route information}}, would still have to be displayed to the user.
+    \item \textcolor{teal}{\textbf{Consistency}} - Bus companies providing data use different formats or standards, some legacy and some deprecated. Integrating these into a cohesive system and interpreting all of them is challenging and time-consuming. Thus, it must be accepted that occasional errors would arise in my application. Thus I would have to implement sufficient \textcolor{olive}{\textbf{checks}} and \textcolor{olive}{\textbf{allowances}} to handle such errors gracefully rather than allowing it to crashing.
+\end{enumerate}
+
+
+    
+
+\subsubsection{Practical Limitations}
+
+The complexity of this project must be significantly reduced to align with my \textcolor{teal}{\textbf{skill level}} and \textcolor{teal}{\textbf{time constraints}}. The application must be completed, fully documented, and tested by \textcolor{red}{\textbf{February}}.
+
+While coding up the user interface with \textcolor{olive}{\texttt{Python}} would be an \textcolor{olive}{\textbf{`easy fix'}} due to my familiarity with the language, it lacks the strong support for a modern UI and is not generally well-received. I would rather learn and put time into using specialised markup languages for mobile applications, such as \textcolor{teal}{\textbf{Kotlin}} or \textcolor{teal}{\textbf{Swift}}, rather than taking the shortcut by using \texttt{PyGame} or \texttt{Tkinter}.
+
+Although a cross-platform mobile application for all available platforms would be the \textcolor{teal}{\textbf{ultimate vision}}, my application will be designed exclusively for \textcolor{olive}{\textbf{iOS}}. This is because Apple's markup languages are relatively modern and provide more packages and functionalities, such as \textcolor{teal}{\textbf{Map Overlays}}, with much simpler implementation in fewer lines of code. I also have an iPhone, which means I could test it on my device.
+

@@ -1,0 +1,69 @@
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}} % Custom column type for wrapping text
+
+
+\begin{longtable}{|L{2.2cm}|L{8.5cm}|L{3.5cm}|L{2cm}|}
+    \caption{\textbf{Queried Static Data Information}} 
+    \label{tab:initial_prototyping:data_sources:on_demand_static_data_table} 
+    \hline
+    \rowcolor{teal!80} 
+    \cellcolor{teal!80} \textcolor{white}{\textbf{Data}} & 
+    \textcolor{white}{\textbf{Attributes}} & 
+    \textcolor{white}{\textbf{Sources}} & 
+    \textcolor{white}{\textbf{API Key}} \\ \hline
+    \endfirsthead
+
+    \multicolumn{4}{c}%
+    {{\bfseries \tablename\ \thetable{} -- \textbf{continued from previous page}}} \\
+    \hline
+    \rowcolor{teal!80} 
+    \textcolor{white}{\textbf{Data}} & 
+    \textcolor{white}{\textbf{Attributes}} & 
+    \textcolor{white}{\textbf{Sources}} & 
+    \textcolor{white}{\textbf{API Key}} \\ \hline
+    \endhead
+
+    \hline
+    \rowcolor{olive!5}\multicolumn{4}{|r|}{\textbf{Continued on next page}} \\ \hline
+    \endfoot
+
+    \hline
+    \endlastfoot
+
+    \cellcolor{olive!10} \textbf{Info of Bus Services operating within the Local Area} & 
+    \begin{itemize}[itemsep=0pt,leftmargin=*,topsep=0pt]
+        \item \textbf{dataset\_id -} unique numerical identifier (e.g., \texttt{15767}) for a particular dataset, which contains files for one or more bus service lines
+        \item \textbf{service\_lines -} all the routes that are contained within that dataset
+        \item \textbf{dataset\_url -} url to where the bus timetable dataset can be downloaded from 
+        \item \textbf{operator\_name - }name of the organisation/ company running the bus 
+        \item \textbf{national\_operator\_codes (noc) -} a four letter unique identifier for a particular operator, e.g., \texttt{SULV} for Sullivan Buses
+        \item \textbf{atco\_area\_code - } Identifier for a region - Corresponds to \textbf{AtcoAreaCode} in `Regionality Info'
+        \item \textbf{file\_format -} specifies whether the file at \texttt{dataset\_url} is \texttt{XML} or a \texttt{zipped} file 
+    \end{itemize} &
+    \href{https://data.bus-data.dft.gov.uk}{Open Bus Data Service} \newline \newline \url{https://data.bus-data.dft.gov.uk} \newline \newline \textbf{Endpoint:} \texttt{/timetable/} \texttt{dataset} & 
+    \textbf{Required} \\ \hline
+
+    \cellcolor{olive!10} \textbf{Location Info at a Postcode} & 
+    \begin{itemize}[itemsep=0.5pt,leftmargin=*,topsep=0pt]
+        \item \textbf{postcode}
+        \item \textbf{eastings \& northings}
+        \item \textbf{latitude \& longitude}
+        \item \textbf{region}
+    \end{itemize} &
+    \href{https://postcodes.io}{Postcodes.io} \newline \newline \url{http://api.postcodes.io} \newline \newline  \textbf{Endpoint:} \texttt{/postcodes} & 
+    \textbf{Not Required} \\ \hline
+
+    \cellcolor{olive!10} \textbf{Bus Timetables} & 
+    \begin{itemize}[itemsep=0.2pt,leftmargin=*,topsep=0pt]    
+        \item \textbf{journey\_pattern\_ref -} a segment of the bus route. A service consists of multiple journey patterns, each connecting several bus stops with a particular \texttt{run\_time} between every two 
+        \item \textbf{run\_time -} how long does it take for the bus to go from stop A to B
+        \item \textbf{departure\_time -} the time at which each service departs the origin (the first stop along the route)
+        \item \textbf{service\_ref -} an identifier for a service, i.e., a particular column in the timetable 
+        \item \textbf{operator\_code -} Corresponds to \texttt{operator\_noc} in Table \ref{design:data_sources:on_demand_static_data}
+        \item \textbf{line\_ref - } a particular bus route (i.e., one whole timetable)
+        \item \textbf{stop\_point\_ref \& stop\_name -} unique id and name for each bus stop
+        \item \textbf{latitude \& longitude - }optional data for the coordinate of each bus stop 
+        \item \textbf{timing\_status -} specifies whether each bus stop along the route is major/ minor
+    \end{itemize} &
+    \href{https://data.bus-data.dft.gov.uk}{Open Bus Data Service}\newline \newline \url{https://data.bus-data.dft.gov.uk/downloads/} \newline \newline \textbf{Endpoint:} \texttt{/timetable} \texttt{/dataset}& 
+    \textbf{Required} \\ \hline
+\end{longtable}

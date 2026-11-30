@@ -1,0 +1,21 @@
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}
+        \pie[
+            radius=3, % Size of the pie chart
+            text=legend, % Display labels in the legend
+            color={teal!40, blue!10, olive!10}, % Custom colors
+            explode={0, 0, 0.1}, % Explode the "Own a car" slice for emphasis
+            sum=auto, % Automatically calculate percentages
+            before number=\ , % Add a space before the percentage
+            after number=\% % Add a % sign after the percentage
+        ]{
+            5.5/Males not owning a car,
+            16.7/Females not owning a car,
+            78/Own a car
+        }
+    \end{tikzpicture}
+    \captionsetup{fontsize=small, labelfont=bf, labelsep=period}
+    \caption{\textbf{Car Ownership Distribution Among Young Adults}}
+    \label{fig:car_ownership_pie}
+\end{figure}

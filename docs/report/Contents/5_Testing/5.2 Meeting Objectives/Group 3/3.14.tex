@@ -1,0 +1,85 @@
+\testTitle{
+    32
+    }
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{0.12\linewidth}|>{\raggedright\arraybackslash}p{0.31\linewidth}|>{\raggedright\arraybackslash}p{0.18\linewidth}|>{\raggedright\arraybackslash}p{0.31\linewidth}|} 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test No.} & 
+            \newTest
+        & \cellcolor{teal!40}\textbf{Objective No.} & 
+            \testReq
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Purpose} & \multicolumn{3}{p{0.72\linewidth}|}{
+            Be able to detect and group a cluster of close-by stops into one.
+        } \\ \hline 
+        \cellcolor{teal!40}\textbf{Test Type} & \cellcolor{olive!25}\textbf{Typical Data} & \cellcolor{olive!25}\textbf{Boundary Data} & \cellcolor{olive!25}\textbf{Erroneous Data} \\ 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test Data} & 
+            \texttt{(51.735461, -0.313465)}
+        & 
+            \nav        % boundary test data 
+        & 
+            \texttt{(None, None)} \& \texttt{()}
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Expected Result} & 
+            A dictionary of all nearby stop points 
+        & 
+            \nav
+        & 
+            Empty dictionary with corresponding error message 
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Actual Result} & 
+            As above 
+        & 
+            \nav
+        & 
+            As above
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Met} & 
+            \met 
+        & 
+            \nav 
+        & 
+            \met 
+        \\ \hline
+    \end{tabular}
+\end{table}    
+
+
+\nded{33}
+
+The initial parts of the image follows from Test 24 where dictionaries are returned as timetables are parsed. Feeding this as in input into \texttt{StopLocatorAndTimetableSorter}, we are able to process it directly to extract the nearest stop groups as seen in the image below.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images/Testing/Group 3/testing:grp3:3.15:detecting_nearby_clusters_crashed.png}
+\end{figure}
+
+
+
+We see that the program failed on line \texttt{247}, where the coordinate \texttt{(None, None)} are passed in as a query to the \texttt{KDTree}. 
+
+\boxed{\textbf{Remedial Actions}}
+
+Additional statements added to check for \texttt{Nonetype} values and those of non \texttt{float} or \texttt{int} type is produced below:
+
+\begin{lstlisting}[language=Python, frame=single, rulecolor=\color{gray}, backgroundcolor=\color{white}, basicstyle=\ttfamily\footnotesize]
+def _get_closest_stop_group_info(self, user_coordinate) -> dict:
+    
+    if not user_coordinate:
+        print(f'User Coordinate {user_coordinate} is not a valid coordinate.')
+        return {}
+    if not all(isinstance(coord, (int, float)) for coord in user_coordinate):
+        print(f'User Coordinate {user_coordinate} is not a valid coordinate.')
+        return {}
+\end{lstlisting}
+
+This solution solves the problem and the result can be seen below. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images//Testing//Group 3/testing:grp3:3.15:detecting_nearby_clusters_fixed.png}
+\end{figure}
+

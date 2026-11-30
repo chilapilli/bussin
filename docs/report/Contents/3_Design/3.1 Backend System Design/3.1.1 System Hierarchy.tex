@@ -1,0 +1,60 @@
+\newtcolorbox{subobjectivebox}{
+    colback=subobjectivecolor,
+    colframe=green!50!white,
+    boxrule=0.5pt,
+    arc=4pt,
+    boxsep=10pt, % Increased padding between text and box boundary
+    left=6pt,   % Increased left padding
+    right=10pt,  % Increased right padding
+    top=6pt,    % Increased top padding
+    bottom=6pt  % Increased bottom padding
+}
+\section{System Hierarchy \& Design}\label{design:system_hierearchy}
+
+As mentioned on Page \pageref{analysis:objectives:objective_breakdown}, the system can be broken down into \textcolor{teal}{\textbf{four main feature groups}}, all of which \textbf{(i)} interact with the database \textbf{(ii)} make API calls \textbf{(iii)} handle client-server requests, and \textbf{(iv)} parse \texttt{XML}/\texttt{JSON} data albeit in slightly different ways.
+
+\input{Contents/3_Design/Flowcharts/chart:system_feature_groups}
+
+To allow for a modular structure, the system is implemented with a heavy use of \textcolor{olive}{\textbf{object-oriented programming}}. Figure \ref{chart:design:system_hierarchy_chart} shows the hierarchical relationship of different modules in my application, broken down by their utility groups. A \textbf{hybrid} of the \textcolor{orange}{\textbf{orchestrator}} and \textcolor{blue}{\textbf{assembler}} pattern \cite{bharadwaj2022orchestrator} is used for the system design. 
+\input{Contents/3_Design/Flowcharts/chart:system_hierearchy_chart}
+
+\subsubsection{The Orchestrator}
+
+An \textcolor{orange}{\textbf{orchestrator pattern}} is used to achieve each feature group by defining a submodule (i.e., a \texttt{ServiceEndpoint}) under the module \textcolor{orange}{\textbf{service}} (Figure \ref{chart:design:system_hierarchy_chart}) that act as the \textbf{`orchestrator'}. Meanwhile, modules that handles the underlying logic and processing are \textcolor{teal}{\textbf{scattered across different utility groups}} (e.g., \texttt{api\_endpoints} and \texttt{microservices}).
+
+The \texttt{ServiceEndpoint} \textcolor{orange}{\textbf{orchestrator}} instantiates instances of relevant submodules defined within each utility group. These submodules, distributed across various utility groups, function as \textcolor{blue}{\textbf{separate, independent layers}}, each of which have their own responsibility, but collectively contribute to the functionality of the whole feature group. The \textbf{orchestrator} is responsible for the \textcolor{teal}{\textbf{overall control, passing data}} from one layer to another. 
+
+\subsubsection{The Assembler}
+
+Meanwhile, the \texttt{Service} within each utility group act as the \textcolor{blue}{\textbf{assembler}}. It \textcolor{teal}{\textbf{abstracts away the detailed implementation}} of each individual service by \textbf{composing} relevant utility modules whilst applying its own, feature group specific algorithms to the data. This assembler manages data flow \textcolor{blue}{\textbf{within its individual layer}}, and ultimately passes the processed data back to the \textcolor{orange}{\textbf{orchestrator}}, which may route it to other layers, or return them to the frontend. 
+
+This approach allows me to \textcolor{teal}{\textbf{decouple common functionalities}} from individual feature groups while maintaining high code reusability. By using \textbf{orchestration} to handle \textbf{complex data flow} and \textbf{assemblers} to handle \textbf{feature-level logic}, the system remains modular, enabling agility and making future changes easier. Complex tasks, such as \texttt{getTimetable} can now be implemented in one line of code, achieving \blhighlight{high levels of information hiding and abstraction}.
+
+In addition, I would avoid using \textcolor{red}{\textbf{inheritance}} wherever possible, except in one instance (module \texttt{GeoNapTAN\_Locations under \texttt{api\_endpoints})} where it would make sense. This is done in part to maintain flexibility, aligning with the \textcolor{teal}{\textbf{Principle of Composition over Inheritance}}.
+
+\subsubsection{Example}
+For example, when the user requests a bus timetable, 
+
+\begin{enumerate}[itemsep=1pt, topsep=0pt]
+    \item \textcolor{olive}{\textbf{Receiving the data - }}the data arrives at the backend via the \texttt{app.py} file, which forwards it to the \texttt{TimetableServiceEndpoint}
+    \item \textcolor{olive}{\textbf{Orchestration - }} the \texttt{TimetableServiceEndpoint} routes the data to the \texttt{Timetable\_Service} submodule within the \texttt{api\_endpoints} utility group, where API calls are made and files are retrieved 
+    \item \textcolor{olive}{\textbf{Managing Data Flow - }}the orchestrator directs the files to the \texttt{timetable\_parser} module under the \texttt{microservice} utility group, where it \textcolor{blue}{\textbf{assembles}} submodules from \texttt{parser} and \texttt{database\_interactions} to retrieve and process the relevant data 
+    \item \textcolor{olive}{\textbf{Arbitration - }}the partially parsed data is returned to the \textcolor{orange}{\textbf{orchestrator}}, where it is checked to determine which layer(s) (e.g., \texttt{Timetable\_Service} under \texttt{determination}) to pass it to
+    \item \textcolor{olive}{\textbf{Returning the data - }}the fully processed data is passes back to the \textcolor{orange}{\textbf{orchestrator}}, which forwards it back to \texttt{app.py} file, where it exists the backend and returns to the frontend
+\end{enumerate}
+
+In summary, each module under a utility group implements \textcolor{blue}{\textbf{feature-specific operations}} on the data using \textcolor{teal}{\textbf{feature-independent, pure utility modules}} and also \textbf{composing}/ \textbf{assembling} other modules. The data flow between these are managed by the \textbf{orchestrator}.
+
+
+\subsubsection{Utility Components}
+
+\begin{subobjectivebox}
+\begin{itemize}[itemsep=1pt, topsep=0pt]
+    \item Calls from the backend for each feature are first routed to their corresponding \texttt{\textcolor{olive}{ServiceEndpoint}}.
+    \item All API calls would leave my system through \textcolor{teal}{\texttt{api\_client}}.
+    \item \texttt{\textcolor{olive}{XML}} and \texttt{\textcolor{olive}{JSON}} files retrieved at \textcolor{teal}{\texttt{api\_endpoints}} are first processed using the \texttt{\textcolor{olive}{Parser}} interface, where it is checked and passed to the most appropriate \texttt{\textcolor{olive}{Parser}} for that file type automatically.
+    \item All database interactions composed within any classes interact through the \texttt{\textcolor{red}{database\_connector}}'s interface.
+\end{itemize}
+\end{subobjectivebox}
+
+You may want to reference the file structure (see Page \pageref{section:design:file_structure}) to see how different modules relate to each other in greater detail.

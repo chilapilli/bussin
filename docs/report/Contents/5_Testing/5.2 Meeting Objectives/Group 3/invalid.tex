@@ -1,0 +1,64 @@
+% \testTitle{
+%     25
+%     }
+
+% \begin{table}[H]
+%     \centering
+%     \begin{tabular}{|p{0.12\linewidth}|>{\raggedright\arraybackslash}p{0.30\linewidth}|>{\raggedright\arraybackslash}p{0.26\linewidth}|>{\raggedright\arraybackslash}p{0.24\linewidth}|} 
+%         \hline 
+%         \cellcolor{teal!40}\textbf{Test No.} & 
+%             \newTest
+%         & \cellcolor{teal!40}\textbf{Objective No.} & 
+%             \testReq
+%         \\ \hline 
+%         \cellcolor{teal!40}\textbf{Purpose} & \multicolumn{3}{p{0.8\linewidth}|}{
+%             Be able to add adjacent elements in a list together in pairs and return a list of an even length
+%         } \\ \hline 
+%         \cellcolor{teal!40}\textbf{Test Type} & \cellcolor{olive!25}\textbf{Typical Data} & \cellcolor{olive!25}\textbf{Boundary Data} & \cellcolor{olive!25}\textbf{Erroneous Data} \\ 
+%         \hline 
+%         \cellcolor{teal!40}\textbf{Test Data} & 
+%             List with an \textbf{(1)} odd \texttt{[1, 2, 3, 4, 5]} \& \textbf{(2)} even number of elements \texttt{[8, 12, 19, 514, 4, 8]}
+%         & 
+%             List with \textbf{(1)} only 1 element \texttt{[1]} \& \textbf{(2)} no elements \texttt{[]}
+%         & 
+%             List with elements not of type \texttt{float} or \texttt{int} \texttt{['Apple', 'tree']}
+%         \\ \hline 
+%         \cellcolor{teal!40}\textbf{Expected Result} &   
+%             \textbf{(1)} \texttt{[3, 7, 5]} \& \textbf{(2)} \texttt{[20, 533, 12]}
+%         & 
+%             \textbf{(1)} List with the only element supplied \texttt{[1]} \& \textbf{(2)} an empty list \texttt{[]}
+%         & 
+%             Error message at terminal, with an empty list \texttt{[]} returned
+%         \\ \hline 
+%         \cellcolor{teal!40}\textbf{Actual Result} & 
+%             As above 
+%         & 
+%             As above
+%         & 
+%             As above
+%         \\ \hline 
+%         \cellcolor{teal!40}\textbf{Met} & 
+%             \met 
+%         & 
+%             \met 
+%         & 
+%             \met 
+%         \\ \hline
+%     \end{tabular}
+% \end{table}    
+
+% \ad{25}
+% \begin{figure}[H]
+%     \centering
+%     \includegraphics[width=1\linewidth]{Images//Testing//Group 3/testing:grp3:3.7:calculating_pairwise_sum.png}
+% \end{figure}
+
+% To illustrate with the first example, for the sequence \texttt{[1, 2, 3, 4, 5]}, the program
+
+% \begin{enumerate}
+%     \item Breaks it down as pairs: \texttt{[(1, 2), (3, 4)]}
+%     \item Sums each pair: \texttt{[3, 7]}
+%     \item Checks if the list is odd in length: \texttt{True}
+%     \item If it is odd in length, append the last element in the original list, else skip: \texttt{[3, 7, 5]}
+%     \item Outputs the list 
+% \end{enumerate}

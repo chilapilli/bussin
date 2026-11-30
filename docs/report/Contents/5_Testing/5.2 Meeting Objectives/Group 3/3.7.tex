@@ -1,0 +1,83 @@
+\testTitle{
+    25
+    }
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{0.12\linewidth}|>{\raggedright\arraybackslash}p{0.33\linewidth}|>{\raggedright\arraybackslash}p{0.20\linewidth}|>{\raggedright\arraybackslash}p{0.27\linewidth}|} 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test No.} & 
+            \newTest
+        & \cellcolor{teal!40}\textbf{Objective No.} & 
+            \testReq
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Purpose} & \multicolumn{3}{p{0.8\linewidth}|}{
+            Be able to compute the prefix sum (\pageref{section:design:algorithm:vector_prefix_sum_algorithm}) of a list recursively through divide-and-conquer
+        } \\ \hline 
+        \cellcolor{teal!40}\textbf{Test Type} & \cellcolor{olive!25}\textbf{Typical Data} & \cellcolor{olive!25}\textbf{Boundary Data} & \cellcolor{olive!25}\textbf{Erroneous Data} \\ 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test Data} & 
+            List with \textbf{(i)} odd length \textbf{(ii)} even length \textbf{(iii)} containing \texttt{timedelta} objects & \textbf{(i)} an empty list \textbf{(ii)} list with only one element & list containing objects that does not support addition 
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Expected Result} & 
+            \textbf{(1)} \texttt{[1, 3, 6, 10, 15]} \& \textbf{(2)} \texttt{[8, 20, 39, 553, 557, 565]}
+        & 
+            \textbf{(1)} \texttt{[1]} \& \textbf{(2)} Empty list \texttt{[]}
+        & 
+            Error message output, empty list returned
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Actual Result} & 
+            As above 
+        & 
+            \textcolor{red}{Program stuck in infinite loop}
+        & 
+            As above
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Met} & 
+            \met 
+        & 
+            \notMet
+        & 
+            \met 
+        \\ \hline
+    \end{tabular}
+\end{table}    
+
+\ad{26}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images//Testing//Group 3/testing:grp3:3.8:computing_prefix_sum_failure.png}
+\end{figure}
+
+
+Testing has revealed that the prefix sum algorithm failed for empty lists for no new threads can be generated with a list of zero elements.
+
+\boxed{\textbf{Remedial Actions}}
+
+Actions were taken to change the existing logic. The original line checking for the base case, where the length of the list equals 1, is changed as follows: 
+
+\begin{minipage}[]{0.48\linewidth}
+    \begin{lstlisting}[language=Python, frame=single, rulecolor=\color{gray}, backgroundcolor=\color{white}, basicstyle=\ttfamily\footnotesize, caption={Original Function}]
+def _prefix_sum_recursive(self, input_list) -> list:
+    ...
+    num_elements = len(input_list)
+    if num_elements == 1: 
+        return input_list 
+    \end{lstlisting}
+\end{minipage}
+\begin{minipage}[]{0.48\linewidth}
+    \begin{lstlisting}[language=Python, frame=single, rulecolor=\color{gray}, backgroundcolor=\color{white}, basicstyle=\ttfamily\footnotesize, caption={Function after base case is modified}]
+def _prefix_sum_recursive(self, input_list) -> list:
+    ...
+    num_elements = len(input_list)
+    if num_elements <= 1: 
+        return input_list 
+    \end{lstlisting}
+\end{minipage}
+
+This allows empty lists to be caught at the base case. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images//Testing//Group 3/testing:grp3:3.8:calculating_prefix_sum_fixed.png}
+\end{figure}

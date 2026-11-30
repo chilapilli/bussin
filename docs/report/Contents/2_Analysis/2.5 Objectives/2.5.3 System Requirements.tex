@@ -1,0 +1,61 @@
+\subsection{System Requirements}
+
+The table \ref{tab:analysis:system_requirements} outlines the requirements for running my application.
+
+\begin{table}[H]
+    \centering
+    \captionsetup{font=small, labelfont=bf, labelsep=period}
+    \caption{\textbf{System Requirements for Bussin Application}}
+    \begin{tabular}{|L{0.45\linewidth}|L{0.45\linewidth}|}
+        \hline
+        \rowcolor{teal!80} 
+        \textcolor{white}{\textbf{Client Requirements}} & 
+        \textcolor{white}{\textbf{Server Requirements}} \\ \hline
+
+        \begin{itemize}[itemsep=1pt,leftmargin=*,topsep=1pt]
+            \item iPhone 7 or later running \thighlight{iOS 13.1 or newer}
+            \item Stable internet connection (4G/LTE or WiFi)
+            \item Minimum storage: 30 MB free space for app installation
+        \end{itemize}
+        &
+        \begin{itemize}[itemsep=1pt,leftmargin=*,topsep=1pt]
+            \item Python 3.8 or later
+            \item HTTP server supporting \texttt{Flask} 
+            \item 6 GB RAM minimum, preferably at least 8 GB
+            \item 10 GB free disk space for storing temporary and \brhighlight{preloaded files}/ datasets in the \brhighlight{database}
+        \end{itemize} \\ \hline
+
+        \rowcolor{olive!10} \multicolumn{2}{|c|}{} \\ [-1em]  % Thin olive row
+        \hline
+
+        \rowcolor{teal!80} 
+        \textcolor{white}{\textbf{API Integration Requirements}} & 
+        \textcolor{white}{\textbf{Software Dependencies}} \\ \hline
+
+        \begin{itemize}[itemsep=1pt,leftmargin=*,topsep=1pt]
+            \item API Keys for \texttt{OBDS} \rhighlight{(Bus Live Locations/Timetables)}
+            \item API Keys for \texttt{DVLA} \rhighlight{(Vehicle Registration and Colour Information)}
+        \end{itemize}
+        &
+        \begin{itemize}[itemsep=0.5pt,leftmargin=*,topsep=1pt]
+            \item Python packages \rhighlight{`\texttt{requests}` and `\texttt{flask}` (Networking)}
+            \item Python packages `\texttt{pandas}` and `\texttt{xml.etree}` \rhighlight{(\texttt{JSON} and \texttt{XML} \texttt{parsing})}
+            \item Swift packages `\texttt{mapKit}` and `\texttt{URLSession}` \rhighlight{(Dynamic map rendering and networking)}
+        \end{itemize} \\ \hline
+
+        \rowcolor{olive!10} \multicolumn{2}{|c|}{} \\ [-1em] % Thin olive row
+        \hline
+
+        \rowcolor{teal!80} 
+        \multicolumn{2}{|c|}{\textcolor{white}{\textbf{Database Requirements}}} \\ \hline
+
+        \multicolumn{2}{|L{\dimexpr\linewidth-20\tabcolsep}|}{
+            \begin{itemize}[itemsep=1pt,topsep=1pt]
+                \item \texttt{MySQL} 8.0 or later for reliable and scalable data management
+                \item \blhighlight{Regular backups and replication setup} for fault tolerance to ensure data integrity
+            \end{itemize}
+        } \\ \hline
+    \end{tabular}
+    \label{tab:analysis:system_requirements}
+\end{table}
+

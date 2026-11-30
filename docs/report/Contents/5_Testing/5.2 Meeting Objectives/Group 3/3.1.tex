@@ -1,0 +1,65 @@
+\testTitle{
+    19
+    }
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{0.12\linewidth}|>{\raggedright\arraybackslash}p{0.43\linewidth}|>{\raggedright\arraybackslash}p{0.18\linewidth}|>{\raggedright\arraybackslash}p{0.19\linewidth}|} 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test No.} & 
+            \newTest
+        & \cellcolor{teal!40}\textbf{Objective No.} & 
+            \testReq
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Purpose} & \multicolumn{3}{p{0.72\linewidth}|}{
+        Be able to retrieve local bus routes information from an \texttt{atco\_code}        
+        } \\ \hline 
+        \cellcolor{teal!40}\textbf{Test Type} & \cellcolor{olive!25}\textbf{Typical Data} & \cellcolor{olive!25}\textbf{Boundary Data} & \cellcolor{olive!25}\textbf{Erroneous Data} \\ 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test Data} & 
+            \texttt{AtcoAreaCode = 210}
+        & 
+            \nav        % boundary test data 
+        & 
+            \texttt{AtcoAreaCode = None}              
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Expected Result} &   
+            Relevant list of dictionary containing \texttt{operator name} and identifier (\texttt{noc}), operating \texttt{lines}, download \texttt{url}, file \texttt{extension}
+        & 
+            \nav
+        & 
+            Empty List 
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Actual Result} & 
+            % actual result for normal data
+            As above 
+        & 
+            \nav
+        & 
+            As above
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Met} & 
+            \met 
+            % \notmet
+        & 
+           \nav
+        & 
+            \met 
+            % \notmet
+        \\ \hline
+    \end{tabular}
+\end{table}    
+
+\nd{19}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images//Testing//Group 3/testing:grp3:3.1:getting_local_timetable_datasets_info.png}
+\end{figure}
+
+The image above shows only a part of the output for brevity. Information regarding bus timetables are returned as a list of dictionaries, each specifying (i) \textit{the url and extension of the file} (ii) \textit{the bus operator name and noc (a unique identifier)} and (iii) \textit{lines that are contained within the dataset}.
+
+\ed{19}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images//Testing//Group 3/testing:grp3:3.1:getting_local_timetable_datasets_info_erroneous.png}
+\end{figure}

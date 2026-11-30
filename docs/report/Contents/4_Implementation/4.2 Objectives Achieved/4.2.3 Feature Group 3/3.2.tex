@@ -1,0 +1,71 @@
+\codeBanner{
+    3.2
+            }{
+    Retrieving Timetable Datasets from Dataset ID
+            }{
+    Python 
+            }{
+api\_endpoints/Timetable\_Service/TimetableServices.py 
+            }   % req num, requirement name, language
+
+
+\begin{lstlisting}[language=Python]
+class TimetableServices:
+    ...
+        def retrieve_datasets_info_by_dataset_id(self, dataset_id: str) -> list:
+        """Go to OBDS to get the URL & extension of the file "
+        :return: List of all file name of the downloaded dataset
+        """
+        handler = api_endpoints.api_client.APIClient(
+                    base_url=config.OBDS_BASE_URL)
+        response = handler.get(endpoint=f'{config.OBDS_TIMETABLE_
+            ENDPOINT_BY_DATASET_ID}{dataset_id}', ..., params=...)
+
+        try:
+            datasets_json = response.json()
+            return self.__extract_info_to_list(datasets_json=datasets_json,
+                    cols_list=['id', 'operatorName', 'noc', 'lines',
+                                  'url', 'extension', 'modified'],                      multiple_datasets=False)  # as only 1 dataset is returned 
+        except Exception as e: 
+            return []
+
+    def download_datasets_by_id(self, dataset_id: str) -> list:
+        """Download the file using URL & extension found in subroutine above
+        :return: List of all file names in the downloaded dataset -> to be passed to the microservice to determine the corresponding file"""
+
+        extension: str = self.__get_extension_by_dataset_id(dataset_id=dataset_id)
+        if not extension: 
+        return []
+
+        dataset_url = f'{config.DFT_BASE_URL}{config.DFT_TIMETABLE_BY_DATA_SET_ID_ENDPOINT}'
+        return self.download_datasets_by_url(dataset_url=dataset_url, 
+                                            extension=extension)  
+
+if __name__ == "__main__": # example code
+    handler = TimetableServices()
+    print(handler.retrieve_datasets_info_by_dataset_id(dataset_id='10481'))
+    print(handler.download_datasets_by_id(dataset_id='10481'))
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cccccccccccc}
+% \hline
+\rowcolor{teal!40} 
+\textbf{M1} & \textbf{M2} & \textbf{M3} & 
+\textbf{M4} & \textbf{M5} & \textbf{M6} \\
+  & \checkmark  &   & 
+    & \checkmark  &   \\
+\hline
+\rowcolor{teal!40} 
+\textbf{A1} & \textbf{A2} & \textbf{A3} & \textbf{A4} & 
+\textbf{A5} & \textbf{A6} & \textbf{A7} & \textbf{A8} & 
+\textbf{A9} & \textbf{A10} & \textbf{A11} & \textbf{A12} \\
+\hline
+    &   &   & \checkmark  &   
+    &   &   &   &   
+    & \checkmark  &   & \checkmark  \\
+\hline
+\end{tabular}
+\end{table}
+\raggedright

@@ -1,0 +1,156 @@
+\subsection{Bus Location Service} \label{design:section:bus_location_service}
+
+This feature group allows users to search for bus services that runs in the local area, and view real-time bus locations. A feature flowchart for this feature is shown in figure \ref{fig:design:searchBuses_flowchart}.
+
+\begin{figure}[h!]
+    \centering
+    \resizebox{\textwidth}{!}{
+        \begin{tikzpicture}[
+            node distance=2cm,
+            every node/.style={scale=0.6},
+            arrow/.style={thick,->,>=stealth},
+            async/.style={thick,dotted,->,>=stealth},
+        ]
+            % Main flow
+            \node (start) [startstop] {Search Bus Homepage Loads};
+            \node (getLocation) [process, right of=start, xshift=4cm] {Retrieve User Location as Coordinates};
+            \node (renderMap) [io, below of=getLocation] {Render Map at User Location};
+            
+            % Left branch - Bus Locations
+            \node (getBoundary) [process, below left of=renderMap, xshift=-2cm, yshift=-0.6cm] {Get Map's Boundary Box};
+            \node (getLocations) [process, below of=getBoundary] {API Call to Get All Buses\\Locations in the Box};
+            \node (displayBuses) [io, below of=getLocations] {Display Bus Locations on Map};
+            \node (mapChanged) [decision, below of=displayBuses, yshift=-0.3cm] {Map View Changed?};
+            \node (busIconButtonPress) [decision, below of=mapChanged, yshift=-0.9cm] {Bus Icon Pressed?};
+            
+            % Right branch - Bus Services
+            \node (getBuses) [subroutine, below right of=renderMap, xshift=2cm, yshift=-0.4cm] {\nodepart{two} Get All Bus Services in Local Region};
+            \node (textChange) [decision, below of=getBuses, yshift=-0.2cm] {Text Field Changed?};
+            \node (filterServices) [process, below of=textChange, yshift=-0.2cm] {Regex Filter Services};
+            \node (showButtons) [io, below of=filterServices] {Display Service Matches};
+            \node (buttonPress) [decision, below of=showButtons, yshift=-0.2cm] {Button Pressed?};
+            \node (timetable) [subroutine, below of=buttonPress] {\nodepart{two} Load Timetable};
+
+            \node (end) [startstop, below of=timetable] {End};
+
+                        % Main arrows
+            \draw [arrow] (start) -- (getLocation);
+            \draw [arrow] (getLocation) -- (renderMap);
+            
+            % Branch connections from renderMap
+            \draw [async] (renderMap) -| (getBoundary) node[near start, above] {async};
+            \draw [async] (renderMap) -| (getBuses) node[near start, above right] {async};
+            
+            % Left branch arrows
+            \draw [arrow] (getBoundary) -- (getLocations);
+            \draw [arrow] (getLocations) -- (displayBuses);
+            \draw [arrow] (displayBuses) -- (mapChanged);
+            \draw [arrow] (mapChanged) -| ++(-2,0) |- (getBoundary) node[near start, left] {Yes};
+            \draw [arrow] (mapChanged) -- (busIconButtonPress) node[near start, right] {No};
+            \draw [arrow] (busIconButtonPress.south) -- (timetable.west) node[near start, below]{Yes};
+            \draw [arrow] (busIconButtonPress.east) -| ++(0.5,0) |- (mapChanged.east) node[near start, left]{No};
+            
+            % Right branch arrows
+            \draw [arrow] (getBuses) -- (textChange);
+            \draw [arrow] (textChange) -- (filterServices) node[midway, above left, xshift=-0.8cm] {Yes};
+            \draw [arrow] (textChange.south east) -- ++(1,0) -- ++(0,1.0) -- ++(-1,0) -- (textChange.north east) node[midway, right, yshift=-1.8cm] {No};
+            \draw [arrow] (filterServices) -- (showButtons);
+            \draw [arrow] (showButtons) -- (buttonPress);
+            \draw [arrow] (buttonPress) -- (timetable) node[midway, above right, xshift=1.9cm] {Yes};
+            \draw [arrow] (timetable) -- (end);
+            
+        \end{tikzpicture}
+    }
+    \captionsetup{labelfont=bf, labelsep=period}
+    \caption{\textbf{Flowchart for Bus Route Search}}
+    \label{fig:design:searchBuses_flowchart}
+\end{figure}
+
+
+Logic for \textcolor{blue}{\textbf{regex filtering}}, dynamic icon rendering as well as managing UI elements are managed at the frontend whilst calling APIs and parsing API responses are managed at the backend. 
+
+\subsubsection{Fetching Bus Services in a Local Region}
+This feature, labelled as a subroutine in Figure \ref{fig:design:searchBuses_flowchart}, consists of multiple steps and are managed by different backend classes. To access bus timetables from the \texttt{\textcolor{teal}{OBDS}} API, we are required to supply an \texttt{\textcolor{olive}{AtcoAreaCode}}. 
+
+To obtain this \texttt{\textcolor{olive}{AtcoAreaCode}}, we refer back to the `Fetching Regionality Info' Section (see Page \pageref{analysis:fetching_regionality_info}). As the regionality dataset also contains this attribute, we must also return this code to the frontend when the regionality is retrieved as the user enters the system. There, it would be stored and passed for query when the user searches for local bus routes. 
+
+Once the right \texttt{\textcolor{olive}{AtcoAreaCode}} is supplied, the \texttt{\textcolor{teal}{OBDS}} API returns a \texttt{\textcolor{teal}{JSON}} object (see Page \pageref{design:data_sources:on_demand_static_data}) containing:
+\begin{itemize}[topsep=1pt, itemsep=0.5pt]
+    \item A list of \textbf{\textcolor{red}{bus operators}} operating in the specified region
+    \item A list of \textbf{\textcolor{red}{bus services they provide}}
+    \item A dataset \textbf{\textcolor{red}{id}}, \textbf{\textcolor{red}{type}}, and \textbf{\textcolor{red}{url}} 
+\end{itemize}
+
+After parsing the \texttt{\textcolor{teal}{JSON}}, our backend would return the data as a dictionary, where each key represents a \textbf{\textcolor{red}{bus route identifier}}, and its corresponding value provides details about the operator. We would need \texttt{\textcolor{olive}{operator\_noc}} again when we search for a timetable. An example of the backend response is shown below:
+
+
+\begin{lstlisting}[language=JSON]
+{
+  "S9": {
+    "operator_name": "Red Eagle",
+    "operator_noc": "REDE"
+  },
+  "SB1": {
+    "operator_name": "Arriva UK Bus",
+    "operator_noc": "WRAY"
+  }
+}
+\end{lstlisting}
+
+On the frontend, this data is mapped into the following pseudocode representation of the \texttt{Swift} Model, defined as \verb|BusRoute|:
+
+\begin{lstlisting}[language=JSON]
+STRUCTURE BusRoute: Identifiable, Equatable, Codable {
+    LET id: String // Composite ID as multiple bus routes can have the same lineId
+    LET lineId: String // Bus line ID, e.g., "1", "10", etc.
+    LET operatorName: String
+    LET operatorNoc: String
+
+    INITIALIZE(lineId: String, operatorName: String, operatorNoc: String) {
+        self.lineId = lineId
+        self.operatorName = operatorName
+        self.operatorNoc = operatorNoc
+        self.id = "\(lineId)-\(operatorNoc)" // Composite ID
+    }
+}
+\end{lstlisting}
+
+\paragraph{Mapping Process:} The backend \texttt{JSON} is then deserialised and processed by:
+
+\begin{enumerate}[topsep=1pt, itemsep=0.5pt]
+    \item The \texttt{JSON} response is fetched from the \texttt{OBDS} API.
+    \item The response is parsed into a dictionary where keys are bus route identifiers (e.g., \verb|"S9"|), and values are dictionaries containing operator information.
+    \item For each key-value pair, a \verb|BusRoute| instance is created:
+    \begin{itemize}[topsep=1pt, itemsep=0.5pt]
+        \item \verb|lineId| is set to the key (e.g., \verb|"S9"|).
+        \item \verb|operatorName| and \verb|operatorNoc| are extracted from the value.
+        \item \verb|id| is generated as a composite key by concatenating \verb|lineId| and \verb|operatorNoc|.
+    \end{itemize}
+\item The resulting array of \verb|BusRoute| objects is used to populate the user interface, shown in Figure~\ref{fig:design:scrollable_bus_route_results}, where each button is a \verb|BusRoute| struct.
+\end{enumerate}
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.25\linewidth]{Images/Design/design:scrollable_bus_route_results.jpeg}
+    \captionsetup{fontsize=small, labelfont=bf, labelsep=period}
+    \caption{\textbf{Bus Route Results, User Interface}}
+    \label{fig:design:scrollable_bus_route_results}
+\end{figure}
+
+Upon any change in entry at the text field, the following regular expression is used to search for matching patterns within the \verb|lineId| or \verb|operatorName| fields:
+\[
+\texttt{(?i)\textbackslash b(searchText)\textbackslash b}
+\]
+\begin{itemize}[itemsep=0.5pt, topsep=1pt]
+    \item \texttt{(?i)}: Enables case-insensitive matching.
+    \item \texttt{\textbackslash b}: Specifies a word boundary to match complete words.
+    \item \texttt{(searchText)}: Represents the dynamically provided input from the text field.
+\end{itemize}
+
+This regular expression filters bus routes by checking if the provided \verb|searchText| is a substring of either the \verb|lineId| or \verb|operatorName|. Routes that match the pattern are displayed in the user interface. Implementing this at the frontend allows users to search for bus routes more easily \textcolor{teal}{\textbf{without always having to enter the full, correct bus route number}} to search for their bus.
+
+Similar regular expressions, such as
+\[
+\texttt{\textasciicircum [A-Z]\{2\}\\d\{2\}[A-Z]\{3\}}
+\]
+are used to determine if the \texttt{vehicle\_unique\_id} from the timetable files returned corresponds to a valid UK number plate.

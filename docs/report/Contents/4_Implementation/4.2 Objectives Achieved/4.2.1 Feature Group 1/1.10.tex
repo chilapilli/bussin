@@ -1,0 +1,74 @@
+\codeBanner{
+    1.10
+            }{
+    Generations of KD Tree
+            }{
+    Python
+            }{
+    utils/LocationKDTree.py
+            }   % req num, requirement name, language
+
+\begin{lstlisting}[language=Python]
+class KDTreeNode:
+    def __init__(self, left, right, axis, point):
+        self.left, right = left, right
+        self.axis, point = axis, point
+
+class KDTree:
+    def __init__(self, points):... self.root = self._build_tree(points)
+
+    def _build_tree(self, points, depth=0):...
+        if not points: return None
+        num_dim = len(points[0])
+        axis = depth % num_dim  # alternates between dimensions
+        points = quick_sort(points, key=lambda point: point[axis])
+        median = len(points) // 2 # find median to make a balanced tree
+
+        return KDTreeNode(... # use recursion 
+            left=self._build_tree(points[:median], depth + 1),
+            right=self._build_tree(points[median + 1:], depth + 1))
+
+    def query(self, coordinate_to_search_from: tuple, k): 
+        """Find  k nearest neighbors to coordinate_to_search_from with recursive depth-first search"""
+        max_heap = KDTreePriorityQueue(k=k, coordinate_to_search_nearest
+                        _neighbors=coordinate_to_search_from)
+
+        def search(node):
+            if node is None: return None
+            max_heap.enQueue(node.point)
+            axis = node.axis
+
+            if coordinate_to_search_from[axis] < node.point[axis]:
+                search(node.left)
+                if (coordinate_to_search_from[axis] - node.point[axis]) ** 2 > 
+                    max_heap.get_first_coordinate_on_queue():
+                    search(node.right) # Check if need to search the other side
+            else: search(node.right)... # recursion
+        search(self.root)
+
+        nearest_points_dict = max_heap.get_queue()
+        return nearest_points_dict
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cccccccccccc}
+% \hline
+\rowcolor{teal!40} 
+\textbf{M1} & \textbf{M2} & \textbf{M3} & 
+\textbf{M4} & \textbf{M5} & \textbf{M6} \\
+  & \checkmark  &   & 
+    & \checkmark  &   \\
+\hline
+\rowcolor{teal!40} 
+\textbf{A1} & \textbf{A2} & \textbf{A3} & \textbf{A4} & 
+\textbf{A5} & \textbf{A6} & \textbf{A7} & \textbf{A8} & 
+\textbf{A9} & \textbf{A10} & \textbf{A11} & \textbf{A12} \\
+\hline
+    &   & \checkmark  & \checkmark  &   
+    &   & \checkmark  &   &  \checkmark 
+    & \checkmark  &   &   \\
+\hline
+\end{tabular}
+\end{table}
+\raggedright

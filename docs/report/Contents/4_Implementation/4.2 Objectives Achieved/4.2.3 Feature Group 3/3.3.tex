@@ -1,0 +1,65 @@
+\codeBanner{
+    3.3
+            }{
+    Retrieving Timetable Datasets from Line Information
+            }{
+    Python
+            }{  api\_endpoints/Timetable\_Service/TimetableServices.py 
+            }   % req num, requirement name, language
+
+\begin{lstlisting}[language=Python]
+class TimetableServices:
+    ...
+    def retrieve_datasets_info_by_noc_and_operator(self, atco_code: int = None, operator_noc: str = None) -> list:
+        """Calls OBDS API to retrieve dataset info by atcoCode & operator_noc"""
+        ...
+        params_dict = {'adminArea': atco_code,
+            'noc': operator_noc.upper() if operator_noc is not None else None}
+
+        params_dict.update(self.default_params_dict)
+        params_dict = {key: value for key, value in params_dict.items() if params_dict[key] is not None}
+        ...
+        bods_handler = api_endpoints.api_client.APIClient(
+                        base_url=config.OBDS_BASE_URL)
+        response: requests.Response = bods_handler.get(
+            endpoint=config.OBDS_TIMETABLE_ENDPOINT_BY_QUERY,
+            params=params_dict)
+
+        try:  # convert response to json
+            datasets_json = response.json()
+            return self.__extract_info_to_list(datasets_json=datasets_json,
+                cols_list=['id', 'operatorName', 'noc','lines', 
+                'url', 'extension','modified'], multiple_datasets=True) 
+                
+        except Exception as e:
+            return []
+
+if __name__ == '__main__': # example code 
+    handler = TimetableServices()
+    print(handler.retrieve_datasets_info_by_noc_and_operator(atco_code=210, ...))
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cccccccccccc}
+% \hline
+\rowcolor{teal!40} 
+\textbf{M1} & \textbf{M2} & \textbf{M3} & 
+\textbf{M4} & \textbf{M5} & \textbf{M6} \\
+  & \checkmark  &   & 
+    & \checkmark  &   \\
+\hline
+\rowcolor{teal!40} 
+\textbf{A1} & \textbf{A2} & \textbf{A3} & \textbf{A4} & 
+\textbf{A5} & \textbf{A6} & \textbf{A7} & \textbf{A8} & 
+\textbf{A9} & \textbf{A10} & \textbf{A11} & \textbf{A12} \\
+\hline
+    &   &   &   &   
+    &   &   &   &   
+    & \checkmark  &   &  \checkmark \\
+\hline
+\end{tabular}
+\end{table}
+\raggedright
+
+

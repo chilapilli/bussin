@@ -1,0 +1,109 @@
+\codeBanner{
+    3.11
+            }{
+    Maintaining Dates-of-Holidays Relation
+            }{
+    Python 
+            }{
+determination/Timetable\_Service/OperatingDaysChecker.py
+            }   % req num, requirement name, language
+
+
+\begin{lstlisting}[language=Python]
+class OperatingDaysChecker:
+
+    def __init__(self, date: datetime) -> None:
+        """Establishes connection to db & and creates table if nalready exist"""
+
+        self.__holiday_table_attributes_dict = {
+            self.__holiday_table_holiday_name_column_name: 'VARCHAR (80) PRIMARY KEY',
+            self.__holiday_table_description_column_name: 'VARCHAR (120)'} ...
+        self.__holiday_dates_table_attributes_dict = {
+            self.__holiday_dates_table_date_column_name: 'DATE NOT NULL',
+            self.__holiday_dates_table_date_id_column_name: 'INT PRIMARY KEY AUTO_INCREMENT'} ...
+        self.__holiday_dates_link_table_additional_sql_clause = f"
+        PRIMARY KEY(date_id,{self...})
+        FOREIGN KEY ({self.__holiday_dates_link_table_date_id_column_name}) REFERENCES {self.__holiday_dates_table_name ({self.__holiday_dates_table_date_id_column_name}) ON DELETE CASCADE FOREIGN KEY ({self.__holiday_dates_link_table_holiday_name_ column_name}) REFERENCES {self.__holiday_table_name}({self.__holiday_table_holiday_ name_column_name}) ON DELETE CASCADE"
+        self.__create_table_if_not_exists()
+
+    def __is_update_required(self) -> bool:
+        """Checks if DB needs to be updated with the latest list of public holidays"""...
+        table_empty = self.__is_table_empty(table_name=self.__holiday_table_name) ...
+        if table_empty: return True  
+        ...
+        self.db_cursor_check = db_connector.DB(db_name=config.DB_NAME)
+        timestamp = self.db_cursor_check.get_write_timestamp(table_str=self...)
+
+        if timestamp == None: return False # as it is written in the last thread
+        return (...).days > config.DB_HOLIDAY_INFO_TABLE_UPDATE_INTERVAL_INT_IN_DAYS
+
+    def __is_table_empty(self, table_name: str) -> bool:
+        ... return self.db_cursor_check.is_table_empty(table_str=table_name)
+
+    def __get_holiday_updates(self) -> None:
+        """Calls Gov.UK API to fetch the latest list of public holidays
+        Deletes existing tables in DB and updates the database with the latest list of public holidays""" 
+        ... self.__remove_tables_from_database()  # remove the existing tables
+        self.__create_table_if_not_exists()  # create the tables again
+        self.__write_json_to_database(holidays_dict=holidays_dict) 
+
+    def __create_table_if_not_exists(self) -> None:
+        """Creates the tables in the database if they do not already exist"""
+        
+        self.db_cursor = db_connector.DB(db_name=config.DB_NAME)
+        self.db_cursor.create_table(table_str=self.__holiday_table_name,
+            attributes_types_dict=self.__holiday_table_attributes_dict)
+        ...
+        self.db_cursor.create_table(
+            table_str=self.__holiday_dates_table_name,
+            attributes_types_dict=self.__holiday_dates_table_attributes_dict)
+        self.db_cursor.create_table(table_str=self.__holiday_dates_link_table_name,
+            attributes_types_dict=self.__holiday_dates_link_table_attributes_dict,
+            additional_SQL_clause=
+                self.__holiday_dates_link_table_additional_sql_clause)  # link table
+
+    def __fetch_holiday_from_api(self) -> dict:
+        """Fetches the list of public holidays from the Gov.UK API"""
+        handler = api_client.APIClient(base_url=config.GOV_UK_API_BASE_URL)
+        try:
+            holiday_api_response = handler.get(endpoint=config.GOV_UK_HOLIDAYS_API_ENDPOINT)
+        except:... else: ... return holiday_json
+
+    def __write_json_to_database(self, holidays_dict: dict) -> None:
+        """Writes dict of list of public holidays to db HANDLING LINK TABLES"""
+        for holiday_name, holiday_dates_list in holidays_dict.items():
+            self.db_cursor.add_record(...)
+            ...
+            for date_str in holiday_dates_list:
+                self.db_cursor.add_record(...)
+                date_id = self.db_cursor.get_last_insert_id(...)  
+            self.db_cursor.add_record(...)  # populate link table with previous index
+
+    def __remove_tables_from_database(self) -> None:
+        """Removes all the associated tables from the database""" ...
+        self.db_cursor.delete_table(table_str=self.__holiday_table_name) ...
+        self.db_cursor.delete_table(table_str=self.__holiday_dates_table_name)
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cccccccccccc}
+% \hline
+\rowcolor{teal!40} 
+\textbf{M1} & \textbf{M2} & \textbf{M3} & 
+\textbf{M4} & \textbf{M5} & \textbf{M6} \\
+\checkmark  &   &   & 
+    & \checkmark   &   \\
+\hline
+\rowcolor{teal!40} 
+\textbf{A1} & \textbf{A2} & \textbf{A3} & \textbf{A4} & 
+\textbf{A5} & \textbf{A6} & \textbf{A7} & \textbf{A8} & 
+\textbf{A9} & \textbf{A10} & \textbf{A11} & \textbf{A12} \\
+\hline
+  \checkmark   &   &   &   &   
+    &   &   & \checkmark   &   
+    &   &   & \checkmark   \\
+\hline
+\end{tabular}
+\end{table}
+\raggedright

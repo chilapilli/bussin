@@ -1,0 +1,78 @@
+\codeBanner{
+    3.10
+            }{
+    Determine Dates of Holidays 
+            }{
+    Python 
+            }{
+    determination/Timetable\_Service/OperatingDaysChecker.py
+            }   % req num, requirement name, language
+
+
+\begin{lstlisting}[language=Python]
+class OperatingDaysChecker:
+    """Determines if given day is an operating day"""
+    def operates_on_the_day(self, holiday_names_list, operating_day_list):
+        """Determines if the service operates on the day given in __init__"""
+        is_not_public_holiday = self.is_not_public_holiday(
+                    holiday_names_list=holiday_names_list)
+        is_operating_day = self.is_operating_day(
+                    operating_day_list=operating_day_list)
+        return is_not_public_holiday and is_operating_day
+
+    def is_not_public_holiday(self, holiday_names_list: List[AnyStr]) -> bool:
+        """Determines if the date given in __init__ is a public holiday"""
+        for holiday_name in holiday_names_list:
+            holiday_days: List[datetime] = self.__get_holiday_dates_from_
+                        database(holiday_name=holiday_name)  # as [<datetime>]
+            holiday_days_list.extend(holiday_days)
+        return self.date.date() not in holiday_days_list 
+
+    def is_operating_day(self, operating_day_list: list) -> bool:
+        """Checks if the date given in __init__ is an operating day"""
+        DAYS_OF_WEEK_LIST = ["monday", "tuesday", ..."sunday"]
+        if not operating_day_list: return False 
+        operating_day_list = [day.lower().strip() for day in operating_day_list]  
+        ...
+        return today_weekday_name in operating_day_list
+
+    def __get_holiday_dates_from_database(self, holiday_name: str) -> List[...]:
+        """Retrieves the dates of a given holiday from the database"""...
+        try:
+            holiday_dates_list_of_dict = self.db_cursor.get_rows_by_sql_command(
+                table_str=f'{self.__holiday_dates_table_name}, 
+                            {self.__holiday_dates_link_table_name}',
+                col_list=[self.__holiday_dates_table_date_column_name],
+                sql_where_clause=
+            f"WHERE {self.__holiday_dates_table_name}.
+            {self.__holiday_dates_table_date_id_column_name} "
+            f"= {self.__holiday_dates_link_table_name}.
+            {self.__holiday_dates_link_table_date_id_column_name} "
+            f"AND {self.__holiday_dates_link_table_name}.
+            {self.__holiday_dates_link_table_holiday_name_column_name} =        
+                '{holiday_name}'")...
+        return holiday_dates_list
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cccccccccccc}
+% \hline
+\rowcolor{teal!40} 
+\textbf{M1} & \textbf{M2} & \textbf{M3} & 
+\textbf{M4} & \textbf{M5} & \textbf{M6} \\
+\checkmark  & \checkmark   &   & 
+    & \checkmark   &   \\
+\hline
+\rowcolor{teal!40} 
+\textbf{A1} & \textbf{A2} & \textbf{A3} & \textbf{A4} & 
+\textbf{A5} & \textbf{A6} & \textbf{A7} & \textbf{A8} & 
+\textbf{A9} & \textbf{A10} & \textbf{A11} & \textbf{A12} \\
+\hline
+  \checkmark  &   &   &  \checkmark &   
+    &   &   & \checkmark  &   
+    &   &   &   \\
+\hline
+\end{tabular}
+\end{table}
+\raggedright

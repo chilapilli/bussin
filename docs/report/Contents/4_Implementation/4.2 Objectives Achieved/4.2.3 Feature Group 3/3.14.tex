@@ -1,0 +1,69 @@
+\codeBanner{
+    3.14
+            }{
+    Cluster Detection
+            }{
+    Python  
+            }{
+    microservices/Timetable\_Service/stop\_locator\_and\_timetable\_sorter.py 
+            }   % req num, requirement name, language
+
+\begin{lstlisting}[language=Python]
+class StopLocatorAndTimetableSorter:
+    ...
+        def _find_closest_stop_cluster(self, user_coordinate):
+        """Find indices of the closest group of stops around the given user coordinate
+        :return: A list of indices representing the closest group of stops."""
+        num_stops = 3
+        max_stops = 5 # maximum number of stops to prevent infinite loop
+        cluster_tolerance = 0.001  # specifying how close the stops need to be 
+                                     considered a cluster
+
+        while num_stops <= max_stops:   
+            distances, indices = self.tree.query(user_coordinate, k=num_stops)
+            if abs(distances[0] - distances[-1]) > cluster_tolerance:
+                return indices[:-1]  # this excludes the last element (which is just outside the tolerance level)
+            num_stops += 1
+
+        return indices
+
+    def _get_closest_stop_group_info(self, user_coordinate):
+        """Find the coordinates of the closest group of stops around the given user coordinate.
+        :return: A dictionary with stop IDs as keys and stop information as values."""
+        closest_stop_id_list = self._find_closest_stop_cluster(
+            user_coordinate=user_coordinate)
+        closest_stop_coordinates = [self.stop_coordinates[i] for i in closest_stop_id_list]
+        ...
+        output_info_dict = {
+            stop_id: stop_info
+            for stop_id, stop_info in self.stop_points_dict.items()
+            if any(np.array_equal((stop_info['Latitude'], 
+                                    stop_info['Longitude']), coord) 
+                                for coord in closest_stop_coordinates)
+        }
+        return output_info_dict
+\end{lstlisting}
+
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cccccccccccc}
+% \hline
+\rowcolor{teal!40} 
+\textbf{M1} & \textbf{M2} & \textbf{M3} & 
+\textbf{M4} & \textbf{M5} & \textbf{M6} \\
+  & \checkmark  &   & 
+    & \checkmark  &   \\
+\hline
+\rowcolor{teal!40} 
+\textbf{A1} & \textbf{A2} & \textbf{A3} & \textbf{A4} & 
+\textbf{A5} & \textbf{A6} & \textbf{A7} & \textbf{A8} & 
+\textbf{A9} & \textbf{A10} & \textbf{A11} & \textbf{A12} \\
+\hline
+    &   & \checkmark  & \checkmark  &   
+    &   &   & \checkmark  &   
+    &   &   &   \\
+\hline
+\end{tabular}
+\end{table}
+\raggedright

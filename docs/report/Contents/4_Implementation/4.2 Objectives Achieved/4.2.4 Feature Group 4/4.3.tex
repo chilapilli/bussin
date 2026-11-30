@@ -1,0 +1,58 @@
+\swiftBanner{
+    4.3
+            }{
+    Local App Storage
+            }{
+    SwiftUI
+            }
+
+
+\begin{lstlisting}[language=Swift]
+class LiveLocationViewModel: ObservableObject {...
+    @AppStorage("UserLatitude") var userLatitude: Double = 51.73546
+    @AppStorage("UserLongitude") var userLongitude: Double = -0.31346
+    @AppStorage("AtcoAreaCode") var atcoAreaCode: String = "210"
+    ...
+
+class LocationViewModel: NSObject, ObservableObject, CLLocationManagerDelegate {
+    ...
+    @AppStorage("AtcoAreaCode") var storedAtcoAreaCode: String = ""
+    @AppStorage("UserLatitude") var storedLatitude: Double = 0.0
+    @AppStorage("UserLongitude") var storedLongitude: Double = 0.0
+    @AppStorage("UserRegion") var storedRegion: String = ""
+    @AppStorage("UserPostcode") var storedPostcode: String = ""
+    
+    private var locationManager: CLLocationManager?
+    @Published var userLocation: CLLocationCoordinate2D?
+    @Published var locationPermissionDenied: Bool = false
+
+    override init() {
+        super.init()
+        locationManager = CLLocationManager()
+        locationManager?.delegate = self
+    }
+    ...
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cccccccccccc}
+% \hline
+\rowcolor{teal!40} 
+\textbf{M1} & \textbf{M2} & \textbf{M3} & 
+\textbf{M4} & \textbf{M5} & \textbf{M6} \\
+  &   & \checkmark  & 
+    & \checkmark  &   \\
+\hline
+\rowcolor{teal!40} 
+\textbf{A1} & \textbf{A2} & \textbf{A3} & \textbf{A4} & 
+\textbf{A5} & \textbf{A6} & \textbf{A7} & \textbf{A8} & 
+\textbf{A9} & \textbf{A10} & \textbf{A11} & \textbf{A12} \\
+\hline
+    &   &   &   &   
+    &   &   &   &   
+    &  \checkmark &   &   \\
+\hline
+\end{tabular}
+\end{table}
+\raggedright

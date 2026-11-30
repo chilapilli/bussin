@@ -1,0 +1,67 @@
+\codeBanner{
+    2.1
+            }{
+    Retrieving Stop Points Info
+            }{
+    Python
+            }{
+    microservices/Timetable\_Service/stops\_info\_retriever.py
+            }   % req num, requirement name, language
+
+\begin{lstlisting}[language=Python]
+class StopsInfoRetriever:
+    """Retrieves lat, long and stop name for a given ATCO code"""
+    ...
+    def get_lat_long_from_atco_code(self, atco_code: str) -> dict:
+        """Retrieve latitude & longitude of bus stop given an ATCO code"""
+        self._update_if_needed()
+        results = self._fetch_stop_point_data(atco_code=atco_code, data_cols=['Latitude', 'Longitude', 'Easting', 'Northing'])
+        return self._process_stop_point_data(results=results, atco_code=atco_code)
+
+    def _fetch_stop_point_data(self, atco_code: str, data_cols: list) -> list:
+        """Fetches stop point data from the database for a given ATCO code."""
+        return self.handler.get_rows_by_condition(
+            col_list=data_cols,  condition_dict={'ATCOCode': atco_code},
+            table_str=config.STOP_POINTS_TABLE_NAME)
+
+    def _process_stop_point_data(self, results: list, atco_code: str) -> dict:
+        """Processes fetched stop point data to return lat and long."""
+        try:
+            results = results[0]  # results returned as a list of dictionaries, so should only be one result in the list as atco_code is a primary key 
+        except IndexError:  # when no results  found
+            print("Stop Info Retriever: No results found for ATCO code '{}'".format(atco_code))
+            return {'latitude': None, 'longitude': None}
+        ...
+        if latitude and longitude:
+            return {'latitude': latitude, 'longitude': longitude}
+            
+        elif easting and northing:
+            latitude, longitude = self._convert_easting_northing_to_lat_long(easting, northing)
+            return {'latitude': latitude, 'longitude': longitude}
+        return {'latitude': None, 'longitude': None}
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cccccccccccc}
+% \hline
+\rowcolor{teal!40} 
+\textbf{M1} & \textbf{M2} & \textbf{M3} & 
+\textbf{M4} & \textbf{M5} & \textbf{M6} \\
+    &  \checkmark &   & 
+    &  \checkmark &   \\
+\hline
+\rowcolor{teal!40} 
+\textbf{A1} & \textbf{A2} & \textbf{A3} & \textbf{A4} & 
+\textbf{A5} & \textbf{A6} & \textbf{A7} & \textbf{A8} & 
+\textbf{A9} & \textbf{A10} & \textbf{A11} & \textbf{A12} \\
+\hline
+  \checkmark  &   &   &  \checkmark &   
+    &   &   &   &   
+    &   &   &   \\
+\hline
+\end{tabular}
+\end{table}
+\raggedright
+
+

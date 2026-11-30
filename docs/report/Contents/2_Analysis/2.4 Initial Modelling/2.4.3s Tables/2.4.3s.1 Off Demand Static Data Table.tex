@@ -1,0 +1,80 @@
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}} % Custom column type for
+\begin{longtable}{|L{2.2cm}|L{8.5cm}|L{3.5cm}|L{1.35cm}|}
+
+% Table header for first page
+\caption{\textbf{Preloaded Static Data Information}} \label{tab:initial_prototyping:data_sources:off_demand_static_data_table} \\
+
+\hline
+\rowcolor{teal!80} 
+\textcolor{white}{\textbf{Data}} & 
+\textcolor{white}{\textbf{Attributes}} & 
+\textcolor{white}{\textbf{Sources}} &
+\textcolor{white}{\textbf{Update}} \\ \hline
+\endfirsthead
+
+% Table header for subsequent pages
+% \multicolumn{4}{c}{\textbf{Continued from previous page}}\hline \\
+\hline
+\rowcolor{teal!80} 
+\textcolor{white}{\textbf{Data}} & 
+\textcolor{white}{\textbf{Attributes}} & 
+\textcolor{white}{\textbf{Sources}} &
+\textcolor{white}{\textbf{Update}} \\ \hline
+\endhead
+
+% Table footer
+\hline \rowcolor{olive!10}\multicolumn{4}{|r|}{{\textbf{Continued on next page}}} \\ \hline
+% \multicolumn{4}{r}{\textbf{Continued on next page}} \\
+\endfoot
+
+% Last page footer
+\hline
+\endlastfoot
+
+% Table content
+\cellcolor{olive!10} \textbf{Stop Points Info} & 
+\begin{itemize}[itemsep=0.5pt,leftmargin=*,topsep=0pt, bottomsep=0pt]
+    \item \textbf{AtcoCode - } A unique numerical identifier for each bus stop given by \texttt{NaPTAN} (e.g., \texttt{210021001800})
+    \item \textbf{CommonName - } Name of the bus stop
+    \item \textbf{Latitude \& Longitude}
+    \item \textbf{Easting \& Northing - } Coordinates in a coordinate system similar to lat/long derived by dividing the UK into grids  
+\end{itemize} &
+\href{https://beta-naptan.dft.gov.uk/download}{National Public Transport Access Nodes (NaPTAN)} \newline \newline 
+\url{https://data.bus-data.dft.gov.uk} \newline \newline
+\texttt{\textbf{Endpoint:} /v1/access-} \texttt{nodes} & 
+\textbf{Every 30 days} \\ \hline
+
+\cellcolor{olive!10} \textbf{Holiday Info} & 
+\begin{itemize}[itemsep=0.5pt,leftmargin=*,topsep=0pt]
+    \item \textbf{holidayName}
+    \item \textbf{holidayDate}
+    \item \textbf{notes} - description of the holiday, is optional and is only returned if there are information stored about it
+\end{itemize} &
+\href{https://www.api.gov.uk/gds/bank-holidays/#bank-holidays}{UK Gov Holiday API} \newline \newline \url{https://www.gov.uk/bank-holidays.json}& 
+\textbf{Every 1095 days} \\ \hline
+
+\cellcolor{olive!10} \textbf{Locality Info} & 
+\begin{itemize}[itemsep=0.3pt,leftmargin=*,topsep=0pt]
+    \item \textbf{NptgLocalityCode - } An alphanumeric identifier for a local area, used within NaPTAN
+    \item \textbf{LocalityName}
+    \item \textbf{QualifierName - } Name of the wider local region/county, not well-defined and often contains a lot of missing values 
+    \item \textbf{Easting \& Northing -} Coordinate of a point in that locality
+    \item \textbf{AdminCode - } A numerical identifier (e.g., \texttt{210}) for a local region, also used by the \texttt{OBDS} (see Page \pageref{analysis:bustimes_data_sources}) for handling timetable information
+\end{itemize} &
+\href{https://beta-naptan.dft.gov.uk/download}{National Public Transport Access Nodes (NaPTAN)} \newline \newline 
+\url{https://naptan.api.dft.gov.uk} \newline \newline
+\textbf{Endpoint:} \texttt{/v1/nptg/} \texttt{localities} & 
+\textbf{Every 365 days} \\ \hline
+
+\cellcolor{olive!10} \textbf{Regionality Info} & 
+\begin{itemize}[itemsep=1pt,leftmargin=*,topsep=0pt]
+    \item \textbf{AdministrativeAreaCode - } Corresponds to \texttt{AdminCode} in \textbf{'Locality info'}
+    \item \textbf{AtcoAreaCode\footnote{This is \textbf{not} the same as `AtcoCode' for \textbf{`Stop Points Info'}} - } Identifier for a region, used within \texttt{NaPTAN}
+    \item \textbf{ShortName - } Name of region with abbreviations, such as \texttt{'W'} for \texttt{'West'}
+    \item \textbf{Name - } Formal full name of the region
+\end{itemize} &
+\href{https://beta-naptan.dft.gov.uk/download}{National Public Transport Access Nodes (NaPTAN)} \newline \newline 
+\url{https://naptan.api.dft.gov.uk} \newline \newline
+\textbf{Endpoint:} \texttt{/v1/nptg} & 
+\textbf{Every 365 days} \\ \hline
+\end{longtable}

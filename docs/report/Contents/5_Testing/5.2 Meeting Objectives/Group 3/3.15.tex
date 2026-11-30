@@ -1,0 +1,67 @@
+\testTitle{
+    33
+    }
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{0.12\linewidth}|>{\raggedright\arraybackslash}p{0.42\linewidth}|>{\raggedright\arraybackslash}p{0.18\linewidth}|>{\raggedright\arraybackslash}p{0.20\linewidth}|} 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test No.} & 
+            \newTest
+        & \cellcolor{teal!40}\textbf{Objective No.} & 
+            \testReq
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Purpose} & \multicolumn{3}{p{0.8\linewidth}|}{
+            Be able to tag each live bus vehicles to an entry in the timetable (i.e., one of the columns) and return an error message if they couldn't be tagged.
+        } \\ \hline 
+        \cellcolor{teal!40}\textbf{Test Type} & \cellcolor{olive!25}\textbf{Typical Data} & \cellcolor{olive!25}\textbf{Boundary Data} & \cellcolor{olive!25}\textbf{Erroneous Data} \\ 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test Data} & 
+            A dictionary of a live bus timetable in the format returned by \texttt{timetable\_parser} \textbf{and} a dictionary of bus locations parsed from the \texttt{OBDS} API
+        & 
+            \nav       
+        & 
+            Empty timetable/ bus locations dictionary             
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Expected Result} & 
+            List of dictionary returned for each live vehicles indicating how early/ late each service is \textbf{and} indicate that tagging is failed if the time\_difference is above 
+        & 
+            \nav
+        & 
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Actual Result} & 
+            As above 
+        & 
+            \nav
+        & 
+            As above
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Met} & 
+            \met 
+        & 
+           \nav
+        & 
+            \met 
+        \\ \hline
+    \end{tabular}
+\end{table}    
+
+To assess the dictionary of bus locations used for this test, you may view it at this \href{https://drive.google.com/file/d/1LAN_GlC80RsBtY_QKNqL8YJDk3O9QipT/view?usp=sharing}{Google Drive}.\footnote{ \url{https://drive.google.com/file/d/1LAN_GlC80RsBtY_QKNqL8YJDk3O9QipT/view?usp=sharing}}
+
+\nd{34}
+
+We can see from the image below that the time status of each vehicle is indicated by \texttt{status} and \texttt{time\_difference}. They are both smaller than \texttt{60}, indicating that the program is functional for they would otherwise be filtered out.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images//Testing//Group 3/testing:grp3:3.16:tagging_bus_service.png}
+\end{figure}
+
+\ed{34}
+
+After \texttt{Nonetype} objects are passed into \texttt{ServiceTagger}, the program was able to detect that they were not of type \texttt{list} and \texttt{dict} and returned an empty list correctly.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images//Testing//Group 3/testing:grp3:3.16:bus_service_tagging:errroneous.png}
+\end{figure}

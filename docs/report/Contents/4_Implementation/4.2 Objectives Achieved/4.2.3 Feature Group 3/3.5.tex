@@ -1,0 +1,74 @@
+\codeBanner{
+    3.5
+            }{
+    Timetable Filtering
+            }{
+    Python
+            }{
+    microservices/Timetable\_Service/timetable\_parser.py
+            }   % req num, requirement name, language
+
+\begin{lstlisting}[language=Python]
+class TimetableGenerator: ...
+    def _get_valid_services(self) -> dict[str, list[Any] | str] | dict[Any, Any]:"""Select & generate timetable for the valid service for a given date"""
+        valid_services_ids = []
+        for file_name in self.__timetable_files_list:# iterates through files 
+            timetable_parser = TimetableParser(file_str=file_name) 
+            service_organizations = timetable_parser.service_organizations_dict
+
+            # checks if the serviced organization is operating on self.date
+            if not self.__is_serviced_organization_operating(
+                serviced_organization_dict=service_organizations):...
+                continue  # skip the file if the organization is not operating
+            for service_id, service_info: # checks through each service in file
+                if self.__is_service_operating(service_id=service_id, ...):
+        ...     return{...}
+        return {}  # if no valid services are found
+
+    def __is_service_operating(self, service_id: str, service_info: dict):
+        """Determines from dict of service info if service operate on the day"""
+        days_of_week = service_info['DaysOfWeek']...
+
+        if not (...check_operating_day(...) and ...holiday(...) ... return False
+        ...return True
+
+    def __get_operating_days_checker(self): ...
+        return OperatingDaysChecker.OperatingDaysChecker(date=self.date)
+
+    def __is_normal_working_day(self, operating_days: list) -> bool:
+        ... working_day_handler = self.__get_operating_days_checker()
+        return working_day_handler.is_operating_day(...)
+        
+    def __is_serviced_organization_operating(...serviced_organization_dict):
+        """Checks if serviced organization is operating on the given date."""
+        if not serviced_organization_dict: return True  # for public use
+
+        for org_data in serviced_organization_dict.values():
+            for holiday in org_data['Holidays']: ...
+                if start_date <= self.date.date() <= end_date: 
+                    return False # as today is within holiday period
+        return True
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cccccccccccc}
+% \hline
+\rowcolor{teal!40} 
+\textbf{M1} & \textbf{M2} & \textbf{M3} & 
+\textbf{M4} & \textbf{M5} & \textbf{M6} \\
+  &   &   & 
+   \checkmark  &   &   \\
+\hline
+\rowcolor{teal!40} 
+\textbf{A1} & \textbf{A2} & \textbf{A3} & \textbf{A4} & 
+\textbf{A5} & \textbf{A6} & \textbf{A7} & \textbf{A8} & 
+\textbf{A9} & \textbf{A10} & \textbf{A11} & \textbf{A12} \\
+\hline
+    &   &   &   &   
+    &   &   & \checkmark   &   
+    & \checkmark   &   &   \\
+\hline
+\end{tabular}
+\end{table}
+\raggedright

@@ -1,0 +1,107 @@
+\testTitle{15}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{0.12\linewidth}|>{\raggedright\arraybackslash}p{0.40\linewidth}|>{\raggedright\arraybackslash}p{0.18\linewidth}|>{\raggedright\arraybackslash}p{0.22\linewidth}|} 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test No.} & 
+            \newTest
+        & \cellcolor{teal!40}\textbf{Objective No.} & 
+            \testReq
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Purpose} & \multicolumn{3}{p{0.72\linewidth}|}{
+            Be able to parse and extract bus location information from XMLs into dictionaries 
+        } \\ \hline 
+        \cellcolor{teal!40}\textbf{Test Type} & \cellcolor{olive!25}\textbf{Typical Data} & \cellcolor{olive!25}\textbf{Boundary Data} & \cellcolor{olive!25}\textbf{Erroneous Data} \\ 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test Data} & 
+
+            \textbf{(1)} \texttt{line\_ref = '84'}, \texttt{operator\_noc='SULV'}
+            \textbf{(2)} \texttt{bounding\_box='-2.93, 53.374, -3.085, 53.453'}
+        & 
+            \nav
+        & 
+           \texttt{line\_ref = 'S6'}, \texttt{operator\_noc = 'GOCH'}
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Expected Result} & 
+            A list with dictionaries for each vehicle of that \textttt{line\_ref} within the region
+        & 
+            \nav
+        & 
+            An empty list \texttt{[]}
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Actual Result} & 
+            As above
+        & 
+            \nav
+        & 
+            As above 
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Met} & 
+            \met 
+        & 
+           \nav
+        & 
+            \met 
+        \\ \hline
+    \end{tabular}
+\end{table}    
+
+\nd{15}
+
+After adding additional print statements to \texttt{\_extract\_bus\_info}, the following image shows how each \texttt{<VehicleActivity>} is discovered in the XML with its attributes parsed.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images//Testing//Group 2/testing:grp2:2.4:retrieving_and_parsing_location_datasets_normal.png}
+\end{figure}
+
+We see that the information for each bus, identified by the \texttt{vehicle\_unique\_id} in the console, is sequentially processed and their \texttt{VehicleActivity}, the group in which they are stored in the returned XML, are processed and extracted.
+
+In this test code, the dictionary 
+\begin{lstlisting}[language=Python]
+{'recorded_at_time': '2025-01-30T15:55:05+00:00', 'direction_ref': 'inbound', 'published_line_name': '84', 'operator_ref': 'SULV', 'vehicle_unique_id': 'SN59AWH', 'latitude': 51.753873, 'longitude': -0.336591, 'origin_ref': '210021502960', 'origin_name': 'High Oaks Terminus', 'destination_ref': '210021001360', 'destination_name': 'The White Hart PH', 'recorded_minutes_ago': 0}
+\end{lstlisting}
+
+is parsed from an XML file as follows:
+
+\begin{lstlisting}[language=XML, basicstyle=\ttfamily\scriptsize]
+<VehicleActivity>
+    <RecordedAtTime>2025-01-30T15:55:05+00:00</RecordedAtTime>...
+    <ValidUntilTime>2025-01-30T16:00:27.365+00:00</ValidUntilTime>
+    <MonitoredVehicleJourney>
+        <LineRef>84</LineRef>
+        <DirectionRef>inbound</DirectionRef>...
+        <PublishedLineName>84</PublishedLineName>
+        <OperatorRef>SULV</OperatorRef>
+        <OriginRef>210021502960</OriginRef>
+        <OriginName>______High_Oaks_Terminus</OriginName>
+        <DestinationRef>210021001360</DestinationRef>
+        <DestinationName>South_Mimms__opp_The_White_Hart</DestinationName>
+        <OriginAimedDepartureTime>2025-01-30T15:42:00+00:00
+            </OriginAimedDepartureTime>
+        <DestinationAimedArrivalTime>2025-01-30T16:34:00+00:00
+            </DestinationAimedArrivalTime>
+        <VehicleLocation>
+            <Longitude>-0.336591</Longitude>
+            <Latitude>51.753873</Latitude>
+        </VehicleLocation> ...
+    </MonitoredVehicleJourney>
+    <Extensions>
+        <VehicleJourney> ...
+            <VehicleUniqueId>SN59AWH</VehicleUniqueId>
+        </VehicleJourney>
+    </Extensions>
+</VehicleActivity>
+\end{lstlisting}
+
+Note that all strings given in the original \texttt{XML} file have been cleaned, stripped of special characters, and converted to \texttt{Title Case}.
+
+\ed{15}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\linewidth]{Images//Testing//Group 2/testing:grp2:2.4:receiving_and_parsing_location_datasets_erroneous.png}
+\end{figure}
+
+An empty \texttt{XML} returned will correspond to an empty list being returned as seen above.

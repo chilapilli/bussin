@@ -1,0 +1,115 @@
+\newtcolorbox{subobjectivebox}{
+    colback=subobjectivecolor,
+    colframe=green!50!white,
+    boxrule=0.5pt,
+    arc=4pt,
+    boxsep=0pt,
+    left=6pt,
+    right=6pt,
+    top=6pt,
+    bottom=2pt,
+}
+
+\subsection{Bustimes}\label{analysis:analysis_of_existing_systems:Bustimes}
+
+\href{https://bustimes.org}{\textbf{Bustime.org}} is an unofficial website for bus, coach, tram and ferry transport information created by bus enthusiasts. It is open-sourced and covers services across the whole of UK. The platform \textcolor{olive}{\textbf{does not collect its own data}}, but rather relies on caching real-time data feeds to allow users to track live vehicle locations and timetables.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=1\linewidth]{Images/Bustimes/bustimes_landing_page.jpeg}
+    \captionsetup{fontsize=small, labelfont=bf, labelsep=period}
+    \caption{\textbf{Landing Page, Bustimes}}
+    \label{fig:analysis:bustimes_landing_page}
+\end{figure}
+
+\subsubsection{System Flow}\label{analysis:analysis_of_existing_systems:bustimes:user_flow}
+Upon arriving onto the website, the user is presented with the landing page as shown in Figure \ref{fig:analysis:bustimes_landing_page}. The main section of the page features a list of region names, each linking to a further list of cities in that region. Users are able to \rhighlight{work through the list} to gradually filter down to their local towns and bus operators.
+
+To navigate to a particular desired location/ bus route information page, users can enter relevant details into the text field above \textbf{`Regions'}. If a location is entered, a list of matching locations would be displayed (see Figure \ref{fig:analysis:bustimes_find_street_location}); but if a bus route number is queried, the website returns a list of all routes \textcolor{teal}{\textbf{across the country}} with a the same bus number, as shown in Figure \ref{fig:analysis:bustimes_bus_route_result}.
+
+Clicking on a specific bus route directs users to a separate, dedicated page displaying the full bus timetable (Figure \ref{fig:analysis:bustimes_bus_route_timetable}). Users are able to select relevant timetables for different days up to $21$ days in the future from a list.
+
+The `Map' text (top right) links to a separate page with moving bus icons overlaid on a map (Figure \ref{fig:analysis:bustimes_live_bus_map}) provided by \texttt{OpenStreetMaps}. Users are able to tap on each individual bus icons to view real-time details about that particular vehicle, including \textcolor{olive}{\textbf{Registration Plate}}, \textcolor{teal}{\textbf{Service Destination}} and \textcolor{olive}{\textbf{Line Number}}.
+
+\captionsetup{belowskip=12pt, aboveskip=4pt}
+\begin{figure}[H]
+  \centering
+  \begin{minipage}{0.5\textwidth}
+    \centering
+    \includegraphics[width=0.9\linewidth]{Images/Bustimes/bustimes_find_street_location.jpeg}
+    \captionsetup{fontsize=small, labelfont=bf, labelsep=period}
+    \caption{\textbf{Local Street Locations}}
+    \label{fig:analysis:bustimes_find_street_location}
+  \end{minipage}\hfill
+  \begin{minipage}{0.5\textwidth}
+    \centering
+    \includegraphics[width=0.9\linewidth]{Images/Bustimes/bustimes_bus_route_result.png}
+    \captionsetup{fontsize=small, labelfont=bf, labelsep=period}
+    \caption{\textbf{Bus Routes Selection}}
+    \label{fig:analysis:bustimes_bus_route_result}
+  \end{minipage}
+\end{figure}
+\begin{figure}[h]
+  \centering
+  \begin{minipage}{0.5\textwidth}
+    \centering
+    \includegraphics[width=0.9\linewidth]{Images/Bustimes/bustimes_bus_route_timetable.png}
+    \captionsetup{fontsize=small, labelfont=bf, labelsep=period}
+    \caption{\textbf{Bus Routes Timetable}}
+    \label{fig:analysis:bustimes_bus_route_timetable}
+  \end{minipage}\hfill
+  \begin{minipage}{0.5\textwidth}
+    \centering
+    \includegraphics[width=0.9\linewidth]{Images/Bustimes/bustimes_live_bus_map.jpeg}
+    \captionsetup{fontsize=small, labelfont=bf, labelsep=period}
+    \caption{\textbf{Live Bus Location Map}}
+    \label{fig:analysis:bustimes_live_bus_map}
+  \end{minipage}
+\end{figure}
+
+
+\keyFindingsBox{System Flow Evaluation}{
+    \item Was able to provide wider selection of information to the user, including live locations, bus timetables, local town information etc.
+    \item Accessing relevant bus data requires too much clicks, and users on average has to perform 6 actions to reach a page containing information about a specific bus route
+}
+
+\subsubsection{User Interface Design}
+
+Whilst the website succeeds in providing a range of useful information, it does so in a way sacrificing ease of use. The design of the \textcolor{olive}{\textbf{`Landing Page'}} (Figure \ref{fig:analysis:bustimes_landing_page}) is relatively \rhighlight{primitive, cluttered and unclear}:
+\begin{itemize}[leftmargin=20pt, topsep=1pt, itemsep=1pt]
+    \item Hyperlinks are used for page navigation instead of buttons, which are scattered across the page \thighlight{without consistent formatting} or styling
+    \item Large advertisement banners \thighlight{block key information}
+    \item Key buttons and search bars are tucked away in corners and \thighlight{non-intuitive} positions
+\end{itemize}
+
+The \textcolor{olive}{\textbf{`Bus Routes Selection' page}} (see Figure \ref{fig:analysis:bustimes_bus_route_result}) overwhelms the user with unnecessary information. Key information, such as bus numbers, are neither highlighted nor shown in contrast, making it hard for users to find what they need.
+
+The \textcolor{olive}{\textbf{`Bus Routes Timetable' page}} which it leads to (see Figure \ref{fig:analysis:bustimes_bus_route_timetable}) further complicates navigation with a cluttered design. All possible timetables are squeezed onto a single page, and buttons often blend in with the original text, adding to the user's frustration.
+
+The \textcolor{olive}{\textbf{`Live Bus Location Map' page}} (see Figure \ref{fig:analysis:bustimes_live_bus_map}) poses further inconvenience when navigating the website. Bus icons are small and it is difficult to select them. Bus information provided is also jumbled up in one block of text, typesetted without a \textbf{clear visual hierarchy}. However, a nice touch of this page is the use of icons, each of which is coloured with the actual colours of the corresponding bus. 
+
+\keyFindingsBox{User Interface Evaluation}{
+
+    \item Cluttered design with chaotic styling exacerbates the already cumbersome navigation 
+    \item Lacks clear visual hierarchy as key elements such as bus numbers and buttons are not visually distinct
+}
+
+\subsubsection{Data Sources}\label{analysis:bustimes_data_sources}
+
+Bustimes operates using data provided from the \textcolor{olive}{\textbf{Open Bus Data Service}} (\texttt{OBDS})\cite{bustimes_data_sources}, a project by the Department of Transport that supplies live bus location data through a live API feed. The API provides multiple endpoints, each providing access to separate datafeeds (e.g., bus locations, bus fares and bus timetables) \cite{bod_dev_docs}. This would serve as the data source for my proposed application. Details of such is explained on page \pageref{analysis:initial_modelling:data_sources}.
+
+Data for all UK buses are regularly called, parsed and stored at the \texttt{Bustimes}'s servers from which it is then supplied to users upon request. Their hardware infrastructure enables \thighlight{caching and storing} of all live data, allowing users to look up historical arrival records that are not otherwise available through the \texttt{OBDS} API. 
+
+By inspection, bus live locations refresh every 10 seconds on the website. Given the UK bus fleet of over 30000 \cite{annualbus2023}, an estimated \textbf{7.2 TB} of data has to be stored and processed daily (assuming \textbf{10 MB per bus per hour}). Thus this approach of constantly calling and storing data is clearly \rhighlight{infeasible} for me.
+
+\section{Summary of Findings}
+My proposed application should fulfil the following needs of the user: 
+\begin{subobjectivebox}
+\begin{itemize}[leftmargin=20pt, topsep=1pt, itemsep=0.5pt]
+    \item Be able to get the \thighlight{user's location} and show its \thighlight{details}
+    \item \thighlight{Only} provide \thighlight{regional bus information} to not overwhelm the user 
+    \item Be able to \thighlight{track} and show \thighlight{current bus locations}
+    \item Be able to easily \thighlight{find relevant bus timetables} and \thighlight{bus routes} 
+\end{itemize}
+\end{subobjectivebox}
+

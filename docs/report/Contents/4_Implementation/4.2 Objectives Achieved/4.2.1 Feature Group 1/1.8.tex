@@ -1,0 +1,42 @@
+\codeBanner{
+    1.8
+            }{
+    Quicksort
+            }{
+    Python
+            }{
+    microservices/Location\_Service/getLocality.py
+            }   % req num, requirement name, language
+
+\begin{lstlisting}[language=Python]
+def quick_sort(arr, key=lambda x: x):  
+    """Use Recursion to perform quicksort on array/ list"""
+    if len(arr) <= 1: return arr
+
+    pivot = key(arr[len(arr) // 2])
+    left = [x for x in arr if key(x) < pivot]...
+    return quick_sort(left, key=key) + middle + quick_sort(right, key=key)
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cccccccccccc}
+% \hline
+\rowcolor{teal!40} 
+\textbf{M1} & \textbf{M2} & \textbf{M3} & 
+\textbf{M4} & \textbf{M5} & \textbf{M6} \\
+  &  \checkmark &   & 
+    &   &   \\
+\hline
+\rowcolor{teal!40} 
+\textbf{A1} & \textbf{A2} & \textbf{A3} & \textbf{A4} & 
+\textbf{A5} & \textbf{A6} & \textbf{A7} & \textbf{A8} & 
+\textbf{A9} & \textbf{A10} & \textbf{A11} & \textbf{A12} \\
+\hline
+    &   &   & \checkmark  &   
+    &   &  \checkmark &   &   
+  \checkmark  &   &   &   \\
+\hline
+\end{tabular}
+\end{table}
+\raggedright

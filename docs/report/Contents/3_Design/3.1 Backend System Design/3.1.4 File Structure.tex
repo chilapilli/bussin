@@ -1,0 +1,159 @@
+\section{File Structure}\label{section:design:file_structure}
+
+The section shows the structure in which files are laid out in my project file. Modules and directory names are indicated in \blhighlight{blue} whilst actual files are shown in \textcolor{darkgray}{\textbf{dark gray}}.
+
+\subsection{High-Level Structure}
+
+This diagram shows the main modules as defined in chart \ref{chart:design:system_hierarchy_chart}, and further file structures within each module are shown in section \ref{design:file_structure_within_modules}.
+
+\dirtree{%
+    .1 \textcolor{teal}{\textbf{bussin}}.
+    .2 \textcolor{blue}{\textbf{api\_endpoints}}.
+    .2 \textcolor{blue}{\textbf{database\_interactions}}.
+    .2 \textcolor{blue}{\textbf{determination}}.
+    .2 \textcolor{blue}{\textbf{microservices}}.
+    .2 \textcolor{blue}{\textbf{service}}.
+    .2 \textcolor{blue}{\textbf{parser}}.
+    .2 \textcolor{blue}{\textbf{utils}}.
+    .2 \textcolor{darkgray}{app.py}.
+    .2 \textcolor{darkgray}{config.py}.
+    .2 \textcolor{darkgray}{.env}.
+    .2 \textcolor{darkgray}{.gitignore}.
+}
+
+
+\placetextbox{0.6}{0.3}{\fbox{\textsf{Utility Groups as shown on \\ 'System Hierarchy \& Design'}}}
+
+\begin{itemize}[itemsep=0.5pt, topsep=0.5pt]
+    \item File \textcolor{teal}{\texttt{app.py}} consists of all API Endpoints exposed to the frontend on \texttt{localhost:5000}. It is implemented with the Python \textcolor{blue}{\texttt{Flask}} Framework, and the frontend could send \texttt{HTTP} requests to the port to access the backend's services.
+    \item File \textcolor{olive}{\texttt{.env}} stores all environment variables that are sensitive, including but not limited to API Keys, authentication tokens, as well as fixed \textcolor{olive}{\textbf{global constants}} such as the \texttt{UPDATE\_INTERVAL} for different relations in the database (see Page \pageref{code:.env_file}). Separately storing them as a separate file allows for them to be \textcolor{teal}{\textbf{easily modified globally}}. Other programmers would also know what keys/tokens they must gather to continue working on this application.
+    \item Each directory/ module corresponds to a Utility Group as shown in Figure \ref{design:system_hierearchy} on page \pageref{design:system_hierearchy}.
+\end{itemize}
+
+
+
+
+\subsection{File Structure within Utility Groups}\label{design:file_structure_within_modules}
+\begin{minipage}{0.5\textwidth}
+\subsubsection{Determination}
+\dirtree{%
+    .1 \textcolor{blue}{\textbf{determination}}.
+    .2 \textcolor{blue}{\textbf{Arrival\_Time\_Predictor}}.
+    .3 \textcolor{darkgray}{\_\_init\_\_.py}.
+    .2 \textcolor{blue}{\textbf{Location\_Service}}.
+    .3 \textcolor{darkgray}{\_\_init\_\_.py}.
+    .3 \textcolor{darkgray}{Coordinate\_Transformer.py}.
+    .2 \textcolor{blue}{\textbf{Timetable\_Service}}.
+    .3 \textcolor{darkgray}{\_\_init\_\_.py}.
+    .3 \textcolor{darkgray}{Cumulative\_Sum.py}.
+    .3 \textcolor{darkgray}{OperatingDaysChecker.py}.
+    .2 \textcolor{darkgray}{\_\_init\_\_.py}.
+}
+\vfill
+\end{minipage}
+\begin{minipage}{0.5\textwidth}
+\subsubsection{Microservices}
+\dirtree{%
+    .1 \textcolor{blue}{\textbf{microservices}}.
+    .2 \textcolor{blue}{\textbf{Bus\_Live\_Location\_Service}}.
+    .3 \textcolor{darkgray}{\_\_init\_\_.py}.
+    .3 \textcolor{darkgray}{ServiceTagger.py}.
+    .2 \textcolor{blue}{\textbf{Location\_Service}}.
+    .3 \textcolor{darkgray}{\_\_init\_\_.py}.
+    .3 \textcolor{darkgray}{getLocality.py}.
+    .3 \textcolor{darkgray}{kdtree\_localities.bin}.
+    .2 \textcolor{blue}{\textbf{Timetable\_Service}}.
+    .3 \textcolor{darkgray}{\_\_init\_\_.py}.
+    .3 \textcolor{darkgray}{stop\_locator\_and\_timetable\_sorter.py}.
+    .3 \textcolor{darkgray}{stops\_info\_retriever.py}.
+    .3 \textcolor{darkgray}{timetable\_parser.py}.
+}
+\vfill
+\end{minipage}
+\newline
+
+\begin{itemize}[itemsep=0.5pt, topsep=0.5pt]
+    \item \textcolor{teal}{\texttt{Determination}} performs algorithmic, mathematical or logic-based operations on data
+    \item \textcolor{olive}{\texttt{Microservices}} act as \textcolor{blue}{\textbf{assemblers}} to `assemble' functionalities in other modules into a high-level class performing small (hence `micro') tasks (hence `services'), such as generating a bus timetable or getting the locality information from a code. They provide method for complex operations that could be implemented by the \textcolor{orange}{\textbf{orchestrator}} in one line.
+\end{itemize}
+
+\begin{minipage}{0.5\textwidth}
+\subsubsection{Parser}
+\dirtree{%
+    .1 \textcolor{blue}{\textbf{parser}}.
+    .2 \textcolor{blue}{\textbf{parser\_by\_file\_types}}.
+    .3 \textcolor{darkgray}{\_\_init\_\_.py}.
+    .3 \textcolor{darkgray}{json\_parser.py}.
+    .3 \textcolor{darkgray}{xml\_parser.py}.
+    .2 \textcolor{darkgray}{parser.py}.
+    .2 \textcolor{darkgray}{parser\_interface.py}.
+}
+\vfill
+\end{minipage}
+\begin{minipage}{0.5\textwidth}
+\subsubsection{Service}
+\dirtree{%
+    .1 \textcolor{blue}{service}.
+    .2 \textcolor{blue}{temp\_bus\_timetable\_dataset}.
+    .2 \textcolor{darkgray}{BusLocationServiceEndpoint.py}.
+    .2 \textcolor{darkgray}{TimetableServiceEndpoint.py}.
+    .2 \textcolor{darkgray}{UserLocationServiceEndpoint.py}.
+    .1 \textcolor{darkgray}{\_\_init\_\_.py}.
+}
+\end{minipage}
+\newline
+
+\begin{itemize}[itemsep=0.5pt, topsep=0.5pt]
+    \item \texttt{\textcolor{teal}{Parser}} provides feature-independent functionalities, purely providing methods to parse files into a dictionary 
+    \item \texttt{\textcolor{olive}{Service}} act as \textcolor{orange}{\textbf{orchestrators}} directing data flow between modules
+\end{itemize}
+
+\begin{minipage}{0.5\textwidth}
+    \subsubsection{API Endpoints}
+    \dirtree{%
+    .1 \textcolor{blue}{\textbf{api\_endpoints}}.
+    .2 \textcolor{blue}{\textbf{Bus\_Live\_Location\_Service}}.
+    .3 \textcolor{darkgray}{\_\_init\_\_.py}.
+    .3 \textcolor{darkgray}{BusLocationFetcher.py}.
+    .3 \textcolor{darkgray}{VehicleInfoFetcher.py}.
+    .2 \textcolor{blue}{\textbf{Location\_Service}}.
+    .3 \textcolor{darkgray}{\_\_init\_\_.py}.
+    .3 \textcolor{darkgray}{GeoNapTAN\_Locations.py}.
+    .3 \textcolor{darkgray}{locality.py}.
+    .3 \textcolor{darkgray}{Location\_Transformer.py}.
+    .3 \textcolor{darkgray}{regionality.py}.
+    .2 \textcolor{blue}{\textbf{Timetable\_Service}}.
+    .3 \textcolor{darkgray}{\_\_init\_\_.py}.
+    .3 \textcolor{darkgray}{TimetableServices.py}.
+    .2 \textcolor{darkgray}{\_\_init\_\_.py}.
+    .2 \textcolor{darkgray}{api\_client.py}.
+}
+\end{minipage}
+\begin{minipage}{0.5\textwidth}
+\subsubsection{Database Interactions}
+\dirtree{%
+    .1 \textcolor{blue}{\textbf{database\_interactions}}.
+    .2 \textcolor{darkgray}{\_\_init\_\_.py}.
+    .2 \textcolor{darkgray}{db\_connector.py}.
+}
+
+\vspace{50pt}
+
+\subsubsection{Utils}
+\dirtree{%
+    .1 \textcolor{blue}{\textbf{Utils}}.
+    .2 \textcolor{darkgray}{\_\_init\_\_.py}.
+    .2 \textcolor{darkgray}{HashTable.py}.
+    .2 \textcolor{darkgray}{LocationKDTree.py}.
+    .2 \textcolor{darkgray}{type\_checker.py}.
+}
+\end{minipage}
+\newline
+
+\begin{itemize}[itemsep=0.5pt, topsep=0.5pt]
+    \item In \texttt{\textcolor{teal}{API\_Endpoints}}, \texttt{\textcolor{olive}{api\_client}} performs feature-independent aspects of API calls, whilst the formatting of \texttt{\textcolor{teal}{params}} / \texttt{\textcolor{teal}{endpoints}} and parsing of retrieved data are handled by other individual files
+    \item \texttt{\textcolor{olive}{Database Interactions}} performs purely feature-independent SQL methods, and they are frequently composed/assembled within other services
+    \item \texttt{\textcolor{teal}{Utils}} handles utilities that are composed within other services
+\end{itemize}
+
+\newline

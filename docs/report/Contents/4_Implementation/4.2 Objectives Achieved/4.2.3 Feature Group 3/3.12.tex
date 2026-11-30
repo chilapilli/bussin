@@ -1,0 +1,73 @@
+\codeBanner{
+    3.12
+            }{
+    Standardising Holiday Names between Data Sources
+            }{
+    Python
+            }{
+    determination/Timetable\_Service/OperatingDaysChecker.py 
+            }   % req num, requirement name, language
+
+\begin{lstlisting}[language=Python]
+class OperatingDaysChecker:
+    ...
+    @staticmethod
+    def camel_case_to_normal_case(camel_case_str: str) -> str:
+        words = []  # list to store each word in the original string
+        
+        for i, char in enumerate(camel_case_str):  
+            if char.isupper() and i != 0:  # != 0 to avoid changing 1st char
+                words.append(' ')  # insert space as is start of new word
+            words.append(char.lower())
+
+        words = ''.join(words)  # join the list of characters to form a string
+        words = ' '.join(words.split())  
+        # Replace multiple spaces with a single space
+        # -> this occurs if the original string is in normal
+        # case and has words that start with uppercase characters
+        return words
+
+    @staticmethod
+    def __normalizing_holiday_name(holiday_name: str) -> str:
+        if holiday_name.endswith('DayHoliday'):
+            holiday_name = holiday_name.replace('DayHoliday', 'Day')
+
+        holiday_name = OperatingDaysChecker.camel_case_to_normal_case(...) ...
+        holiday_name = ''.join(
+            ['_' if character == ' ' else character for character in holiday_name])  # replace spaces with underscores
+        ...
+        # remove the 'early_' and 'late_' prefixes, and the '_holiday' suffix 
+        if holiday_name.startswith('early_'): 
+            holiday_name = holiday_name.lstrip(
+            'early_')  # check first or it removes words that start with 'ea', e.g., 'east_london' becomes 'st_london'
+        if holiday_name.startswith('late_'): holiday_name = holiday_name.lstrip('late_')
+       ...
+        if holiday_name.endswith('_holiday'): holiday_name = holiday_name.rstrip('_holiday')
+        if holiday_name == 'spring_day': holiday_name = 'spring_bank'
+        if holiday_name == 'may_day': holiday_name = 'may_bank'
+
+        return holiday_name  # return the normalized holiday name
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cccccccccccc}
+% \hline
+\rowcolor{teal!40} 
+\textbf{M1} & \textbf{M2} & \textbf{M3} & 
+\textbf{M4} & \textbf{M5} & \textbf{M6} \\
+  &  \checkmark  &   & 
+    &  \checkmark  &   \\
+\hline
+\rowcolor{teal!40} 
+\textbf{A1} & \textbf{A2} & \textbf{A3} & \textbf{A4} & 
+\textbf{A5} & \textbf{A6} & \textbf{A7} & \textbf{A8} & 
+\textbf{A9} & \textbf{A10} & \textbf{A11} & \textbf{A12} \\
+\hline
+    &   &   & \checkmark   &   
+    &   &   &   &   
+    & \checkmark   &   &  \checkmark  \\
+\hline
+\end{tabular}
+\end{table}
+\raggedright

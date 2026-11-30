@@ -1,0 +1,49 @@
+\hrule
+\begin{table}[H]
+    \centering
+    \label{testing:test6}
+    \begin{tabular}{|p{0.12\linewidth}|>{\raggedright\arraybackslash}p{0.28\linewidth}|>{\raggedright\arraybackslash}p{0.18\linewidth}|>{\raggedright\arraybackslash}p{0.22\linewidth}|} 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test No.} & 
+            \newTest
+        & \cellcolor{teal!40}\textbf{Objective No.} & 
+            \testReq
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Purpose} & 
+        \multicolumn{3}{p{0.85\linewidth}|}{
+            Be able to automatically check for the expiry of individual timetables, check for their updates, update them directly from APIs, parse the returned JSON/XML, and formulate SQL statements to insert them into the database.
+        } \\ \hline 
+        \cellcolor{teal!40}\textbf{Test Type} & 
+        \multicolumn{3}{p{0.85\linewidth}|}{\cellcolor{olive!25}\textbf{Typical Data}} 
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Test Data} & 
+
+        \multicolumn{3}{p{0.85\linewidth}|}{
+           Setting \texttt{DB\_TABLES\_UPDATE\_INTERVAL\_INT\_IN\_DAYS} for each particular table in the database as \texttt{0}, we are able to force any tables to update.
+        } 
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Expected Result} & 
+         \multicolumn{3}{p{0.72\linewidth}|}{
+           Database to be updated with logs printed out to console at real time
+        } 
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Actual Result} & 
+        \multicolumn{3}{p{0.72\linewidth}|}{
+           As above
+        } 
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Met} & 
+         \multicolumn{3}{p{0.72\linewidth}|}{
+          \met
+        } 
+        \\ \hline
+    \end{tabular}
+\end{table}
+
+The superclass managing the maintenance of these two tables are programmed in such a way that whenever data is queried via the two subclasses, it first checks to ensure that the corresponding table in the database is up to date. 
+
+It does so by retrieving the read timestamp of the corresponding table, and comparing it to the timetable update intervals (e.g., \texttt{DB\_STOP\_POINTS\_TABLE\_UPDATE\_INTERVAL\_INT\_IN\_DAYS}) as stored in the \texttt{.env} file (see Page \pageref{section:design:file_structure}). Thus, we are able to trigger an update by making any read request to the database via the class, and by setting the update interval to \texttt{0}.
+
+Evidence of testing for this test can be found at \texttt{4:10 - 5:08} on the \href{https://www.youtube.com/watch?v=pRPGCZ9rFfk}{\textbf{additional testing video}}.
+
+\vspace{20pt}

@@ -1,0 +1,66 @@
+\testTitle{
+    22
+    }
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{0.12\linewidth}|>{\raggedright\arraybackslash}p{0.33\linewidth}|>{\raggedright\arraybackslash}p{0.18\linewidth}|>{\raggedright\arraybackslash}p{0.29\linewidth}|} 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test No.} & 
+            \newTest
+        & \cellcolor{teal!40}\textbf{Objective No.} & 
+            \testReq
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Purpose} & \multicolumn{3}{p{0.80\linewidth}|}{
+            Be able to parse and convert an XML timetable file retrieved from API into dictionaries for processing 
+        } \\ \hline 
+        \cellcolor{teal!40}\textbf{Test Type} & \cellcolor{olive!25}\textbf{Typical Data} & \cellcolor{olive!25}\textbf{Boundary Data} & \cellcolor{olive!25}\textbf{Erroneous Data} \\ 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test Data} &
+            String of the name of an XML file of a bus timetable retrieved from OBDS
+        & 
+            \nav        % boundary test data 
+        & 
+            String with an invalid extension: \texttt{test.pdf}         
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Expected Result} & 
+            Dictionaries of all stop points, bus services, operators etc. as attributes to a timetable object 
+        & 
+            \nav
+        & 
+            Empty dictionaries of all attributes to the timetable object, with error message at the terminal
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Actual Result} & 
+            As above 
+        & 
+            \nav
+        & 
+            As above
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Met} & 
+            \met 
+        & 
+           \nav
+        & 
+            \met 
+        \\ \hline
+    \end{tabular}
+\end{table}    
+
+\nd{22}
+
+In the image below, \texttt{file\_2} is an XML file for the bus timetable of the bus service $84$ created on June 06, 2024. This XML has over $17000$ lines and thus is not reproduced in this documentation to conserve space. A copy for this file, should you be interested, can be found on this \href{https://drive.google.com/file/d/1i3RLLc8CGR10fkm6HCKYvi_sWcVuMyJ4/view?usp=sharing}{Google Drive}\footnote{\url{https://drive.google.com/file/d/1i3RLLc8CGR10fkm6HCKYvi_sWcVuMyJ4/view?usp=sharing}}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images//Testing//Group 3/testing:grp3:3.4:parsing_timetables_into_dictionaries.png}
+\end{figure}
+
+\ed{22}
+
+As seen below, an error statement is outputted to the console by the \texttt{Parser} Interface. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images//Testing//Group 3/testing:grp3:3.4:parsing_timetable_files_erroneou.png}
+\end{figure}

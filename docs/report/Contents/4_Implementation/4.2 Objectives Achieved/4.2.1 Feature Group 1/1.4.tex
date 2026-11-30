@@ -1,0 +1,31 @@
+\codeBanner{1.4}{Retrieve Locality Information}{Python}{api\_endpoints.Location\_Service.GeoNapTAN\_Locations.py}
+
+
+\begin{lstlisting}[language=Python]
+class NaPTAN_Locations(ABC):
+    """Inherited by localities and regionalities. """
+    def __init__(self) -> None: ...
+        self.db_cursor = db_connector.DB(db_name=config.DB_NAME) 
+    ...
+    def get_records_by_attributes(self, attribute_dict: dict) -> list:
+        """
+        Returns all stored information regarding a locality based on specific Easting/Northing coordinates.
+        Must be implemented in inheriting classes.
+        """
+
+        output_dict: object = self.db_cursor.get_rows_by_condition(
+            table_str=self.table_name_str,
+            condition_dict=attribute_dict  # match by conditions in the parameter
+        )
+        return output_dict 
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python, caption=Usage in Locality Class]
+     def return_locality_info_with_coordinates(self, easting_northing_dict: dict) -> list: ... 
+        locality_dict: list = self.get_records_by_attributes(
+            attribute_dict=easting_northing_dict
+        )
+        return locality_dict
+\end{lstlisting}
+
+

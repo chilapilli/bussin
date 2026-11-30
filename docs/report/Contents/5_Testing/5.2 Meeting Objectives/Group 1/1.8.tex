@@ -1,0 +1,55 @@
+\testTitle{8}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{0.12\linewidth}|>{\raggedright\arraybackslash}p{0.27\linewidth}|>{\raggedright\arraybackslash}p{0.27\linewidth}|>{\raggedright\arraybackslash}p{0.26\linewidth}|} 
+        \hline
+        \cellcolor{teal!40}\textbf{Test No.} & 
+            \newTest
+        & \cellcolor{teal!40}\textbf{Objective No.} & 
+            \testReq
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Purpose} & \multicolumn{3}{p{0.72\linewidth}|}{
+            Be able to sort an array in $O(n\log n)$ time
+        } \\ \hline 
+        \cellcolor{teal!40}\textbf{Test Type} & \cellcolor{olive!25}\textbf{Typical Data} & \cellcolor{olive!25}\textbf{Boundary Data} & \cellcolor{olive!25}\textbf{Erroneous Data} \\ 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test Data} & 
+            Random list of 10 elements
+        & 
+            List of only one element 
+            \texttt{[5]}
+        & 
+            List containing null elements \texttt{[3, 5, None]}
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Expected Result} & 
+            \texttt{[3, 36, 46, 50, 62, 64, 72, 77, 79, 89]}
+        & 
+            \texttt{[5]}
+        & 
+            The original list \texttt{[3, 5, None]}
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Actual Result} & 
+            As above  
+        & 
+            As above  
+        & 
+            As above
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Met} &       
+            \met 
+        & 
+            \met 
+        & 
+            \met 
+        \\ \hline
+    \end{tabular}
+\end{table}    
+
+\ad{8}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images//Testing//Group 1/testing:group1:1.8:quick_sort.png}
+\end{figure}
+
+As seen in the third part of the output in the Python console, an appropriate error message has been outputted for the invalid input \texttt{[3, 5, None]}.

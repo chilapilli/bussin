@@ -1,0 +1,355 @@
+
+\pgfplotsset{compat=1.18}
+% ===== Title Formatting =====
+\titleformat{\chapter}[block]{\LARGE\bfseries}{\chaptername\ \thechapter:}{1em}{\LARGE}
+\titleformat{\section}[block]{\large\bfseries}{\thesection}{1em}{\large}
+\setlength{\parskip}{0.8em}
+
+% ===== Table Styling =====
+\captionsetup[table]{font=small, labelfont=bf, labelsep=period}
+\setlength{\extrarowheight}{2pt}
+\renewcommand{\arraystretch}{1.2}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+% ===== Fancy Page Style =====
+\fancypagestyle{plain}{
+    \fancyhead[L]{\textbf{Bussin: A Live Bus Geo-location Tracker}}
+    \fancyhead[C]{}
+    \fancyhead[R]{}
+    \fancyfoot[L]{\textbf{Matthew, Tsang} \\ \textbf{Dame Alice Owen's School}}
+    \fancyfoot[R]{}
+    \fancyfoot[C]{\thepage}
+    \setlength{\footskip}{20pt}
+    \renewcommand{\headrulewidth}{0.5pt}
+    \renewcommand{\footrulewidth}{0.5pt}
+}
+\pagestyle{plain}
+
+% ===== Custom Commands =====
+\newcommand{\keyFindingsBox}[2]{
+    \begin{tcolorbox}[
+        title=#1,
+        colback=white,
+        colframe=teal,
+        fonttitle=\bfseries,
+        sharp corners
+    ]
+    \begin{itemize}
+        #2
+    \end{itemize}
+    \end{tcolorbox}
+}
+
+\newcommand{\justificationOfRubricBox}[2]{
+    \begin{tcolorbox}[
+        title=#1,
+        colback=white,
+        colframe=teal,
+        fonttitle=\bfseries,
+        sharp corners
+    ]
+    \begin{itemize}
+        #2
+    \end{itemize}
+    \end{tcolorbox}
+}
+
+
+\newcommand{\codeBanner}[4]{%
+    { \centering
+    \begin{tabular}[H]{p{0.1\linewidth}p{0.7\linewidth}p{0.1\linewidth}}
+        \rowcolor{teal!20}
+        \textbf{(#1)} & \textbf{#2} & \colorbox{blue!10}{\boxed{\ttfamily\textbf{#3}}} \\
+        \rowcolor{teal!5} 
+        & {
+        \texttt{#4}
+        }
+        &
+        
+    \end{tabular}
+    }
+}
+
+
+\newcommand{\fBanner}[3]{%
+    {\normalsize \centering
+    
+    \begin{tabular}[H]{p{0.85\linewidth}p{0.1\linewidth}}
+        \rowcolor{teal!20}
+        \textbf{#1} & \colorbox{blue!10}{\boxed{\ttfamily\textbf{#2}}} \\
+        \rowcolor{teal!5} 
+        \multicolumn{2}{p{0.975\linewidth}}{
+        \texttt{#3}
+        }  
+    \end{tabular}
+    }
+}
+
+
+\newcommand{\placetextbox}[3]{% \placetextbox{<horizontal pos>}{<vertical pos>}{<stuff>}
+  \setbox0=\hbox{#3}% Put <stuff> in a box
+  \AddToShipoutPictureFG*{% Add <stuff> to current page foreground
+    \put(\LenToUnit{#1\paperwidth},\LenToUnit{#2\paperheight}){\vtop{{\null}\makebox[0pt][c]{#3}}}%
+  }%
+}%
+
+
+\newcommand{{\highlight}}[2]{\textcolor{#2}{\textbf{#1}}}
+
+\newcommand{{\rhighlight}}[1]{\textcolor{red}{\textbf{#1}}}
+
+\newcommand{{\brhighlight}}[1]{\textcolor{brown}{\textbf{#1}}}
+
+\newcommand{{\thighlight}}[1]{\textcolor{teal}{\textbf{#1}}}
+
+\newcommand{{\blhighlight}}[1]{\textcolor{blue}{\textbf{#1}}}
+
+\newcommand{\swiftBanner}[3]{%
+    { \centering
+    \begin{tabular}[H]{p{0.1\linewidth}p{0.7\linewidth}p{0.1\linewidth}}
+        \rowcolor{pink!20}
+        \textbf{(#1)} & \textbf{#2} & \colorbox{blue!10}{\boxed{\ttfamily\textbf{#3}}} \\
+        \rowcolor{pink!5} 
+    \end{tabular}
+    }
+}
+
+
+\newcommand{\nd}[1]{%
+    {\renewcommand{\arraystretch}{0.9}% specify your desired row height
+    \centering
+    \begin{tabular}{p{0.2\linewidth} p{0.8\linewidth}}
+        \rowcolor{teal!10}
+        \textbf{Test #1} & \textbf{Typical Data} \\
+    \end{tabular}
+    }
+    \vspace{-10pt}
+}
+
+\newcommand{\bd}[1]{%
+    {\renewcommand{\arraystretch}{0.9}% specify your desired row height
+    \centering
+    \begin{tabular}{p{0.2\linewidth} p{0.8\linewidth}}
+        \rowcolor{yellow!10}
+        \textbf{Test #1} & \textbf{Boundary Data} \\
+    \end{tabular}
+    }
+    \vspace{-10pt}
+}
+
+\newcommand{\ed}[1]{%
+    {\renewcommand{\arraystretch}{0.9}% specify your desired row height
+    \centering
+    \begin{tabular}{p{0.2\linewidth} p{0.8\linewidth}}
+        \rowcolor{red!10}
+        \textbf{Test #1} & \textbf{Erroneous Data} \\
+    \end{tabular}
+    }
+    \vspace{-10pt}
+}
+
+\newcommand{\nded}[1]{%
+    {\renewcommand{\arraystretch}{0.9}% specify your desired row height
+    \centering
+    \begin{tabular}{p{0.2\linewidth} p{0.8\linewidth}}
+        \rowcolor{magenta!10}
+        \textbf{Test #1} & \textbf{Typical and Erroneous Data} \\
+    \end{tabular}
+    }
+    \vspace{-10pt}
+}
+
+\newcommand{\ad}[1]{%
+    {\renewcommand{\arraystretch}{0.9}% specify your desired row height
+    \centering
+    \begin{tabular}{p{0.2\linewidth} p{0.8\linewidth}}
+        \rowcolor{olive!10}
+        \textbf{Test #1} & \textbf{Typical, Boundary and Erroneous Data} \\
+    \end{tabular}
+    }
+}
+
+
+\newcommand{\testData}[1]{%
+    {\renewcommand{\arraystretch}{0.9}% specify your desired row height
+    \centering
+    \begin{tabular}{p{0.2\linewidth} p{0.8\linewidth}}
+        \rowcolor{violet!10}
+        \textbf{Test #1} & \textbf{Test Data} \\
+    \end{tabular}
+    }
+    \vspace{-10pt}
+}
+
+
+
+\newcounter{testnumber}
+\newcommand{\newTest}{\stepcounter{testnumber}\thetestnumber}
+
+
+\newcommand{\met}[0]{\textcolor{teal!80}{Met}}
+\newcommand{\notMet}[0]{\textcolor{red!80}{Not Met}}
+\newcommand{\nav}[0]{\cellcolor{gray!50}}
+\newcommand{\testTitle}[1]{\\ \hrule \\}
+
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+
+\lstdefinelanguage{json}{
+    showspaces=false,
+    showtabs=false,
+    breaklines=true,
+    postbreak=\raisebox{0ex}[0ex][0ex]{\ensuremath{\color{gray}\hookrightarrow\space}},
+    breakatwhitespace=true,
+    basicstyle=\ttfamily\small,
+    upquote=true,
+    morestring=[b]",
+    stringstyle=\color{string},
+    literate=
+     *{0}{{{\color{numb}0}}}{1}
+      {1}{{{\color{numb}1}}}{1}
+      {2}{{{\color{numb}2}}}{1}
+      {3}{{{\color{numb}3}}}{1}
+      {4}{{{\color{numb}4}}}{1}
+      {5}{{{\color{numb}5}}}{1}
+      {6}{{{\color{numb}6}}}{1}
+      {7}{{{\color{numb}7}}}{1}
+      {8}{{{\color{numb}8}}}{1}
+      {9}{{{\color{numb}9}}}{1}
+      {\{}{{{\color{delim}{\{}}}}{1}
+      {\}}{{{\color{delim}{\}}}}}{1}
+      {[}{{{\color{delim}{[}}}}{1}
+      {]}{{{\color{delim}{]}}}}{1},
+}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,   
+    breaklines=true,
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2,
+    breaklines=true,
+    postbreak=\mbox{\textcolor{red}{$\hookrightarrow$}\space},
+}
+\lstset{style=mystyle}
+
+\lstdefinelanguage{swift}
+{
+  morekeywords={
+    open,catch,@escaping,nil,throws,func,if,then,else,for,in,while,do,switch,case,default,where,break,continue,fallthrough,return,
+    typealias,struct,class,enum,protocol,var,func,let,get,set,willSet,didSet,inout,init,deinit,extension,
+    subscript,prefix,operator,infix,postfix,precedence,associativity,left,right,none,convenience,dynamic,
+    final,lazy,mutating,nonmutating,optional,override,required,static,unowned,safe,weak,internal,
+    private,public,is,as,self,unsafe,dynamicType,true,false,nil,Type,Protocol,
+  },
+  morecomment=[l]{//}, % l is for line comment
+  morecomment=[s]{/*}{*/}, % s is for start and end delimiter
+  morestring=[b]", % defines that strings are enclosed in double quotes
+  breaklines=true,
+  escapeinside={\%*}{*)},
+  numbers=left,
+  captionpos=b,
+  breakatwhitespace=true,
+  basicstyle=\linespread{1.0}\ttfamily\footnotesize,
+}
+
+\definecolor{keyword}{HTML}{BA2CA3}
+\definecolor{string}{HTML}{D12F1B}
+\definecolor{comment}{HTML}{008400}
+
+\lstset{
+% explpreset={},
+  language=swift,
+  inputencoding=utf8x,
+extendedchars=\true,
+  basicstyle=\ttfamily\footnotesize,
+  showstringspaces=false, % lets spaces in strings appear as real spaces
+  columns=fixed,
+  breaklines=true,
+  keepspaces=true,
+  keywordstyle=\color{keyword},
+  stringstyle=\color{string},
+  commentstyle=\color{comment},
+   breaklines=true,
+  postbreak=\mbox{\textcolor{red}{$\hookrightarrow$}\space},
+}
+
+
+
+% === hyperref setup ===
+\hypersetup{
+    colorlinks=true,
+    linkcolor=olive,
+    filecolor=cyan,      
+    urlcolor=magenta,
+    citecolor=teal,
+    pdfpagemode=FullScreen
+    }
+
+
+% ===== Custom Environments =====
+\newenvironment{interview}{%
+    \quote\small
+}{%
+    \endquote
+}
+
+% ==== Tikz Style ======
+
+\tikzstyle{startstop} = [rectangle, rounded corners, minimum width=3.5cm, minimum height=1.2cm, text centered, draw=black, fill=blue!20, font=\sffamily, text width=4.5cm, align=center]
+\tikzstyle{process} = [rectangle, minimum width=3.5cm, minimum height=1.2cm, text centered, draw=black, fill=orange!30, font=\sffamily, text width=4.5cm, align=center]
+\tikzstyle{decision} = [diamond, minimum width=3cm, minimum height=1cm, text centered, draw=black, fill=green!20, font=\sffamily, aspect=2.5, text width=4cm, align=center]
+\tikzstyle{io} = [trapezium, trapezium left angle=70, trapezium right angle=110, minimum width=3cm, minimum height=1.2cm, text centered, draw=black, fill=purple!20, font=\sffamily, text width=3.5cm, align=center]
+
+\tikzstyle{subroutine} = [
+    rectangle split,
+    rectangle split horizontal,
+    rectangle split parts=3,
+    draw,
+    minimum width=3cm,
+    minimum height=1.2cm,
+    outer sep=0,
+    font=\sffamily,
+    fill=lightgray,
+    text centered,
+    rectangle split part align={left}
+]
+\tikzstyle{arrow} = [thick,->,>=stealth]
+
+% Define custom colors
+\definecolor{darkgray}{RGB}{70,70,70}
+\definecolor{blue}{RGB}{41,98,255}
+\def\checkmark{\tikz\fill[scale=0.5](0,.35) -- (.25,0) -- (1,.7) -- (.25,.15) -- cycle;}
+\def\smallcheckmark{\cellcolor{teal!8}\tikz\fill[scale=0.38](0,.35) -- (.25,0) -- (1,.7) -- (.25,.15) -- cycle;}
+
+
+
+% ===== Bibliography Formatting =====
+\DeclareNameFormat{author}{%
+  \textbf{\namepartfamily}%
+  \ifdefvoid{\namepartgiveni}{}{\addcomma\space\namepartgiveni}%
+}
+\DeclareNameAlias{sortname}{author}
+\renewcommand*{\multinamedelim}{\addcomma\space}
+\renewcommand*{\finalnamedelim}{\addspace\bibstring{and}\space}
+
+
+\newcommand{\censor}[1]{%
+\tikz[baseline=(X.base)] \node[fill=black, text=black, inner sep=1pt] (X) {#1};%
+}

@@ -1,0 +1,119 @@
+\codeBanner{
+        1.6
+            }{
+        Database Maintenance
+            }{
+        Python
+            }{
+        api\_endpoints.Location\_Service.GeoNapTAN\_Locations
+            }\label{implementation:1.6}  
+
+\begin{lstlisting}[language=Python, caption=Usage in GeoNapTAN\_Locations class]
+class NaPTAN_Locations(ABC):
+    def __init__(self) -> None:
+        """Handles DB update & creates a database cursor"""...
+        self.update_if_needed_and_download_source_file()  
+        self.update_if_needed_and_write_source_file_to_database()
+
+    @abstractmethod
+    def download_source_file(self) -> None:
+        """Calls relevant API to download source file info.""" ... pass
+
+    def _get_days_since_last_update(self) -> int:
+        """Retrieve the number of days since the last update to the table..."""
+        latest_update_date = self.db_cursor.get_write_timestamp(table_str=...)
+        if latest_update_date == None: return True  # table was never written
+        ...
+        return days_apart
+
+    def should_update(self) -> bool:
+        return (self._is_network_available()) and (self._table_expired())
+    ...
+    def update_if_needed_and_write_source_file_to_database(self):
+        if self.should_update():
+            self._delete_existing_table()
+            self._insert_records_into_database()
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python, caption=Usage in Locality class]
+class Locality(GeoNapTAN_Locations.NaPTAN_Locations):
+    """Get locality info from NaPTAN API, handles creation & maintenance of locality_info table"""
+   ...    
+    attribute_sql_datatypes_dict: dict = {
+        'NptgLocalityCode': 'CHAR(8) PRIMARY KEY',
+        'LocalityName': 'VARCHAR(100)',
+        ...
+        'FOREIGN KEY (AdminCode)': 'REFERENCES regionality_info(AdministrativeAreaCode) ON DELETE CASCADE'}
+        # Cascade first if adminCode is deleted in regionality  
+        # Needed because regionality is one-to-many to locality. When using the database, we first retrieve locality info and then use the adminCode to get regionality info.  
+        # When regionality updates, we first delete the adminCode from locality. After updating, the locality table will be refreshed, ensuring consistency.
+        
+    def download_source_file(self) -> None:
+        api_client_instance = api_client.APIClient(base_url=config....)  
+        try:    # Download locality file   
+            api_client_instance.download_file(endpoint=config..., file_path=self.source_file_path_str)
+        except Exception as e:...
+
+    def _insert_records_into_database(self) -> None:
+        """Parses and writes all records from the API call to the database."""
+        self._create_table_if_not_exists()  # creates locality table if not exist
+        handler = parser.parser.Parser(file_name=self.source_file_path_str).parser()  # get the correct parser type ...
+            self.db_cursor.add_record(table_str=..., attributes_dict=...)
+        remove(self.source_file_path_str) 
+\end{lstlisting}
+
+The usage is similar in the \verb|Regionality| class and is thus omitted for conciseness.
+
+\begin{lstlisting}[langauge=Python, caption=Relevant methods in DB]
+class DB:
+    def get_write_timestamp(self, table_str: str) -> tuple | None:
+        """Return write timestamp of database"""
+        sql_command = f"""
+            SELECT UPDATE_TIME    FROM  INFORMATION_SCHEMA.TABLES
+            WHERE TABLE_SCHEMA = \'{self.connection.database}\'
+            AND   TABLE_NAME   = \'{table_str}\'"""
+        self.db_cursor.execute(sql_command)
+        latest_write_time = self.db_cursor.fetchone()
+
+        if latest_write_time and latest_write_time[0] is not None:
+            return latest_write_time[0]  # as latest_write_time is a tuple
+        return None
+    ...
+    def is_table_empty(self, table_str: str) -> bool:
+        """Checks if the specified table is empty.."""
+        sql_command = f"SELECT COUNT(*) FROM {table_str}"
+        self.db_cursor.execute(sql_command)
+        result = self.db_cursor.fetchone()
+        return result[0] == 0
+\end{lstlisting}
+
+The \textcolor{red}{update intervals} referenced in the code, as explained on page \pageref{design:data_sources:on_demand_static_data} for this objective and objective \texttt{2.2} and \texttt{3.11} is given in the \texttt{.env} file as follows:
+\begin{lstlisting}[language=Python]
+DB_STOP_POINTS_TABLE_UPDATE_INTERVAL_INT_IN_DAYS=30
+DB_LOCALITY_INFO_TABLE_UPDATE_INTERVAL_INT_IN_DAYS=365
+DB_REGIONALITY_INFO_TABLE_UPDATE_INTERVAL_INT_IN_DAYS=365
+DB_HOLIDAY_INFO_TABLE_UPDATE_INTERVAL_INT_IN_DAYS=1095
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cccccccccccc}
+% \hline
+\rowcolor{teal!40} 
+\textbf{M1} & \textbf{M2} & \textbf{M3} & 
+\textbf{M4} & \textbf{M5} & \textbf{M6} \\
+   \checkmark &   &   & 
+    & \checkmark &   \\
+\hline
+\rowcolor{teal!40} 
+\textbf{A1} & \textbf{A2} & \textbf{A3} & \textbf{A4} & 
+\textbf{A5} & \textbf{A6} & \textbf{A7} & \textbf{A8} & 
+\textbf{A9} & \textbf{A10} & \textbf{A11} & \textbf{A12} \\
+\hline
+  \checkmark  &  \checkmark &   &  \checkmark &   
+    &   &   & \checkmark  &   
+    & \checkmark  &   &  \checkmark \\
+\hline
+\end{tabular}
+\end{table}
+\raggedright

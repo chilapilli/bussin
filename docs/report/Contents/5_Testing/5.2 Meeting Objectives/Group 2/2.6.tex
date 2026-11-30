@@ -1,0 +1,54 @@
+\newline 
+\testTitle{17}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{0.12\linewidth}|>{\raggedright\arraybackslash}p{0.31\linewidth}|>{\raggedright\arraybackslash}p{0.18\linewidth}|>{\raggedright\arraybackslash}p{0.31\linewidth}|} 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test No.} & 
+            \newTest
+        & \cellcolor{teal!40}\textbf{Objective No.} & 
+            \testReq
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Purpose} & \multicolumn{3}{p{0.72\linewidth}|}{
+            Determining if a given string is a valid UK vehicle number plate 
+        } \\ \hline 
+        \cellcolor{teal!40}\textbf{Test Type} & \cellcolor{olive!25}\textbf{Typical Data} & \cellcolor{olive!25}\textbf{Boundary Data} & \cellcolor{olive!25}\textbf{Erroneous Data} \\ 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test Data} & 
+            \texttt{OU16YED} 
+        & 
+            \nav
+        & 
+            \texttt{INVALID\_PLATE} 
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Expected Result} & 
+            \texttt{OU16YED is a valid UK vehicle registration number}
+        & 
+            \nav
+        & 
+            \texttt{INVALID\_PLATE is NOT a valid UK vehicle registration number}
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Actual Result} & 
+        As above
+        & 
+            \nav
+        & 
+        As above
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Met} & 
+            \met 
+        & 
+           \nav
+        & 
+            \met
+        \\ \hline
+    \end{tabular}
+\end{table}    
+
+
+\nded{17}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images//Testing//Group 2/testing:grp2:2.6:check_number_plate.png}
+\end{figure}

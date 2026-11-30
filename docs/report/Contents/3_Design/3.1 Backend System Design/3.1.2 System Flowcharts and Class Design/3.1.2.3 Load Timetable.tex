@@ -1,0 +1,185 @@
+\subsection{Timetable Service}
+
+This feature corresponds to the loading page in the frontend UI, which is displayed when a user selects a bus route to view its timetable. Although there appears to be minimal activity at the UI, significant processing is happening at the backend. 
+
+\subsubsection{Parsing Timetable XML Files Retrieved from the BODS API}
+
+Upon calling the \texttt{OBDS API} for timetable files, the response is often a zipped archive containing over twenty \texttt{\textcolor{teal}{XML}} files, with each file averaging over 120,000 entries. These files are also ambiguously named, and their contents are deeply nested and complex to parse. A shortened example of such an \texttt{\textcolor{teal}{XML}} file can be found on Page \pageref{design:algorithms:xml_example:timetable_file}, and a full example can be found at \href{https://drive.google.com/file/d/1i3RLLc8CGR10fkm6HCKYvi_sWcVuMyJ4/view}{\textcolor{blue}{this Google Drive\footnote{\url{https://drive.google.com/file/d/1i3RLLc8CGR10fkm6HCKYvi_sWcVuMyJ4/view}}}}.
+
+Keys are used heavily to reference containers located elsewhere within the file, and this makes parsing far from straightforward. The documentation for \texttt{\textcolor{olive}{TransXChange XML}}, the format in which the timetables are in, is also convoluted, lengthy, and unhelpful in providing a clear, high-level organisation within the files.
+
+After investigating and analysing the high-level \texttt{\textcolor{teal}{XML}} structure, I have devised an algorithm as seen in on Page \pageref{design:algorithm:parsing_timetable}, which is able to parse \texttt{\textcolor{teal}{XML}} from a majority of bus operators. This algorithm is summarised in \textbf{(Objective 3.3)}.
+
+\begin{algorithm}\label{algoritm:traversing_xml_timetable_tree_for_timetable_data}
+\SetAlgoLined
+\footnotesize
+\vspace{20pt}
+\KwIn{XML tree containing timetable data}
+\KwOut{Dictionaries containing extracted timetable information}
+
+\BlankLine
+\textbf{Step 1: Extract VehicleJourney Information}\;
+Start at \texttt{<VehicleJourneys>}, for each \texttt{<VehicleJourney>}:
+\begin{itemize}
+    \item \texttt{<JourneyPatternRef>}: later used to get route info in \rhighlight{step 2}
+    \item \texttt{<DepartureTime>}: used as starting element of each timetable column in \rhighlight{step 3}
+    \item \texttt{<ServiceRef>}: later used to get info like service profile (e.g., what day it operates) in \rhighlight{step 4}
+    \item \texttt{<OperatorRef>}: later used to get operator info in \rhighlight{step 5}
+\end{itemize}
+
+\BlankLine
+\textbf{Step 2: Extract JourneyPattern Information}\;
+Go to \texttt{<Services><StandardService>}, for each \texttt{<JourneyPattern>}, using \texttt{<JourneyPatternSection id='xxx'>} as key:
+\begin{itemize}
+    \item \texttt{<Direction>}: for determining if the journey pattern is inbound/outbound, etc. 
+    \item \texttt{<JourneyPatternSectionRefs>}: later used to get stops info in \rhighlight{step 3}
+\end{itemize}
+
+\BlankLine
+\textbf{Step 3: Extract JourneyPatternSections Information}\;
+Go to \texttt{<JourneyPatternSections>}, for each \texttt{<JourneyPatternSection>}, generate dictionary using \texttt{<JourneyPatternSection id='xxx'>} as key:
+\begin{itemize}
+    \item Generate list of \texttt{<StopPointRef>}: list of stops that the journey pattern section runs through
+    \item Generate list of \texttt{<TimingStatus>}: determines if the stop is major/minor
+    \item Generate list of \texttt{<RunTime>}: time taken to travel between stops, needed to make timetable vector
+    \item Generate list of \texttt{<WaitTime>}: time taken to wait at stops, needed to make timetable vector
+\end{itemize}
+
+\BlankLine
+\textbf{Step 4: Extract Service Information}\;
+Go to \texttt{<Services>}, for each \texttt{<Service>}, generate dictionary using \texttt{<ServiceCode>} as key:
+\begin{itemize}
+    \item Get list of \texttt{<Lines><LineName>} along with \texttt{<OutboundDescription><Description>} and \texttt{<InboundDescription><Description>}: used in the app for displaying service information
+    \item Get list of \texttt{<DaysOfWeek>} and \texttt{<DaysOfOperation>} in \texttt{<OperatingProfile>}: what day the service operates on
+    \item Get \texttt{<PublicUse>}: determines if the service is available for public use or not
+\end{itemize}
+
+\BlankLine
+\textbf{Step 5: Extract Operator Information}\;
+Go to \texttt{<Operators>}, for each \texttt{<Operator>}, generate dictionary using \texttt{<Operator id='xxx'>} as key:
+\begin{itemize}
+    \item Get \texttt{<NationalOperatorCode>}: operator code (\texttt{noc})
+    \item Get \texttt{<OperatorShortName>}: name of the bus company
+\end{itemize}
+
+\BlankLine
+\textbf{Output All Dictionaries}\;
+\Return \{
+    \texttt{"VehicleJourneys"}, \texttt{"JourneyPatterns"}, \texttt{"JourneyPatternSections"}, \texttt{"Services"}, \texttt{"Operators"}
+\}\;
+\vspace{20pt}
+\caption{\textbf{Traversing a TransXChange XML Tree and Extract Full Timetable}}
+\label{design:algorithm:parsing_timetable}
+\end{algorithm}
+\normalsize
+
+
+\subsubsection{Determining Valid Services that Runs on a Given Date}\label{design:backend_system_design:system_flowchart_and_class_design:load_timetable:determining_valid_service}
+
+After being able to parse \texttt{XML}s into a timetable using the aforementioned algorithm, I am faced with another problem of determining which timetable file is of immediate interest to the user (i.e., which timetable is valid right now, if any).
+
+Here, I hit a second bottleneck, that is how operating days are represented in the \texttt{XML}. To illustrate with the excerpt below, the \texttt{TransXChange XML} stores the names of bank holidays as text, instead of providing an actual date (i.e., \texttt{YYMMDD}) for them. This problem is summarised in \textbf{(Objective 3.12)}.
+
+\begin{lstlisting}[language=XML, label={design:algorithms:xml_example:operating_profile}]
+    <OperatingProfile>
+        <RegularDayType>
+          <DaysOfWeek>
+            <Saturday />
+          </DaysOfWeek>
+        </RegularDayType>
+        <BankHolidayOperation>
+          <DaysOfNonOperation>
+            <MayDay/>
+            <EasterMonday/>
+            <SpringBank/>
+            <ChristmasDayHoliday/>
+            <BoxingDayHoliday/>
+          </DaysOfNonOperation>
+        </BankHolidayOperation>
+      </OperatingProfile>
+\end{lstlisting}
+
+Upon further investigation, I found out that \verb|GOV.UK| provides an API that allow us to call and return a \texttt{JSON} dictionary of holiday names and their dates. There is only one issue: the two APIs, despite both operating under subsidiaries of the UK Government, name the holidays slightly differently. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth]{Images//Design/spring_bank_name.png}
+\end{figure}
+
+In this example, we see that the `Spring Bank Holiday' is given as \texttt{`Spring bank holiday'} in the \texttt{GOV.UK API}, but as \texttt{'SpringBank'} in the \texttt{XML} as shown above.
+
+To standardise names and align those in the \texttt{TransXChange XML} with \texttt{GOV.UK}, while verifying features like operation days and public access, I've devised Algorithm \ref{design:algorithm:determining_operating_days} to check if a particular bus route operates on a given day.
+
+\begin{algorithm}[H]
+\SetAlgoLined
+\footnotesize
+\vspace{20pt}
+\KwIn{
+    \begin{itemize}
+        \item A list of operating days (e.g., [`Monday', `Tuesday', ...])
+        \item A list of non-operating holidays (e.g., [`ChristmasDay', ...])
+        \item A date
+    \end{itemize}
+}
+\KwOut{Boolean indicating if the service runs on the date}
+
+\BlankLine
+\textbf{Step 1: Check if database needs an update}\;
+After checking that internet is available:
+\begin{itemize}
+    \item \texttt{Check if table is empty}: Call the \texttt{GOV.UK API} to update the table if True.
+    \item \texttt{Get the latest write timestamp of the table}: Call the API to update the table if it exceeds a given number of days (1095 Days, see Page \pageref{tab:initial_prototyping:data_sources:off_demand_static_data_table}).
+\end{itemize}
+
+\BlankLine
+\textbf{Step 2: Transform each holiday name into a standard form}\;
+For each \texttt{<holiday\_name>}, perform the following:
+\begin{itemize}
+    \item Replace \texttt{<DayHoliday>} with \texttt{<Day>}.
+    \item Convert \texttt{camelCase} text to \texttt{normal\_case}.
+    \item Strip special characters and empty spaces.
+    \item Remove the prefix \texttt{early\_} or \texttt{late\_} using \texttt{lstrip}.
+    \item Remove suffixes \texttt{\_holiday} or \texttt{\_not\_scotland} using \texttt{rstrip}.
+    \item Apply specific replacements:
+          \begin{itemize}
+              \item Replace \texttt{spring\_day} with \texttt{spring\_bank}.
+              \item Replace \texttt{may\_day} with \texttt{may\_bank}.
+          \end{itemize}
+\end{itemize}
+
+\BlankLine
+\textbf{Step 3: Check Holiday Operation}\;
+Using the \texttt{<holiday\_name>} as a key, query the \texttt{<holiday>} relations:
+\begin{itemize}
+    \item Retrieve the \texttt{<dates>} for each corresponding holiday, parse it into Python \texttt{Datetime} Objects.
+    \item Add each \texttt{<date>} to \texttt{<holiday\_days\_list>}.
+    \item Check if the given date is in \texttt{<holiday\_days\_list>}; return \texttt{False} if it is.
+\end{itemize}
+
+\BlankLine
+\textbf{Step 4: Check Operating Day}\;
+For each \texttt{<operating\_day>} in \texttt{<operating\_days>}:
+\begin{itemize}
+    \item Convert each to a numerical value, with \texttt{Monday} as \texttt{0}, \texttt{Tuesday} as \texttt{1}, etc.
+    \item Check if the numerical value of the given date is within the allowed dates. Return \texttt{False} if not.
+\end{itemize}
+\BlankLine
+\textbf{Output Boolean}\;
+\Return \texttt{True}\;
+
+\BlankLine
+\vspace{20pt}
+\caption{\textbf{Determining if Bus Route Operates on a Given Day}}
+\label{design:algorithm:determining_operating_days}
+\end{algorithm}
+\normalsize
+
+Using this algorithm, we \blhighlight{verify each timetable file} retrieved from the dataset to check its relevance immediately after receiving them at the backend. Only after this \thighlight{check is passed}, that Algorithm \ref{design:algorithm:parsing_timetable} is applied to generate a complete timetable.
+
+\subsubsection{Tagging Bus Vehicles to the corresponding Timetable Service} \label{tagging_bus_vehicles_to_timetable}
+
+After generating the appropriate bus timetable using the two algorithms as shown above, and after retrieving live bus locations, we should attempt to tag/ associate each bus vehicle with a service. An algorithm to achieve this \textbf{(Objective 3.13)} is shown in figure \ref{fig:design:tag_buses_flowchart}.
+
+\input{Contents/3_Design/Flowcharts/flowchart:tag_buses}
+
+Transforming the list of stop points (e.g., \texttt{[A132324323E, A13221133E, A934354343E]} in a bus timetable into \textit{pairwise sets} (e.g., \texttt{[{A132324323E, A13221133E}, {A13221133E, A934354343E}]}) allows the program to efficiently determine if the two bus stops a bus is currently in between is a valid stop pair along the route. 

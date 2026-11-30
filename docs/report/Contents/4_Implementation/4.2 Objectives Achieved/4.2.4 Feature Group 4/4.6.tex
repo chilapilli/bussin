@@ -1,0 +1,69 @@
+\swiftBanner{
+    4.6
+            }{
+    Dynamic Recent Routes Updates
+            }{
+    Swift
+            }
+
+\begin{lstlisting}[language=Swift]
+struct SearchBusLocationHomepageView: View {
+    ... var body: some View {
+            if !viewModel.searchText.isEmpty { // user enters text route
+                BusRoutesListView(busRoutes: viewModel.filteredRoutes, 
+                    saveRecent: saveRecentRoute) // saves to 'Recent Routes'
+            ... RecentQueryView()
+        ...}}}}}
+
+    private func saveRecentRoute(_ route: BusRoute) {
+        var recents = loadRecentRoutes() 
+        
+        if !recents.contains(where: { $0.id == route.id }) {
+            recents.insert(route, at: 0) // Check for duplicates with id
+            if recents.count > 2 { recents.removeLast() }
+
+            if let data = try? JSONEncoder().encode(recents) {
+                recentRoutes = data \\ recent routes saved
+    } } }
+
+    private func loadRecentRoutes() -> [BusRoute] {
+        if let routes = try? JSONDecoder().decode([BusRoute].self, from: recentRoutes) {
+            return routes }
+        return [] // Failed to decode recent routes ... }
+
+struct RecentQueryView: View {...    
+    var body: some View {
+        let routes = loadRecentRoutes() ...
+        if routes.isEmpty { Text("No recent routes.") ... } 
+        else { ForEach(routes) { route in
+                 let busRoute = BusRoute(...)
+    ...}}}}
+    
+    private func loadRecentRoutes() -> [BusRoute] {
+        if let routes = try? JSONDecoder().decode([BusRoute].self, from: recentRoutes) {
+            return routes} return [] // if there aren't existing routes
+    } }    
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cccccccccccc}
+% \hline
+\rowcolor{teal!40} 
+\textbf{M1} & \textbf{M2} & \textbf{M3} & 
+\textbf{M4} & \textbf{M5} & \textbf{M6} \\
+  &  \checkmark &   & 
+    &   &   \\
+\hline
+\rowcolor{teal!40} 
+\textbf{A1} & \textbf{A2} & \textbf{A3} & \textbf{A4} & 
+\textbf{A5} & \textbf{A6} & \textbf{A7} & \textbf{A8} & 
+\textbf{A9} & \textbf{A10} & \textbf{A11} & \textbf{A12} \\
+\hline
+    &   &   & \checkmark  &   
+    &   &   &   &   
+    &   &   & \checkmark  \\
+\hline
+\end{tabular}
+\end{table}
+\raggedright

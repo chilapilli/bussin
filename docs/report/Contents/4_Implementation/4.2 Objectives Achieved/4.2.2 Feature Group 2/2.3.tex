@@ -1,0 +1,67 @@
+\codeBanner{
+    2.3
+            }{
+    Getting Bus Locations
+            }{
+    Python
+            }{
+api\_endpoints/Bus\_Live\_Location\_Service/BusLocationFetcher.py
+            }   % req num, requirement name, language
+
+\begin{lstlisting}[language=Python]
+class BusLocationFetcher:
+    ...
+    def get_bus_locations(self, operator_noc: str = None, line_ref: str = None, bounding_box: str = None) -> list:
+        """Fetches bus locations, writes response to file, parses the data..."""
+        response = self._fetch_bus_location_data(operator_noc=operator_noc,
+                                            line_ref=line_ref, 
+                                            bounding_box=bounding_box)     
+        try:
+            self._write_response_to_file(response, file_name = 
+                                        self.temp_bus_location_file_name)
+            parsed_data = self._parse_fetched_location_data(file_name=
+                                        self.temp_bus_location_file_name)
+            filtered_data = self._filter_expired_data(bus_info_list=parsed_data)
+            return filtered_data
+
+        except Exception as e:
+            print(f'Bus Location Fetcher: Error fetching bus locations: {e}')
+            return []
+
+    def _fetch_bus_location_data(self, operator_noc: str = None, 
+                                 line_ref: str = None,
+                                 bounding_box: str = None) -> requests.Response:
+        """Fetches bus location data from the OBDS API."""
+        
+        api_client = api_endpoints.api_client.APIClient(base_url=self.base_url)
+        params = self._build_params_dict(operator_noc, line_ref, bounding_box)
+
+        response = api_client.get(endpoint=self.location_endpoint, params=params)
+        return response
+
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cccccccccccc}
+% \hline
+\rowcolor{teal!40} 
+\textbf{M1} & \textbf{M2} & \textbf{M3} & 
+\textbf{M4} & \textbf{M5} & \textbf{M6} \\
+    & \checkmark  &   & 
+    & \checkmark  &   \\
+\hline
+\rowcolor{teal!40} 
+\textbf{A1} & \textbf{A2} & \textbf{A3} & \textbf{A4} & 
+\textbf{A5} & \textbf{A6} & \textbf{A7} & \textbf{A8} & 
+\textbf{A9} & \textbf{A10} & \textbf{A11} & \textbf{A12} \\
+\hline
+    &   &   &   &   
+    &   &   &   &   
+    &  \checkmark &   & \checkmark  \\
+\hline
+\end{tabular}
+\end{table}
+\raggedright
+
+

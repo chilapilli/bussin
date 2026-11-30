@@ -1,0 +1,121 @@
+\codeBanner{
+    2.4 
+            }{
+    Retrieving and Parsing Location Datasets
+            }{
+    Python 
+            }{
+api\_endpoints/Bus\_Live\_Location\_Service/BusLocationFetcher.py
+
+            }   % req num, requirement name, language
+
+
+\begin{lstlisting}[language=Python, caption=Usage in BusLocationFetcher class]
+class BusLocationFetcher: 
+...
+    def _write_response_to_file(self, response, file_name: str) -> None:
+        """Needed as Parser() class is designed to read from a file."""
+        try: with open(file_name, 'wb') as file: file.write(response.content)
+        except Exception as e: print(f"Error writing file: {e}")
+
+    def _parse_fetched_location_data(self, file_name) -> list:
+        handler = Parser(file_name=file_name).parser()
+        root = strip_namespaces(handler.root)
+        vehicle_activity_tags = root.findall('.//VehicleActivity') ...
+        return self._extract_bus_locations(vehicle_activity_tags)
+
+    def _extract_bus_locations(self, vehicle_activity_tags) -> list:
+        """Extracts bus location information from the XML tags"""
+        bus_locations = []
+        for activity in vehicle_activity_tags:
+            bus_info = self._extract_bus_info(activity)
+            if bus_info != None: bus_locations.append(bus_info) # malformed data
+        return bus_locations
+
+    def _extract_bus_info(self, activity):
+        """Extracts individual bus information from the activity tag."""
+        recorded_at_time = get_text_or_default(
+                            activity, 'RecordedAtTime')
+        origin_ref = get_text_or_default(journey_details, 'OriginRef')
+        destination_ref = get_text_or_default(journey_details, 'DestinationRef')
+        ...
+        latitude = float(get_text_or_default(location_details, 
+                                            'Latitude', default='0'))
+        longitude = float(get_text_or_default(location_details, 
+                                            'Longitude', default='0'))
+        try:
+            if not vehicle_unique_id:
+                vehicle_unique_id = get_text_or_default(..., 'VehicleRef')
+            return {'recorded_at_time': recorded_at_time, ... 
+                'destination_ref': destination_ref}
+        except: return None
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python, caption=Relevant Methods in Parser.XMLParser()]
+from parser import parser_interface
+
+class XMLParserUtils():
+    @staticmethod
+    def strip_namespaces(tree):
+        """Strips namespaces from an ElementTree object."""
+        for elem in tree.iter():
+            elem.tag = elem.tag.split('}')[-1] if '}' in elem.tag else elem.tag
+        return tree
+
+    @staticmethod
+    def get_text_or_default(element: ET.Element, *tags, default=''):
+        """get the values of any number of tags in an xml element, or return a default value (default = '')"""
+        nested_element = cls.get_nested_element(element, *tags)
+        return nested_element.text if nested_element is not None else default
+    ...
+
+class XMLParser(parser_interface.ParserInterface):
+
+    def __init__(self, file_name: str): ...
+        try:
+            tree = ET.parse(file_name)
+            root = tree.getroot()
+            xml_string = ET.tostring(root, encoding='unicode', method='xml')
+            self.root = strip_namespaces(ET.fromstring(xml_string))
+        ...
+        except ET.ParseError as e:
+            print(f"Error parsing XML: {e}")
+
+    def extract_by_tag(self, tag: str, element=None) -> list:
+        """Recursively searches through all child of element to extract elements in a tag"""
+        if element is None: element = self.root
+        results = []
+        if element.tag == tag: results.append(element)
+
+        for child in element:
+            results.extend(self.extract_by_tag(element=child, tag=tag))
+        return results
+    ...
+\end{lstlisting}
+
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cccccccccccc}
+% \hline
+\rowcolor{teal!40} 
+\textbf{M1} & \textbf{M2} & \textbf{M3} & 
+\textbf{M4} & \textbf{M5} & \textbf{M6} \\
+  & \checkmark   &   & 
+  \checkmark   &   &   \\
+\hline
+\rowcolor{teal!40} 
+\textbf{A1} & \textbf{A2} & \textbf{A3} & \textbf{A4} & 
+\textbf{A5} & \textbf{A6} & \textbf{A7} & \textbf{A8} & 
+\textbf{A9} & \textbf{A10} & \textbf{A11} & \textbf{A12} \\
+\hline
+    &   &   &   &   
+    &   & \checkmark  & \checkmark   &   
+    & \checkmark   &   & \checkmark   \\
+\hline
+\end{tabular}
+\end{table}
+\raggedright
+
+
+

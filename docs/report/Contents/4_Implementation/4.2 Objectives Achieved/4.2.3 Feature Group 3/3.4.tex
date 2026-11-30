@@ -1,0 +1,97 @@
+\codeBanner{
+    3.4
+            }{
+    Timetable Parsing
+            }{
+    Python
+            }{
+microservices/Timetable\_Service/timetable\_parser.py
+            }   % req num, requirement name, language
+
+
+The code for this module can be found on Page \pageref{code:timetable_parser.py}. A pseudocode for this algorithm is to be found on Page \pageref{design:algorithm:parsing_timetable}. 
+
+\begin{lstlisting}[language=Python]
+class TimetableParser:
+    """Parses TransXChange XML files -> extracts journey info into dict."""
+    def __init__(self, file_str: str) -> None: ... self.parse_file(self.file_str)
+    ...
+    
+    def parse_file(self, file_name: str) -> None:
+        """Parses XML file and stores data in class attributes."""
+        try:
+            handler = Parser(file_name).parser()
+            root = handler.root
+            self._parse_service_organisations(root)...
+        except (FileNotFoundError, ET.ParseError, AttributeError) as e: print(f"Error: {e}")
+
+    def _parse_vehicle_journeys(self, root: ET.Element) -> None:
+        """Parses <VehicleJourneys> into self.vehicle_journeys_list."""
+        vehicle_journeys_element = get_nested_element(root, 'VehicleJourneys')
+        if vehicle_journeys_element:
+            self.vehicle_journeys_list = [
+                {"OperatorRef": vj.find('OperatorRef').text,
+                 "JourneyPatternRef": vj.find('JourneyPatternRef').text,
+                ...}
+                for vj in vehicle_journeys_element.findall('VehicleJourney')]
+
+    def _parse_journey_runtimes(self, root: ET.Element) -> None:
+        """Parses <JourneyPatternSections> into self.journey_patterns_dict."""
+        journey_pattern_sections_element = get_nested_element(root, 'Journey...')
+        if journey_pattern_sections_element:
+            self.journey_patterns_dict = {
+                jps.get('id'): {'StopPoints': [spr.text for spr in jps.
+                findall('../StopPointRef')] + [jps.find('.../To/StopPointRef').text], ...
+                }  for jps in journey_pattern_sections_element.findall('JourneyPatternSection')
+            }
+
+    def _parse_services(self, root: ET.Element) -> None:
+        """Parses <Services> into self.services_dict."""
+        services_element = get_nested_element(root, 'Services')
+        if services_element:
+            self.services_dict = {service.find('ServiceCode').text: {
+                'Lines': [line.text for line in service.findall('Lines/...')],
+                'DaysOfWeek': [day.tag for day in service.findall('OperatingProfile/.../*')],
+                'JourneyPatterns': {jp.get('id'): {
+                    'Direction': get_text_or_default(jp, 'Direction'),
+                    'JourneyPatternSectionRefs': [ref.text for ref in jp.findall('JourneyPatternSectionRefs')]
+                } for jp in service.findall('StandardService/JourneyPattern')}
+            } for service in services_element.findall('Service')}
+
+    def _parse_operators(self, root: ET.Element) -> None:
+        """Parses <Operators> into self.operators_dict."""
+        operators_element = get_nested_element(root, 'Operators')
+        if operators_element:
+            self.operators_dict = {
+                op.get('id'): {
+                    'NationalOperatorCode': 
+                        get_text_or_default(op, 'NationalOperatorCode'),
+                    'OperatorShortName': 
+                        get_text_or_default(op, 'OperatorShortName')
+                }
+                for op in operators_element.findall('Operator')
+            }
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cccccccccccc}
+% \hline
+\rowcolor{teal!40} 
+\textbf{M1} & \textbf{M2} & \textbf{M3} & 
+\textbf{M4} & \textbf{M5} & \textbf{M6} \\
+  & \checkmark   &   & 
+    & \checkmark  &   \\
+\hline
+\rowcolor{teal!40} 
+\textbf{A1} & \textbf{A2} & \textbf{A3} & \textbf{A4} & 
+\textbf{A5} & \textbf{A6} & \textbf{A7} & \textbf{A8} & 
+\textbf{A9} & \textbf{A10} & \textbf{A11} & \textbf{A12} \\
+\hline
+    &   &   & \checkmark   &   
+    &   & \checkmark   &   &   
+ \checkmark  &   &   & \checkmark   \\
+\hline
+\end{tabular}
+\end{table}
+\raggedright

@@ -1,0 +1,60 @@
+\newtcolorbox{subobjectivebox}{
+    colback=subobjectivecolor,
+    colframe=green!50!white,
+    boxrule=0.5pt,
+    arc=4pt,
+    boxsep=0pt,
+    left=6pt,
+    right=6pt,
+    top=6pt,
+    bottom=2pt,
+}
+
+\subsection{User Location Service}
+
+\input{Contents/3_Design/Flowcharts/flowchart:supply_location}
+
+This feature serves as the system's entry point by forcing the user to provide a location from which all search results are based around. A feature flowchart is shown on Page \pageref{fig:design:get_local_info_flowchart}.
+
+The process labelled \texttt{\textcolor{olive}{`Pass Coordinates to Projection Algorithm'}} converts latitude-longitude coordinates to Eastings and Northings, the coordinate system used by \texttt{\textcolor{teal}{NaPTAN}} (see Page \pageref{tab:initial_prototyping:data_sources:off_demand_static_data_table}). This system divides the UK into $100 \space\text{km}^2$ squares, assigning each a \textcolor{red}{six-digit number} \cite{british_national_grid}. For the rationale behind this conversion, refer to Page \pageref{section:algorithm:coordinate_transformation_algorithm}.
+
+
+\subsubsection{Fetching Locality Info}
+
+The process labelled \texttt{\textcolor{olive}{`Fetch Locality Info'}} retrieves further details about the local region. Locality information is available for download from NapTAN's \texttt{\textcolor{teal}{v1/nptg/localities}} API endpoint, and organised within my database. 
+
+However, the dataset provides \textbf{\textcolor{red}{only one}} \texttt{\textcolor{black}{(easting, northing)}} coordinate for an entire locality, even though a locality spans many many \texttt{\textcolor{black}{(easting-northing)}} coordinates. So somehow we would need a way to take a coordinate, and efficiently determine the most relevant record from all the different coordinate pairs stored in the database.
+
+Thus, we would need to perform a \textbf{\textcolor{teal}{KDTree Traversal}} to identify the record whose given coordinate has the \textbf{\textcolor{teal}{smallest distance}} to our query point. This \texttt{KDTree} would be stored in the local directory as a binary file and updated as necessary. We can then use this to get the \textcolor{teal}{\texttt{atcoAreaCode}} and the \textcolor{teal}{\texttt{adminArea}} code, which we would need later on.
+
+A feature flowchart for fetching locality information is available on Page \pageref{fig:design:fetch_locality_info_flowchart}.
+
+\input{Contents/3_Design/Flowcharts/flowchart:locality_flowchart}
+
+\subsubsection*{\boxed{\textbf{Drawbacks of using a KDTree}}}
+
+Whilst this method allows the application to determine the locality closest to the user's location, if the coordinates supplied fall near a locality boundary, this coordinate may be closer to the centre of a neighbouring locality than to that of its actual locality. As a result, the program may return information for the \textbf{\textcolor{red}{incorrect locality}}.
+
+However, this should not be a major concern as the primary focus of my application is to provide bus timetables and vehicle locations. Since operators often run routes across multiple localities, if a bus line operates in a given locality, my application \thighlight{can still retrieve all buses from that operator} from the \texttt{OBDS} API.
+
+
+\subsubsection{Fetching Regionality Info}
+\label{analysis:fetching_regionality_info}
+
+The process of retrieving the \texttt{regionality} is similiar to that required to retrieve the \texttt{locality} information, except that it requires an \texttt{adminCode}. Thus somehow, we need to get the \texttt{AdminArea} code. 
+
+Going back to `Fetching Locality Info', we see that an \texttt{AdministrativeAreaCode} is stored in the locality dataset. Thus to get a regionality from a coordinate, we would 
+
+\begin{subobjectivebox}
+\begin{enumerate}[itemsep=0.5pt, topsep=0.5pt]
+    \item \brhighlight{Retrieve} the locality info
+    \item \brhighlight{Pass} the \texttt{adminCode} to the \texttt{Regionality} Service by the \textcolor{orange}{\textbf{orchestrator}}
+    \item \brhighlight{Query} the regionality database
+    \item \brhighlight{Aggregate} outputs for both Locality and Regionality into one dictionary 
+    \item \brhighlight{Return data} to the frontend
+\end{enumerate} 
+\end{subobjectivebox}
+
+Data for each individual \textbf{regionality} is also available via \texttt{NapTAN} at endpoint \texttt{/v1/nptg}, this would be downloaded and organised into a local database. Since the updating and parsing logic is similar to that for \textbf{locality}, I would implement the \texttt{GeoNapTAN\_Locations} class, defining common functionalities in which \texttt{Locality} and \texttt{Regionality} \textcolor{blue}{\textbf{inherits}} from. 
+
+This is illustrated on the class diagram on page \pageref{design:oop:diagrams}, with actual implementation on page \pageref{implementation:1.6}. 

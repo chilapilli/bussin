@@ -1,0 +1,55 @@
+\\ \testTitle{7} 
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{0.12\linewidth}|>{\raggedright\arraybackslash}p{0.42\linewidth}|>{\raggedright\arraybackslash}p{0.18\linewidth}|>{\raggedright\arraybackslash}p{0.20\linewidth}|} 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test No.} & 
+            \newTest
+        & \cellcolor{teal!40}\textbf{Objective No.} & 
+            \testReq
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Purpose} & \multicolumn{3}{p{0.72\linewidth}|}{
+            Should be able to traverse a \texttt{KDTree} to determine the locality in which the user is at
+        } \\ \hline 
+        \cellcolor{teal!40}\textbf{Test Type} & \cellcolor{olive!25}\textbf{Typical Data} & \cellcolor{olive!25}\textbf{Boundary Data} & \cellcolor{olive!25}\textbf{Erroneous Data} \\ 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test Data} & 
+            \texttt{(384844, 397819)}
+        & 
+            \nav
+        & 
+            \texttt{ ('test', 'invalid')}
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Expected Result} & 
+            \texttt{{'NptgLocalityCode': 'N0075071', 'LocalityName': 'Piccadilly Gardens', 'QualiferName': None, 'Easting': 384400, 'Northing': 398200, 'AdminCode': 83}}
+        & 
+            \nav
+        & 
+            \texttt{\{\}}
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Actual Result} & 
+            As above
+        & 
+            \nav
+        & 
+            As above
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Met} & 
+            \met 
+        & 
+           \nav
+        & 
+            \met 
+        \\ \hline
+    \end{tabular}
+\end{table}    
+
+\nded{7}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images/Testing/Group 1/testing:grp1:1.7:determine_user_locality_by_traversing_kdtree.png}
+\end{figure}
+
+\texttt{Table is up to date} can be seen at the Python console. This indicates that the write timestamp has been checked before retrieving the stop points to construct the \texttt{KDTree}.
+
+We can see that the program has retrieved the correct locality for the output \texttt{Piccadilly Gardens} has coordinate \texttt{(384400, 398200)}, which is extremely close to our input of \texttt{(384844, 397819)}.

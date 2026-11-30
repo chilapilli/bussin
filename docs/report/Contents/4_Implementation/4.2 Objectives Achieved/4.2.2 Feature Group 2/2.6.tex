@@ -1,0 +1,48 @@
+\codeBanner{
+    2.6
+            }{
+    Check Number Plate
+            }{
+    Python
+            }{
+    Service/BusLocationServiceEndpoint.py
+            }   % req num, requirement name, language
+
+
+\begin{lstlisting}[language=Python]
+class BusLocationServiceEndpoint: 
+    @staticmethod
+    def _label_vehicle_with_info(vehicle_list: list, attributes: list) -> dict:
+        """Fetches vehicle information from the DVLA API"""
+        for vehicle in vehicle_list:...
+            # use regex to match UK vehicle registration number
+            if re.match(r'^[A-Z]{2}\d{2}[A-Z]{3}$', reg_code):
+                vehicle_dict = VehicleInfoFetcher.VehicleInfoFetcher().
+                    fetch_vehicle_info(vehicle_registration=reg_code, 
+                                       extract_attributes=attributes)
+        ...
+        return out_vehicle_list
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cccccccccccc}
+% \hline
+\rowcolor{teal!40} 
+\textbf{M1} & \textbf{M2} & \textbf{M3} & 
+\textbf{M4} & \textbf{M5} & \textbf{M6} \\
+  &  \checkmark &   & 
+    & \checkmark  &   \\
+\hline
+\rowcolor{teal!40} 
+\textbf{A1} & \textbf{A2} & \textbf{A3} & \textbf{A4} & 
+\textbf{A5} & \textbf{A6} & \textbf{A7} & \textbf{A8} & 
+\textbf{A9} & \textbf{A10} & \textbf{A11} & \textbf{A12} \\
+\hline
+    &   &   &  \checkmark &   
+    &   &   &   &   
+    & \checkmark  &   &   \\
+\hline
+\end{tabular}
+\end{table}
+\raggedright

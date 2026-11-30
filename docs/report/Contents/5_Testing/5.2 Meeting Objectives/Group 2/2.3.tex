@@ -1,0 +1,71 @@
+\testTitle{14}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{0.12\linewidth}|>{\raggedright\arraybackslash}p{0.40\linewidth}|>{\raggedright\arraybackslash}p{0.18\linewidth}|>{\raggedright\arraybackslash}p{0.22\linewidth}|} 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test No.} & 
+            \newTest
+        & \cellcolor{teal!40}\textbf{Objective No.} & 
+            \testReq
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Purpose} & \multicolumn{3}{p{0.72\linewidth}|}{
+            Should be able to fetch live locations of buses from an external API
+        } \\ \hline 
+        \cellcolor{teal!40}\textbf{Test Type} & \cellcolor{olive!25}\textbf{Typical Data} & \cellcolor{olive!25}\textbf{Boundary Data} & \cellcolor{olive!25}\textbf{Erroneous Data} \\ 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test Data} & 
+            \textbf{(1)} \texttt{line\_ref = '84'} \& \texttt{operator\_noc = 'SULV'} \textbf{(2)} \texttt{bounding\_box = '-2.93, 53.374, -3.085, 53.453'}
+        & 
+            \nav
+        & 
+            \texttt{Nonetype} object for \texttt{line\_ref} \& \texttt{operator\_noc}
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Expected Result} & 
+        Timetables returned in dictionaries   
+        & 
+            \nav
+        & 
+            Error message at console with empty list returned 
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Actual Result} & 
+            As above
+        & 
+            \nav
+        & 
+            As above
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Met} & 
+            \met 
+        & 
+           \nav
+        & 
+            \met 
+        \\ \hline
+    \end{tabular}
+\end{table}    
+
+
+\nd{14}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images/Testing/Group 2/testing:grp2:2.3:getting_bus_locations.png}
+\end{figure}
+
+The console output of \texttt{API Client: Status Code 200} indicates that that the API call to the OBDS API has been successful. The XML returned (see picture below) is parsed into a dictionary as seen in the console output. 
+
+As seen in the second block of the test code, the list of dictionary of vehicle locations can also be obtained via passing in a coordinate bounding box (i.e., four latitude/ longitude coordinates that defines a rectangular region on a map), where all buses within that box would be returned. Since the output has an identical structure to that retrieved using a \texttt{line\_ref} and a \texttt{operator\_noc}, the response is not shown for brevity. 
+
+\testData{14}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images//Testing//Group 2/testing:grp2:2.3:getting_bus_location_matched_to-file.png}
+\end{figure}
+This XML shows the response retrieved from the API, which is automatically downloaded to the local file directory. Meanwhile, the highlighted contents on both sides of the image corresponds to each other, both encoding information for the bus vehicle with unique ID \texttt{2750}.
+
+\ed{14}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images//Testing//Group 2/testing:grp2:2.3:retrieving_bus_location_erroneous.png}
+\end{figure}
+We see that an empty list is returned if \texttt{Nonetype} parameters are passed in.

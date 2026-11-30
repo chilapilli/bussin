@@ -1,0 +1,65 @@
+\begin{figure}[h!]
+    \centering
+    \resizebox{\textwidth}{!}{
+        \begin{tikzpicture}[
+            node distance=2cm,
+            every node/.style={scale=0.6},
+            arrow/.style={thick,->,>=stealth},
+            async/.style={thick,dotted,->,>=stealth},
+        ]
+
+        \node (searchInitiates) [startstop, left=start, xshift=-5.5cm, yshift=-1cm] {User searches arrives at backend};
+        \node (getTimetables) [process, left of=start, xshift=-6cm, yshift=-4cm] {Parse and generate timetables}
+        \node (getLocations) [process, below of=getTimetables, yshift=-1cm] {Fetch and parse bus locations}
+        \node (checkNull) [decision, below of=getLocations, yshift=-1cm] {Timetables \& bus \\ locations not null?}
+            
+        \node (start) [process, xshift=-1cm, yshift=-2cm] {Tag buses for direction};
+        \node (typeChecks) [decision, right of=start, xshift=4cm] {Pass type checks?}
+        \node (convertPairwise) [process, below of=typeChecks] {Convert list of bus stops into pairwise sets (1)};
+        \node (buildKD) [process, below of=convertPairwise, yshift=0.5cm] {Construct KDTree from list of bus stops};
+        \node (queryKD) [process, below of=buildKD] {query KDTree for the 3 nearest stops, convert into list of pairwise sets (2)};
+        \node (checkExistence) [decision, left of=queryKD, xshift=-4cm, yshift=3cm] {Any pairwise sets in \\ (2) is present in (1)?};
+        \node (computeDeviation) [process, below of=checkExistence, yshift=-0.8cm] {Compute service deviation duration for each matching stop pairwise set};
+        \node (assignTag) [process, below of=computeDeviation, yshift=-0.3cm] {Assign a primary \& secondary tag for each bus};
+        \node (checkTag) [decision, below of=queryKD, yshift=-1cm] {Primary tags for each \\ vehicle already exists?};
+        \node (swapTags) [process, below of=checkTag, yshift=-1cm] {Service with smaller service deviation takes the primary};
+        \node (compDifference) [decision, below of=swapTags, yshift=-0.8cm] {Service Deviation $>$ 60 mins?};
+        \node (tagSuccessful) [process, below of=compDifference, yshift=-0.8cm] {Tagging successful for vehicle, return tags in list};
+        \node (tagUnsuccessful) [process, below of=assignTag, xshift=-1cm] {Tagging unsuccessful for vehicle, return empty tags};
+        \node (nextDirection) [decision, below of=tagUnsuccessful, yshift=-0.5cm, xshift=-1cm] {Another direction remaining?};
+        \node (returnTags) [startstop, left of=nextDirection, xshift=-5cm, yshift=-2cm] {Return status info \& tagged buses};
+
+        \draw[async] (searchInitiates) -- node[near start, left, yshift=-0.5cm]{\textbf{Async}} (getTimetables);
+        \draw[async] (searchInitiates.west) -| ++ (-0.4, 0) node[near start, left, yshift=-0.2cm, xshift=-0.5cm]{\textbf{Async}} |- (getLocations);
+        \draw[arrow] (getTimetables.east) -| ++ (0.6, 0) |- (checkNull);
+        \draw[arrow] (getLocations.east) -| ++ (0.6, 0) |- (checkNull);
+        \draw[arrow] (checkNull.west) -| ++ (-0.3, 0) |- (start);
+        \draw[arrow] (start) --  (typeChecks);
+        \draw[arrow] (typeChecks) -- node[near start, right, xshift=0.5cm, yshift=0.1cm]{Yes} (convertPairwise);
+        \draw[arrow] (convertPairwise) -- (buildKD);
+        \draw[arrow] (buildKD) -- (queryKD);
+        \draw[arrow] (queryKD.west) -| ++(-0.2, 0) |- ([yshift=0.5cm, xshift=1.5cm] checkExistence.south);        
+        \draw[arrow] (checkExistence) -- node[near start, right, xshift=0.3cm, yshift=0.05cm] {Yes} (computeDeviation);
+        \draw[arrow] (computeDeviation) -- (assignTag);
+        \draw[arrow] (checkTag.east) -| +(0.08,0) node[near start, below, xshift=-0.3cm, yshift=-0.5cm]{No} |- (compDifference.east);
+        \draw[arrow] (checkTag) -- node[near start, right]{Yes} (swapTags);
+        \draw[arrow] (swapTags) -- (compDifference);
+        \draw[arrow] (compDifference) -- node[near start, right]{No} (tagSuccessful);
+        \draw[arrow] (nextDirection) -- node[near start, below, xshift=0.1cm]{No} (returnTags);
+        \draw[arrow] (compDifference.west) -| +(-0.1,0) node[near start, below, xshift=-0.5cm]{Yes} |- (tagUnsuccessful.east);
+        \draw[arrow] (tagUnsuccessful.south) -- (nextDirection.north);
+        \draw[arrow] (tagSuccessful.west) -| +(-3.3,0) |- (nextDirection.south);
+        \draw[arrow] (checkNull) -- node[near start, below, xshift=0.6cm, yshift=0.5cm]{No} (returnTags);
+        \draw[arrow] ([xshift=-1.5cm, yshift=0.5cm] checkExistence.south) -| +(-0.2,0) node[near start, below, xshift=0.2cm] {No} |- ([xshift=-0.98cm] tagUnsuccessful.north);
+        \draw[arrow] (nextDirection) -| +(-5.9,0) node[near start, above, xshift=2.5cm, yshift=0.2cm]{Yes} |- (start.west);
+        \draw[arrow] (typeChecks.north) |- +(0, 0.3) node[near start, right] {No}  -| (start.north);
+        \draw[arrow] (assignTag.east) -- (checkTag);
+              
+       \end{tikzpicture}
+       }
+    \captionsetup{labelfont=bf, labelsep=period}
+    \caption{\textbf{Flowchart for Tagging Buses to Timetables}}
+    \label{fig:design:tag_buses_flowchart}
+\end{figure}
+
+

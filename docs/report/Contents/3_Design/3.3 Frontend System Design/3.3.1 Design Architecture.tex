@@ -1,0 +1,22 @@
+\subsection{Model-View-Viewmodel Design Architecture}
+
+An application can be viewed as three separate parts working together:
+\vspace{-10pt}
+\begin{itemize}
+    \item \brhighlight{View} - This defines the design of the app, including visual elements such as \thighlight{sliders}, \thighlight{pages} and \thighlight{buttons}. It dictates the look and feel of the app.
+    \item \brhighlight{Model} - This represents data provided to or received from the user. It specifies the blueprint of data objects, including the expected type for each attribute.
+    \item \brhighlight{Viewmodel} - This is the logic of the app. It acts as a binder to retrieve data from the \texttt{Model}, and presents it through the \texttt{View}. It is where logical operations such as \thighlight{filtering a list}, or \thighlight{calling the backend} takes place.
+\end{itemize}
+
+To produce code that is maintainable, these three components are to be separated into distinct modules such that each can be individually updated or changed. Therefore, our codebase shall enforce a rigid separation between the three entities.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=1\linewidth]{Images/Design/Application Flow Diagram.pdf}
+    \captionsetup{fontsize=small, labelfont=bf, labelsep=period}
+    \caption{\textbf{Application Flow Diagram}}
+    \label{fig:design:application_flow_diagram}
+\end{figure}
+
+Figure \ref{fig:design:application_flow_diagram} outlines the overflow flow of the application, including interactions between views. All \texttt{ViewModels} access a common \texttt{@AppStorage}, storing small pieces of data such as \texttt{AtcoAreaCode}, \texttt{UserLatitude}, and \texttt{UserLongitude}. These are used in future API calls to the backend to ensure only relevant information is returned to the frontend.
+

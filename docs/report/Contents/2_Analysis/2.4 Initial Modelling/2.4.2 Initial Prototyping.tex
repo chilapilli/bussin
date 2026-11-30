@@ -1,0 +1,274 @@
+\newtcolorbox{subobjectivebox}{
+    colback=subobjectivecolor,
+    colframe=green!50!white,
+    boxrule=0.5pt,
+    arc=4pt,
+    boxsep=0pt,
+    left=6pt,
+    right=6pt,
+    top=6pt,
+    bottom=2pt,
+}
+
+% drawings of UI in low fidelity 
+\subsection{Initial Prototyping}\label{section:analysis:design:initial_protototyping}
+
+I have decided to create a prototype of my application to make it clear the exact tasks and features that is needed. To create a cohesive and user-friendly interface, I have to determine an appropriate framework, and gather feedback from my stakeholders.
+
+\subsubsection{Choice of Framework}
+
+As later discussed in the `Acknowledging Limitations' section (see Page \pageref{analysis:Objectives:Achnowledging_Limitations}), it is decided that an \textcolor{olive}{\textbf{iOS framework}} would be used to develop the user interface. I am faced with the choice of using \texttt{UIKit} or \texttt{SwiftUI}, two common frameworks for iOS App development. 
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\begin{longtable}{|L{0.18\linewidth}|L{0.38\linewidth}|L{0.38\linewidth}|}
+
+    \hline
+    \rowcolor{teal!80} 
+    \textcolor{white}{\textbf{Aspect}} & \textcolor{white}{\textbf{UIKit}} & \textcolor{white}{\textbf{SwiftUI}} \\ \hline
+    \endfirsthead
+
+    \multicolumn{3}{c}%
+    {{\bfseries \tablename\ \thetable{} -- Continued from previous page}} \\
+    \hline
+    \rowcolor{teal!80} 
+    \textcolor{white}{\textbf{Aspect}} & \textcolor{white}{\textbf{UIKit}} & \textcolor{white}{\textbf{SwiftUI}} \\ \hline
+    \endhead
+
+    \hline
+    \multicolumn{3}{|r|}{{\textbf{Continued on next page}}} \\ \hline
+    \endfoot
+
+    \hline
+    \endlastfoot
+
+    \cellcolor{olive!10} {\textbf{Development and Adoption} & 
+    \begin{itemize}[leftmargin=*, itemsep=0.5pt, topsep=0pt]
+        \item Developed over a decade ago, \textcolor{olive}{\textbf{extensively adopted}} in industry
+        \item Extensive resources, literature, and tools are widely available online
+    \end{itemize}
+    & 
+    \begin{itemize}[leftmargin=*, itemsep=0.5pt, topsep=0pt]
+        \item Introduced in 2019, a \textcolor{olive}{\textbf{more modern}} framework
+        \item Supported with active updates by Apple for devices running iOS 13 and later
+    \end{itemize} \\ \hline
+
+    \cellcolor{olive!10} \textbf{Syntax and Learning Curve} & 
+    \begin{itemize}[leftmargin=*, itemsep=0.5pt, topsep=0pt]
+        \item Has a \textcolor{teal}{\textbf{more complex syntax}} with a \textcolor{olive}{\textbf{steeper learning curve}} 
+        \item Provides little built-in libraries for interactive interfaces, and implementing/manually managing them requires more lines of code 
+    \end{itemize}
+    &
+    \begin{itemize}[leftmargin=*, itemsep=0.5pt, topsep=0pt]
+        \item Provides a \textcolor{olive}{\textbf{more intuitive syntax}}, a \textcolor{olive}{\textbf{less steep learning curve}} 
+        \item \textcolor{teal}{\textbf{Higher levels of abstraction}}, automatically managing interactive interfaces and so makes coding easier
+    \end{itemize} \\ \hline
+    \caption{\textbf{Comparison of iOS Frameworks: UIKit vs SwiftUI}} \label{tab:analysis:initial_modelling:initial_prototyping:choosing_iOS_frameworks} 
+\end{longtable}
+
+% \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+% \begin{table}[H]
+%     \centering
+%     \captionsetup{font=small, labelfont=bf, labelsep=period}
+%     \caption{\textbf{Comparison of iOS Frameworks: UIKit vs SwiftUI}}
+%     \label{tab:analysis:initial_modelling:initial_prototyping:choosing_iOS_frameworks}
+%     \begin{tabular}{|L{0.48\linewidth}|L{0.48\linewidth}|}
+%         \hline
+%         \rowcolor{teal!80} 
+%         \textcolor{white}{\textbf{UIKit}} & \textcolor{white}{\textbf{SwiftUI}} \\ \hline
+    
+%         \begin{itemize}[leftmargin=*, itemsep=0.5pt, topsep=0pt]
+%             \item Developed over a decade ago, \textcolor{olive}{\textbf{extensively adopted}} in industry
+%             \item Extensive resources, literature, and tools are widely available online
+%         \end{itemize}
+%         & 
+%         \begin{itemize}[leftmargin=*, itemsep=0.5pt, topsep=0pt]
+%             \item Introduced in 2019, a \textcolor{olive}{\textbf{more modern}} framework
+%             \item Supported with active updates by Apple for devices running iOS 13 and later
+%         \end{itemize} \\ \hline
+
+%         \begin{itemize}[leftmargin=*, itemsep=0.5pt, topsep=0pt]
+%             \item Has a \textcolor{teal}{\textbf{more complex syntax}} with a \textcolor{olive}{\textbf{steeper learning curve}} 
+%             \item Provides little built-in libraries for interactive interfaces, and implementing/manually managing them requires more lines of code 
+%         \end{itemize}
+%         &
+%         \begin{itemize}[leftmargin=*, itemsep=0.5pt, topsep=0pt]
+%             \item Provides a \textcolor{olive}{\textbf{more intuitive syntax}}, a \textcolor{olive}{\textbf{less steep learning curve}} 
+%             \item \textcolor{teal}{\textbf{Higher levels of abstraction}}, automatically managing interactive interfaces and so makes coding easier
+%         \end{itemize} \\ \hline
+%     \end{tabular}
+% \end{table}
+
+
+After evaluating the pros and cons as shown on table \ref{tab:analysis:initial_modelling:initial_prototyping:choosing_iOS_frameworks}, I opted to create a prototype using \texttt{SwiftUI} as a \textcolor{teal}{\textbf{proof of concept}} as I needed a quick turnaround due to the project's time constraints. Mock data are hard-coded into the interface so that I can assess the practicality of using \texttt{SwiftUI}.
+
+\subsubsection{Initial Prototypes \& Proof of Concept}
+
+\begin{figure}[htbp!]
+  \centering
+  \begin{minipage}{0.5\textwidth}
+    \centering
+    \includegraphics[width=1\linewidth]{Images/Prototyping/Initial Prototyping/Initial_Prototyping_landing_route_search_page.png}
+    \captionsetup{fontsize=small, labelfont=bf, labelsep=period}
+    \caption{\textbf{Route Search Page}}
+    \label{fig:initial_prototype:landing_page_route_search_page}
+  \end{minipage}\hfill
+  \begin{minipage}{0.5\textwidth}
+    \centering
+    \includegraphics[width=0.995\linewidth]{Images/Prototyping/Initial Prototyping/Initial_Prototyping_timetable_page.png}
+    \captionsetup{fontsize=small, labelfont=bf, labelsep=period}
+    \caption{\textbf{Bus Info Page}}
+    \label{fig:initial_prototype:bus_info_page}
+  \end{minipage}
+\end{figure}
+
+
+Figure \ref{fig:initial_prototype:landing_page_route_search_page} shows the \texttt{Route Search Page} users are greeted with upon opening the app. To mimic the design language of Google Maps, this page, which also serve as the landing page, would only include the main feature: \textcolor{olive}{\textbf{bus route searching}}. The user location is already supplied by the system in the background.
+
+After entering a bus route number, a list of matching bus routes would be displayed as a list if any of its attributes \textcolor{teal}{\textbf{match the query text}}. Users could press on a certain route numbers, which will direct them to the corresponding \texttt{Bus Info Page} (Figure \ref{fig:initial_prototype:bus_info_page}). This approach of rendering route information as a buttons is inspired by Google Maps (see Page \pageref{analysis:analysis_of_existing_systems:Google_Maps}).
+
+The top corner of the \texttt{Bus Info Page} displays information about the route the user has queried, such as the \brhighlight{bus route number} and \brhighlight{operator}. Under that, users can find the \thighlight{origin and destination} of the corresponding route, which they could toggle by tapping the arrow at the centre. The closest bus stop is shown below along with its postcode, as well as the \rhighlight{estimated time} at which the bus would arrive\footnote{This feature has since been decided to be omitted after limitations have been reviewed. See page \pageref{analysis:Objectives:Achnowledging_Limitations}.}. 
+
+Pressing upon the \textcolor{blue}{\textbf{blue arrow}} expands the window to reveal a timetable of the arrival time at the three closest stops. The closest stop is indicated in \textbf{bold}. If the bus is currently in between these stops, a bus icon is displayed next to the stop name.
+
+\subsubsection{Gathering Feedback}
+I went back to Matei and Christy, the two end-users I have interviewed as shown on page \pageref{analysis:interview_of_stakeholders}. Here is an excerpt of our interview.
+
+\begin{interview}\label{analysis:interview_after_initial_prototype}
+
+\noindent\textbf{Do you think the app is functional enough and can you find what you're looking for? Are there any features you feel are unnecessary or lacking?}
+
+\noindent\textit{A: Whilst the design is simple, it is a bit \textcolor{teal}{\textbf{too simple}} in that it does not provide the functionality which I would really look for. For instance, I don’t need all 3 upcoming routes for the timetable bit, I only need to know when the \textbf{bus I'm taking} would arrive. Also, the \textcolor{blue}{\textbf{white background}} and \textcolor{blue}{\textbf{system font}} made the app a bit \textbf{amateur looking}.} 
+
+\noindent\textit{Also, instead of requesting the user location in the background, you might want to add a page that allows users to provide their location explicitly so that it doesn't feel like the app is \textbf{stealing their data}. This also makes the user aware that the app content are tailored to their local region. You also need that page as you mentioned that you are going to accept \textcolor{teal}{\textbf{postcode inputs}}.}
+
+\bigskip
+\noindent\textbf{How do you think I could improve the visual and informational aspects of the app to make it more user-friendly? Also does the functionalities provided suit your needs?}
+
+\noindent\textit{A: I mean it does do the job. But what if I need to know when does the bus arrive at some stops other than the three shown? The \textcolor{olive}{\textbf{full bus timetable}} would be better. Also, it would be much more useful if you could display the \textbf{bus's live location over a map} of all bus stops along the route? I don't see this in your current prototype.}
+
+
+
+\end{interview}
+
+\keyFindingsBox{To Improve on My Prototype}{
+    \item Add background colours and contrasting elements for aesthetic appeal 
+    \item Should display full timetable instead of only arrival times for nearest stops
+    \item Add interactive map overlaid with bus stops and bus live locations, instead of telling them which bus stops is the bus currently at using icons
+    \item Add a page for users to supply their location and enter postcodes for searches
+}
+
+Based on the feedback of the two stakeholders, I have revised my prototype and produced low fidelity wireframes, as shown in Figure \ref{fig:initial_prototype:low_fidelity_wireframes}.
+
+\subsubsection{Revised Prototype}
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\linewidth]{Images/Prototyping/Low Fidelity Wireframes/Low_Fidelity_Wireframes.jpeg}
+    \captionsetup{fontsize=small, labelfont=bf, labelsep=period}
+    \caption{\textbf{Low Fidelity Wireframes, Revised Initial Prototype}}
+    \label{fig:initial_prototype:low_fidelity_wireframes}
+\end{figure}
+
+
+Upon opening the app, the user will be directed to the \texttt{Supply Location Page} (top left) instead of straight to the \texttt{Route Search Page}. There, they could either \textcolor{teal}{\textbf{provide a postcode}}, or use the iOS system to \textcolor{teal}{\textbf{provide their coordinates}}. These would be \textcolor{olive}{\textbf{stored on the app}} and used to make queries to the backend.
+
+After providing a location, users would be directed to the \texttt{Search Buses Home Page} (middle left). There, they would enter a bus number to search for its timetable.
+
+To incorporate more functionalities into this page, I have added a map of the current location of the user below the search bar, and gotten rid of the icons telling the user which two bus stops is the bus currently in between. Not only is this \textcolor{olive}{\textbf{more informative}}, it also makes the design appear more sophisticated and professional as it allows users to visually judge how close the bus is.
+
+Users will be directed back to the \texttt{Supply Location Page} (top left) if they press on the \texttt{`Another Stop'} text. There, they could provide an \textcolor{teal}{\textbf{alternative postcode or coordinate}}, and the whole bus routes search process would be started again.
+
+Scrolling down on the \texttt{Search Buses Home Page} (middle right), users would see a list composed of buttons corresponding to each bus that is shown on the map. Users may tap on these buttons or bus icons to be directed to each route number's dedicated \texttt{Bus Timetable Page} (bottom right).
+
+There, users are shown a list of bus stops along the route. Pressing on the \textcircled{i} icon leads users to the \texttt{Information Pop-up} (bottom left). The time at which the data are retrieved from the API service is shown in the top left in \textbf{bold} large text (i.e., \texttt{`2 Minutes Ago'}). Users are thus able to \textcolor{teal}{\textbf{make their own judgement}} on the relevance of the data.
+
+The \texttt{Empty States Pop-up} (top right) would be displayed if the user entered an \textcolor{red}{\textbf{invalid postcode}}. Similar empty states are also displayed if the program detects an \textcolor{red}{\textbf{error}}.
+
+\subsubsection{Visual Elements}
+
+To ensure a \thighlight{consistent look and feel} to the app, I choose to settle on a colour palette and a font before starting to code up the interface. I have also \bhighlight{replaced the system font} to a designer font after reviewing our interview findings on Page \pageref{analysis:interview_after_initial_prototype}. Design choices can be found on Table \ref{tab:initial_modelling:justification_of_visual_elements}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\linewidth]{Images/Prototyping/Visual Elements/visual_elements.png}
+    \captionsetup{fontsize=small, labelfont=bf, labelsep=period}
+    \label{fig:initial_prototyping:visual_elements}
+\end{figure}
+
+\begin{longtable}{|L{0.48\linewidth}|L{0.48\linewidth}|}
+    \hline
+    \rowcolor{teal!80} 
+    \textcolor{white}{\textbf{Primary Colour: Yellow}} & 
+    \textcolor{white}{\textbf{Secondary Colour: Blue}} \\ \hline
+    \endfirsthead
+    \multicolumn{2}{c}{{\textcolor{black}{\small \textbf{Continued from previous page}}}} \\ \hline
+    \endhead
+
+
+    \caption{\textbf{Frontend Design Visual Elements}}
+    \label{tab:initial_modelling:justification_of_visual_elements}
+    \endlastfoot
+
+    \begin{itemize}[itemsep=0.5pt,leftmargin=*,topsep=0pt]
+        \item Attention-grabbing, vibrant, and noticeable
+        \item Creates sharp contrast with blue
+    \end{itemize}
+    &
+    \begin{itemize}[itemsep=0.5pt,leftmargin=*,topsep=0pt]
+        \item Associated with trust and reliability
+        \item Suggests clarity, commonly used in navigation apps 
+    \end{itemize} \\ \hline
+
+    \rowcolor{teal!80} 
+    \textcolor{white}{\textbf{Indicator Colour: Magenta}} & 
+    \textcolor{white}{\textbf{Background Colour: Brown}} \\ \hline
+
+    \begin{itemize}[itemsep=0.5pt,leftmargin=*,topsep=0pt]
+        \item Sharp contrast with brown background 
+        \item Sits between red and blue on the colour spectrum, uniting the colours and creates harmony
+    \end{itemize}
+    &
+    \begin{itemize}[itemsep=0.5pt,leftmargin=*,topsep=0pt]
+        \item Neutral background enhances readability
+        \item Less tiring for the eyes, thus making the app more accessible for it is good for people who are visually impaired
+    \end{itemize} \\ \hline
+
+    \rowcolor{teal!80} 
+    \textcolor{white}{\textbf{Back Button Colour: Red}} & 
+    \textcolor{white}{\textbf{Font: Lexend Deca}} \\ \hline
+
+    \begin{itemize}[itemsep=0.5pt,leftmargin=*,topsep=0pt]
+        \item Attention grabbing and easy to notice
+        \item Intuitive as red connotes errors, which is the reason why users need to go back
+    \end{itemize}
+    &
+    \begin{itemize}[itemsep=0.5pt,leftmargin=*,topsep=0pt]
+        \item Sans Serif font, modern and easy to read
+        \item Neutral and minimalistic design, improves legibility
+    \end{itemize} \\ \hline
+\end{longtable}
+
+\vspace{-30pt}
+\subsubsection{Critical Path}
+\label{subsec:critical_path}
+
+The remaining \textcolor{teal}{\textbf{main tasks}} still required to complete this project in time includes: 
+
+\begin{subobjectivebox}
+\begin{enumerate}[itemsep=1pt, topsep=0.5pt, bottomsep=0.5pt]
+    \item \textcolor{olive}{\textbf{Identify}} what data sources are viable and what attributes are returned 
+    \item Design and \textcolor{olive}{\textbf{set up the SQL database schema}}
+    \item Figure out how to \textcolor{olive}{\textbf{get data from APIs}} and acquire necessary API keys
+    \item Handle \textcolor{teal}{\textbf{processing and parsing logic}} for returned data, for both:
+        \begin{itemize}
+            \item[\textbf{(i)}] Bus Timetables
+            \item[\textbf{(ii)}] Bus Live Locations
+        \end{itemize}
+    \item Figure out how to \textcolor{olive}{\textbf{handle API calls and database interactions}} to determine user location and corresponding bus service regions from postcode or coordinates
+    \item \textcolor{olive}{\textbf{Populate}} the database with static data (e.g., bus stop points, locality info) and figure out how to implement automatic updating and the update logic
+    \item \textcolor{teal}{\textbf{Create}} API endpoints to allow the frontend to connect to
+    \item Figure out how to \textcolor{olive}{\textbf{format the data for the frontend API}}
+    \item \textcolor{olive}{\textbf{Code up}} the \texttt{SwiftUI} interface for user input and output display
+    \item \textcolor{teal}{\textbf{Implement user input handling}}, page navigation, activation, and de-activation logic for the frontend
+    \item Figure out how to \textcolor{olive}{\textbf{display bus arrival times and live tracking}} on a map
+\end{enumerate}	
+\end{subobjectivebox}

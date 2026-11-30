@@ -1,0 +1,107 @@
+\\ \hrule
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{0.12\linewidth}|>{\raggedright\arraybackslash}p{0.24\linewidth}|>{\raggedright\arraybackslash}p{0.29\linewidth}|>{\raggedright\arraybackslash}p{0.24\linewidth}|} 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test No.} & 
+            \newTest
+        & \cellcolor{teal!40}\textbf{Objective No.} & 
+            \testReq
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Purpose} & \multicolumn{3}{p{0.72\linewidth}|}{
+            Be able to retrieve regionality information through querying the database from an \texttt{adminCode}
+        } \\ \hline 
+        \cellcolor{teal!40}\textbf{Test Type} & \cellcolor{olive!25}\textbf{Typical Data} & \cellcolor{olive!25}\textbf{Boundary Data} & \cellcolor{olive!25}\textbf{Erroneous Data} \\ 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test Data} & 
+                \texttt{69}  
+        & 
+                \texttt{153}
+        &       
+                \textt{'test'}
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Expected Result} & 
+                \texttt{[{'Adm...': 69, 'AtcoAreaCode': 20, 'ShortName': 'Bedford', 'Name': 'Bedford'}]}
+        & 
+            \texttt{[{'Adm...': 143, 'AtcoAreaCode': 900, 'ShortName': 'National - Coach', 'Name': 'National - National Coach'}] }
+        & 
+            \texttt{
+            [{'Adm...': None, 'AtcoAreaCode': None, 'ShortName': None, 'Name': None}]
+            }
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Actual Result} & 
+            As above
+        & 
+            As above 
+        &       
+            \textcolor{red}{Program Crashed}
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Met} & 
+            \met
+        & 
+        \met 
+        & 
+            \notMet
+        \\ \hline
+    \end{tabular}
+\end{table}    
+
+\ad{5}
+
+The \texttt{adminCode = 153} is selected as a boundary data for it is the entry with the largest \texttt{adminCode}. Testing has revealed that the module would crash upon receiving an input \texttt{adminCode} that is not of type \texttt{int}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images/Testing/Group 1/testing:grp1:1.5:retrieving_regionality_info_from_db_failure.png}
+\end{figure} 
+
+\boxed{\textbf{Remedial Actions}}
+
+Additional lines for type checks written to return an empty dictionary instead. This is permissible for the frontend outputs 'Unknown' for any missing or \texttt{Nonetype} values. The code for this change is as follows: 
+
+\begin{center}
+    \begin{minipage}[t]{0.48\linewidth} % Slightly less than half to leave space for padding
+        \begin{lstlisting}[language=Python, frame=single, rulecolor=\color{gray}, backgroundcolor=\color{white}, basicstyle=\ttfamily\footnotesize, caption={Original Function}]
+def get_record_by_adminCode(self, adminCode: int) -> dict:
+    adminCode = int(adminCode)
+    region_record = self.get_records_by_attributes(
+        attribute_dict={
+            'AdministrativeAreaCode': adminCode
+        })
+    return region_record
+        \end{lstlisting}
+    \end{minipage}
+    \hfill % Add horizontal space between the two minipages
+    \begin{minipage}[t]{0.48\linewidth}
+        \begin{lstlisting}[language=Python, frame=single, rulecolor=\color{gray}, backgroundcolor=\color{white}, basicstyle=\ttfamily\footnotesize, caption={Function after exception handling is added}]
+def get_record_by_adminCode(self, adminCode: int) -> dict:
+    
+    try: 
+        adminCode = int(adminCode)  
+    except ValueError:
+        print('API Endpoints/ Regionality: adminCode must be an integer')
+        return [{'AdministrativeAreaCode': None,
+                'AtcoAreaCode': None,
+                'ShortName': None,
+                'Name': None}]
+    ...
+        \end{lstlisting}
+    \end{minipage}
+\end{center}
+
+The test code is re-run after the aforementioned changes have been implemented. The code runs this time with no issues as seen below. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images/Testing/Group 1/testing:grp1:1.5:retrieving_regionality_info_from_db_fixed.png}
+\end{figure}
+
+\testData{5}
+
+The test data, manually queries from the database, matches those seen in the console output on the previous image.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images/Testing/Group 1/testing:grp1:1.5:retrieving_regionality_info_from_db_db_entry.png}
+\end{figure}
+

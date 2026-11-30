@@ -1,0 +1,61 @@
+\swiftBanner{ 
+    4.1
+    }{
+    Communicating with Backend
+    }{
+    SwiftUI
+    }
+\begin{lstlisting}[language=Swift]
+class LocationViewModel: NSObject, ObservableObject, CLLocationManagerDelegate {
+    ...
+    func fetchLocationData(postcode: String? = nil, 
+        latitude: Double? = ...: @escaping (UserLocationModel?, Error?) -> Void) {
+        
+        let urlString = postcode != nil ? "http://localhost:5000/location?postcode=\(postcode!)" : "http://localhost:5000/location?latitude=\(latitude!)&...=\(...!)"
+        
+        guard let url = URL(string: urlString) else {  print("Invalid URL.")
+            completion(nil, NSError(domain: "", code: 0, userInfo: [NSLocalizedDescriptionKey: "Invalid URL."])) return }
+        
+        var urlRequest = URLRequest(url: url)
+        urlRequest.httpMethod = "GET"
+    
+        URLSession.shared.dataTask(with: urlRequest) { data, response, error in
+            // Check for networking error
+            if let error = error { completion(nil, error) return }
+            
+            // Check HTTP response status
+            if let httpResponse = response as? HTTPURLResponse, !(200...299).contains(httpResponse.statusCode) {
+                print("HTTP error: Status code \(httpResponse.statusCode)")
+                let httpError = NSError(domain: "", code: httpResponse.statusCode, userInfo: [NSLocalizedDescriptionKey: "HTTP error: Status code \(httpResponse.statusCode)"])
+                completion(nil, httpError)
+                return
+            }
+            guard let data = data else {    // Check if data exists ... 
+                let noDataError = NSError(domain: "", code: 0, userInfo: [NSLocalizedDescriptionKey: "No data received from server."])
+                completion(nil, noDataError)
+                return
+        }... }.resume()}}
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cccccccccccc}
+% \hline
+\rowcolor{teal!40} 
+\textbf{M1} & \textbf{M2} & \textbf{M3} & 
+\textbf{M4} & \textbf{M5} & \textbf{M6} \\
+  &   &   & 
+    & \checkmark  &  \checkmark \\
+\hline
+\rowcolor{teal!40} 
+\textbf{A1} & \textbf{A2} & \textbf{A3} & \textbf{A4} & 
+\textbf{A5} & \textbf{A6} & \textbf{A7} & \textbf{A8} & 
+\textbf{A9} & \textbf{A10} & \textbf{A11} & \textbf{A12} \\
+\hline
+    &   &   &   &   
+    &   &   &   &   
+    &   & \checkmark  &   \\
+\hline
+\end{tabular}
+\end{table}
+\raggedright

@@ -1,0 +1,71 @@
+\swiftBanner{
+    4.4
+            }{
+    Managing Page Navigation 
+            }{
+    SwiftUI
+            }
+
+An excerpt of managing navigation with variables such as \verb|showLocationUnavailableSheet| is shown below. An invalid flag returned from the backend triggers the variable to be set to \verb|True|, which causes the view to redraw and appear an 'Unavailable Sheet'.
+
+\begin{lstlisting}[language=Swift]
+struct SupplyLocationView: View {...
+   var body: some View {
+      ZStack {
+         GradientBackgroundView()
+         VStack(alignment: .center, spacing: 10) {...
+             TitleTextView(titleText: $titleText)...
+               .sheet(isPresented: $showLocationUnavailableSheet,
+                    onDismiss: {isServiceDisabled = false}, 
+                    content: { ContentUnavailableView("Invalid Location",
+                        systemImage: "location.slash",
+                     description: Text("Try again with a valid postcode."))})}
+        ...} ...
+    var body: some View {
+        VStack {Button(action: {...}) {
+        
+            if isLoadingLocation && !isLocationLoaded {
+                LoadingButtonView()
+            } else if showLocationUnavailableSheet || isServiceDisabled {
+                UnavailableButtonView()
+            } else if isLocationLoaded {
+                LocationLoadedButtonView(locationData: locationData)
+            } else {
+                ShareLocationDefaultButtonView()
+                
+        }}...
+            .disabled(showLocationUnavailableSheet || isLoadingLocation || isLocationLoaded || isServiceDisabled || isUserLocationLoaded)
+        }.onReceive(locViewModel.$UserLatitude) {...}}
+    
+    // Function to fetch location data 
+        locViewModel.fetchLocationData(latitude: latitude, ...
+            } else if let error = error { // show error sheet
+        isLoadingLocation = false
+        showLocationUnavailableSheet = true // controls navigation
+        isServiceDisabled = true
+}}}}
+\end{lstlisting}
+
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cccccccccccc}
+% \hline
+\rowcolor{teal!40} 
+\textbf{M1} & \textbf{M2} & \textbf{M3} & 
+\textbf{M4} & \textbf{M5} & \textbf{M6} \\
+  &   &   & 
+    & \checkmark  &   \\
+\hline
+\rowcolor{teal!40} 
+\textbf{A1} & \textbf{A2} & \textbf{A3} & \textbf{A4} & 
+\textbf{A5} & \textbf{A6} & \textbf{A7} & \textbf{A8} & 
+\textbf{A9} & \textbf{A10} & \textbf{A11} & \textbf{A12} \\
+\hline
+    &   &   &   &   
+    &   &   &   &   
+    &   &   &   \\
+\hline
+\end{tabular}
+\end{table}
+\raggedright

@@ -1,0 +1,65 @@
+\testTitle{
+    31
+    }
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{0.12\linewidth}|>{\raggedright\arraybackslash}p{0.27\linewidth}|>{\raggedright\arraybackslash}p{0.26\linewidth}|>{\raggedright\arraybackslash}p{0.27\linewidth}|} 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test No.} & 
+            \newTest
+        & \cellcolor{teal!40}\textbf{Objective No.} & 
+            \testReq
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Purpose} & \multicolumn{3}{p{0.8\linewidth}|}{
+            Should label each timetable entry (column in a timetable) with a relevant offset number. \texttt{0} should be given to the next immediate service, whilst increasingly negative offsets are given to earlier services based on how long ago they departed.
+        } \\ \hline 
+        \cellcolor{teal!40}\textbf{Test Type} & \cellcolor{olive!25}\textbf{Typical Data} & \cellcolor{olive!25}\textbf{Boundary Data} & \cellcolor{olive!25}\textbf{Erroneous Data} \\ 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test Data} & 
+            Current time \texttt{12:17}, at coordinate \texttt{(51.735461, -0.313465)}, searching in a bus \texttt{602} timetable file
+        & 
+            \nav        % boundary test data 
+        & 
+            See Test 33        
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Expected Result} & 
+            Each service being given an \texttt{offset}, with the next immediate service given the lowest positive offset
+        & 
+            \nav
+        & 
+            An error message being returned, along with an empty dictionary for the timetable
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Actual Result} & 
+            As above 
+        & 
+            \nav
+        & 
+            As above
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Met} & 
+            \met 
+        & 
+           \nav
+        & 
+            \met \space after remedial actions, see Test 33
+        \\ \hline
+    \end{tabular}
+\end{table}    
+
+You may assess the timetable with the relevant service (\texttt{file\_3} in the screenshot) at this \href{https://drive.google.com/file/d/1C59dMI7G20nKy4H-yj0_vtNut-buYnBs/view?usp=sharing}{Google Drive}\footnote{\url{https://drive.google.com/file/d/1C59dMI7G20nKy4H-yj0_vtNut-buYnBs/view?usp=sharing}}
+
+\nd{32}
+
+The first part of the screenshot below is focused on selecting the relevant bus timetable and is the focus of Test 33. 
+
+The second of the test code are custom code written to illustrate the purpose of the module. We see that with \texttt{current\_time} being set to \texttt{12:17}, the timetable on the right is able to label each bus service by its arrival time at the closest location, and assign it an appropriate offset. 
+
+For example, we see that the next \texttt{outbound} service, arriving at \texttt{12:32} is given an \texttt{Offset} of \texttt{0} and that future and past services are given increasingly positive/ negative offsets. The test code here is written to only display that with offset between \texttt{-4} and \texttt{4} such that they fit neatly in one screenshot. In reality, all timetables in the dataset is appropriately labelled, and included in the output timetable, of which an excerpt is shown above the line \texttt{---- Direction: outbound ----} in the Python console.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images//Testing//Group 3/testing:grp3:3.14:timetable_offset_labelling.png}
+\end{figure}
+
+

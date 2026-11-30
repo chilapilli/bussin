@@ -1,0 +1,69 @@
+
+% \codeBanner{1.1}{Accessing}{SwiftUI}
+\codeBanner{
+            1.1
+            }{
+            Accepting User Location from Frontend
+            }{
+            Python
+            }{
+            app.py (P.\pageref{code:app.py})
+            }   % req num, requirement name, language
+
+
+\begin{lstlisting}[language=Python]
+@app.route('/location', methods=['GET'])
+def get_location_info():
+    """
+    Provides the location information based on the supplied query parameters
+
+    Takes in either (1) postcode, (2) latitude and longitude, or (3) easting and northing
+
+    :return: JSON response containing lat, long, postcode, atco-code, easting, northing, region name etc.
+    """
+    postcode = request.args.get('postcode')
+    latitude = request.args.get('latitude')
+    longitude = request.args.get('longitude')
+    easting = request.args.get('easting')
+    northing = request.args.get('northing')
+
+    latitude_longitude = [float(latitude), float(longitude)] if latitude and longitude else None
+    easting_northing = [int(easting), int(northing)] if easting and northing else None
+
+    if not (postcode or (latitude and longitude) or (easting and northing)):
+        return jsonify({'error': "At least one of 'postcode', 'latitude and longitude', or 'easting and northing' must be provided"}), 400
+
+    location_service = UserLocationService(postcode=postcode, latitude_longitude=latitude_longitude, easting_northing=easting_northing)
+    location_info = location_service.retrieve_location_info()
+
+    return jsonify(location_info)
+
+\end{lstlisting}
+
+An \texttt{app.route} is defined for each of the feature groups and these are all exposed at \texttt{localhost:5000}. The code for these are be found on Page \pageref{code:app.py}.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cccccccccccc}
+% \hline
+\rowcolor{teal!40} 
+\textbf{M1} & \textbf{M2} & \textbf{M3} & 
+\textbf{M4} & \textbf{M5} & \textbf{M6} \\
+    & \checkmark  &  &  
+    &  & \checkmark \\
+\hline
+\rowcolor{teal!40} 
+\textbf{A1} & \textbf{A2} & \textbf{A3} & \textbf{A4} & 
+\textbf{A5} & \textbf{A6} & \textbf{A7} & \textbf{A8} & 
+\textbf{A9} & \textbf{A10} & \textbf{A11} & \textbf{A12} \\
+\hline
+    &   &   &  \checkmark  &   
+    &   &   &   &   
+    & \checkmark   & \checkmark   &   \\
+\hline
+\end{tabular}
+% \caption{Rubric for Group A Techniques}
+\label{tab:implementation_rubric:group_A_techniques}
+\end{table}
+\raggedright
+

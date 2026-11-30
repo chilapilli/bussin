@@ -1,0 +1,48 @@
+\hrule
+\renewcommand{\arraystretch}{1.35} 
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{0.12\linewidth}|>{\raggedright\arraybackslash}p{0.32\linewidth}|>{\raggedright\arraybackslash}p{0.18\linewidth}|>{\raggedright\arraybackslash}p{0.30\linewidth}|} 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test No.} & \newTest & \cellcolor{teal!40}\textbf{Objective No.} & \testReq \\ 
+        \hline 
+        \cellcolor{teal!40}\textbf{Purpose} & \multicolumn{3}{p{0.72\linewidth}|}{Converting between Easting, Northing, Latitudes and Longitudes mathematically} \\ 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test Type} & \cellcolor{olive!25}\textbf{Typical Data} & \cellcolor{olive!25}\textbf{Boundary Data} & \cellcolor{olive!25}\textbf{Erroneous Data} \\ 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test Data} & 
+            \textbf{(1)} \texttt{[53.476877, -2.2298074]} for \texttt{lat/ long}\newline
+            \textbf{(2)} \texttt{[384845, 397819]} for easting/ northing & 
+            \nav Same reason to Test 1& 
+            \texttt{['invalid', 'coordinate']} \\ 
+        \hline 
+        \cellcolor{teal!40}\textbf{Expected Result} & 
+            \textbf{(1)} \texttt{[384845, 397819]} \newline
+            \textbf{(2)} \texttt{[53.476877, -2.2298074]} & 
+            \nav & 
+            Error message to be outputted at the terminal, with the list returned being \texttt{None} \\ 
+        \hline 
+        \cellcolor{teal!40}\textbf{Actual R.} & 
+            As above & 
+            \nav & 
+            As above \\ 
+        \hline 
+        \cellcolor{teal!40}\textbf{Met} & 
+            \met & 
+            \nav & 
+            \met \\ 
+        \hline
+    \end{tabular}
+\end{table}    
+
+\nded{2}
+
+The image below shows that the line \texttt{Helmert transform} is printed when a \texttt{(lat/ long)} is passed in, whereas \texttt{API Client} with a \texttt{(Northing/ Easting)} input. This confirms that the matrix algorithm is called and has produced the expected result as the second section using the API call returns the original input from the first section.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images/Testing/Group 1/testing:grp1:1.2:coordinate_conversion.png}
+\end{figure}
+
+We can see from the final section that the invalid coordinates results in an appropriate error message printed at the console, along with \texttt{None} returned for \texttt{Northing/ Easting}.

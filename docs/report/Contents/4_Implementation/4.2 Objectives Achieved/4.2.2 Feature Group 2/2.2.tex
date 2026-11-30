@@ -1,0 +1,125 @@
+\codeBanner{
+    2.2
+            }{
+    Maintaining Stop Points Relation
+            }{
+    Python
+            }{
+    microservices/Timetable\_Service/stops\_info\_retriever.py
+            }   % req num, requirement name, language
+
+
+\begin{lstlisting}[language=Python, caption={Usage in stop\_info\_retriever}]
+class StopsInfoRetriever:
+  ...
+    def __init__(self):
+        self.handler = db_connector.DB(db_name=config.DB_NAME)
+        self._create_table_if_not_exist() ...
+        
+    def _update_if_needed(self) -> None:
+        write_timestamp = self.handler.get_write_timestamp(...)
+        if isinstance(write_timestamp, str):
+            write_timestamp = datetime.datetime.fromisoformat(write_timestamp)
+
+        if not _is_internet_available(): return None # exit if no internet
+        if write_timestamp is None: return self._update() # no previous writes
+        if self.handler.is_table_empty(table_str=config....) : # empty table
+            return self._update()
+
+        days_difference = (datetime.datetime.now() - write_timestamp).days
+        if days_difference > config.DB_STOP_POINTS_TABLE_UPDATE_INTERVAL_INT_IN_DAYS:
+            return self._update()
+
+    def _update(self) -> None:
+        self._download_stop_points_dataset()        
+        self._insert_stop_points_into_table(file_name=...)
+    ...
+    def _create_table_if_not_exist(self) -> None:
+        self.handler.create_table(...attributes_types_dict={
+                'ATCOCode': 'VARCHAR(15)',  'CommonName': 'VARCHAR(80)',
+                'Latitude': 'FLOAT(4)',     'Longitude': 'FLOAT(4)',
+                'Easting': 'INT',           'Northing': 'INT'},
+            additional_SQL_clause='PRIMARY KEY (ATCOCode)')
+
+    def _download_stop_points_dataset(self) -> None:
+        """Downloads the stop points dataset from the NAPTAN API."""
+        handler = api_endpoints.api_client.APIClient(
+        base_url=config.STOP_POINTS_NATPAN_BASE_URL)
+        handler.download_file(
+            endpoint=config.STOP_POINTS_NAPTAN_ENDPOINT,
+            file_path=self.__bus_stop_point_file_name
+        )
+
+    def _clear_temp_files(self) -> None:
+        """ Clears temporary files used during the process."""
+        if os.path.exists(self.__bus_stop_point_file_name):
+            os.remove(self.__bus_stop_point_file_name)
+            print(f'Temporary file {self.__bus_stop_point_file_name} removed.')
+\end{lstlisting}
+
+Line 34 on this code excerpt shows that the program has instantiated an instance of \texttt{APIClient} as seen below. 
+
+\begin{lstlisting}[language=Python, caption={APIClient}]
+class APIClient:
+    """API client for making HTTP GET requests."""
+    def __init__(self, base_url: str, headers: Optional[Dict[str, str]] = None):
+        """Initializes APIClient with a base URL and optional headers.""" ...
+
+    def _request(self, method, endpoint, params, stream) -> requests.Response:
+        """Sends an HTTP request to the API."""
+        url = f"{self.base_url}/{endpoint.lstrip('/')}"
+        response = requests.request(method, url, headers=self.headers, params=params, stream=stream)
+        print(f"API Client: Status Code: {response.status_code}") ...
+        return response
+
+    def get(self, endpoint, params) -> requests.Response | None:
+        """Sends an HTTP GET request to the API."""
+        try:
+            return self._request('GET', endpoint, params=params, stream=stream)
+        except requests.RequestException as req_err:
+            print(f"API Client: Request error occurred: {req_err}")
+            return None
+
+    def download_file(self, endpoint, params, file_path) -> bool:
+        """Downloads a file from the API and saves it to the specified path."""
+        response = self.get(endpoint, params=params, stream=True)
+        if response is not None:
+            with open(file_path, 'wb') as file:
+                for chunk in response.iter_content(chunk_size=8192):
+                    if chunk: file.write(chunk)
+            print(f'API Client: File downloaded successfully to {file_path}.')
+            return True ...
+        return False
+
+    def download_and_extract_zip(self, endpoint: str, file_path_without_zip_extensio, params):
+        """Downloads zip file & extracts contents to the specified directory."""
+        zip_path = file_path_without_zip_extension + '.zip'
+        if self.download_file(endpoint, file_path=zip_path, params=params):
+            ...
+        return None
+\end{lstlisting}
+
+This module is used throughout the code base to handle all outgoing API calls.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cccccccccccc}
+% \hline
+\rowcolor{teal!40} 
+\textbf{M1} & \textbf{M2} & \textbf{M3} & 
+\textbf{M4} & \textbf{M5} & \textbf{M6} \\
+    &   &   & 
+    & \checkmark  &   \\
+\hline
+\rowcolor{teal!40} 
+\textbf{A1} & \textbf{A2} & \textbf{A3} & \textbf{A4} & 
+\textbf{A5} & \textbf{A6} & \textbf{A7} & \textbf{A8} & 
+\textbf{A9} & \textbf{A10} & \textbf{A11} & \textbf{A12} \\
+\hline
+    & \checkmark  &   &   &   
+    &   &   & \checkmark  &   
+    & \checkmark  &   &   \\
+\hline
+\end{tabular}
+\end{table}
+\raggedright

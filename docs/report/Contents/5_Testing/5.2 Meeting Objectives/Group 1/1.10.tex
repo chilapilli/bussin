@@ -1,0 +1,53 @@
+\testTitle{10}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{0.12\linewidth}|>{\raggedright\arraybackslash}p{0.26\linewidth}|>{\raggedright\arraybackslash}p{0.27\linewidth}|>{\raggedright\arraybackslash}p{0.27\linewidth}|} 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test No.} & 
+            \newTest
+        & \cellcolor{teal!40}\textbf{Objective No.} & 
+            \testReq
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Purpose} & \multicolumn{3}{p{0.80\linewidth}|}{
+            Generate a KD Tree based on list of coordinates
+        } \\ \hline 
+        \cellcolor{teal!40}\textbf{Test Type} & \cellcolor{olive!25}\textbf{Typical Data} & \cellcolor{olive!25}\textbf{Boundary Data} & \cellcolor{olive!25}\textbf{Erroneous Data} \\ 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test Data} & 
+            Searching \texttt{1} coordinate against \texttt{(6,3)} in 10 random coordinates
+        & 
+            Searching \texttt{10} coordinates against \texttt{(6,3)} in 10 random coordinates
+        & 
+            Searching \texttt{-1} coordinate against \texttt{(6,3)} in 10 random coordinates
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Expected Result} & 
+           \multicolumn{2}{p{0.48\linewidth}|}{
+            Dictionary with all \texttt{points} arranged in a list order of distances, with their corresponding distances indicated in the list \texttt{distance}
+        } 
+        & 
+            \texttt{ValueError} to be raised with no dictionaries returned
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Actual Result} & 
+            \multicolumn{3}{p{0.72\linewidth}|}{
+            As above
+            }
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Met} & 
+            \met
+            &
+            \met
+            &
+            \met
+        \\ \hline
+    \end{tabular}
+\end{table}    
+
+\ad{10}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images/Testing/Group 1/testing:grp1:1.10:generate_kd_tree.png}
+\end{figure}
+
+
+In both test 1 and test 2, we see that a dictionary of \texttt{k} elements indicating a list of \texttt{points}, with their corresponding distance given in \texttt{distances} is displayed at the Python console. An error message for how \texttt{k must be positive} can also be seen.

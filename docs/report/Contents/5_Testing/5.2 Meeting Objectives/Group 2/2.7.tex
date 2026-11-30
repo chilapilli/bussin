@@ -1,0 +1,54 @@
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{0.12\linewidth}|>{\raggedright\arraybackslash}p{0.28\linewidth}|>{\raggedright\arraybackslash}p{0.18\linewidth}|>{\raggedright\arraybackslash}p{0.30\linewidth}|} 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test No.} & 
+            \newTest
+        & \cellcolor{teal!40}\textbf{Objective No.} & 
+            \testReq
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Purpose} & \multicolumn{3}{p{0.72\linewidth}|}{
+            Be able to obtain the vehicle make and colour from DVLA's API, parsing the returned JSON 
+        } \\ \hline 
+        \cellcolor{teal!40}\textbf{Test Type} & \cellcolor{olive!25}\textbf{Typical Data} & \cellcolor{olive!25}\textbf{Boundary Data} & \cellcolor{olive!25}\textbf{Erroneous Data} \\ 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test Data} & 
+            \texttt{LK11UPW}
+        & 
+            \nav
+        & 
+            \textttt{invalid}
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Expected Result} & 
+            \texttt{\{'make': 'HONDA', 'colour': 'ORANGE'\}}
+        & 
+            \nav
+        & 
+            Error message at console, and \texttt{\{'make': None, 'colour': None\}} returned
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Actual Result} & 
+            As above
+        & 
+            \nav
+        & 
+            As above
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Met} & 
+            \met 
+            % \notmet
+        & 
+           \nav
+        & 
+            \met 
+            % \notmet
+        \\ \hline
+    \end{tabular}
+\end{table}    
+
+\nded{18}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images//Testing//Group 2/testing:grp2:2.7:getting_vehicle_info_from_dvla.png}
+\end{figure}
+
+The JSON parsed from DVLA's API in bytes format can be seen in the Python console. We see that attributes that are not of concern to the commuters, namely \texttt{taxDueDate} or \texttt{fuelType} are stripped with only \texttt{make} and \texttt{colour} being returned to the user.

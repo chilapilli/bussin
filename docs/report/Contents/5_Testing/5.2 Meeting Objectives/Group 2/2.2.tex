@@ -1,0 +1,67 @@
+\testTitle{13}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{0.12\linewidth}|>{\raggedright\arraybackslash}p{0.27\linewidth}|>{\raggedright\arraybackslash}p{0.27\linewidth}|>{\raggedright\arraybackslash}p{0.26\linewidth}|} 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test No.} & 
+            \newTest
+        & \cellcolor{teal!40}\textbf{Objective No.} & 
+            \testReq
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Purpose} & \multicolumn{3}{p{0.8\linewidth}|}{
+            Should update automatically from external APIs and repopulate the \texttt{stop\_points\_info} database
+        } \\ \hline 
+        \cellcolor{teal!40}\textbf{Test Type} & 
+            \multicolumn{3}{p{0.85\linewidth}|}{
+                \cellcolor{olive!25}\textbf{Typical Data} 
+        }
+        \\ 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test Data} & 
+            \multicolumn{3}{p{0.8\linewidth}|}{
+             Setting \texttt{DB\_STOP\_POINTS\_TABLE\_UPDATE\_INTERVAL\_INT\_IN\_DAYS} as \texttt{0} to force the stop point table to update
+            }
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Expected Result} & 
+            \multicolumn{3}{p{0.8\linewidth}|}{
+                Table updates and log statements outputted at the terminal 
+            }
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Actual Result} & 
+            \multicolumn{3}{p{0.8\linewidth}|}{
+                As above
+            }
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Met} & 
+            \multicolumn{3}{p{0.8\linewidth}|}{
+            \met 
+            }
+        \\ \hline
+    \end{tabular}
+\end{table}    
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images//Testing//Group 2/testing:grp2:2.2:updating_database_from_api_before_expiry.png}
+\end{figure}
+The image above follows from Test 12 after the following the following statement 
+\begin{lstlisting}[language=Python]
+print(f'Stop Info Retriever: Stop Points Table is last updated {days_difference} days ago')
+\end{lstlisting}
+is added to \texttt{\_update\_if\_needed}. We see that since the Stop Points Table was last updated \texttt{10 days ago} (which is less than \texttt{30} days, see page \pageref{analysis:initial_modelling:data_sources}), the database is not updated. 
+
+Temporarily setting \texttt{DB\_STOP\_POINTS\_TABLE\_UPDATE\_INTERVAL\_INT\_IN\_DAYS} to 0 and running the query again, we see that the timetable has updated from the logs, and the query was proceeded as usual after the update. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images//Testing//Group 2/testing:grp2:2.2:update_stop_points_database.png}
+\end{figure}
+
+The updating process can be found on \texttt{5:45} on the \href{https://www.youtube.com/watch?v=pRPGCZ9rFfk}{additional testing video}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images//Testing//Group 2/testing:grp2:2.2:updating_stop_points_table.png}
+\end{figure}
+
+Note that the occasional red error message in the console is a consequence of a \texttt{FutureWarning} that is not present at the time of programming. After removing all \texttt{inplace=True} statements, this issue is resolved. 

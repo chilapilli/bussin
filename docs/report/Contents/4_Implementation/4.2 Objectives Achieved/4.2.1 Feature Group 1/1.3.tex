@@ -1,0 +1,68 @@
+\codeBanner{1.3}{Location Conversion}{Python}{api\_endpoints/Location\_Service/Location\_Transformer.py}
+
+
+\begin{lstlisting}[language=Python]
+class Location_Transformer:
+    """Handle conversion between latitude/longitude, postcode, and easting/northing. Initialized with ANY postcode or latitude/longitude (as a list) or easting/northing (as a list)."""
+    ...
+    def _fetch_lat_long_from_easting_northing(self):
+        """Fetch latitude and longitude based on provided easting and northing."""
+        if self.easting_northing_array:
+            transformer = determination.Location_Service.Coordinate_Transformer.
+                Coordinate_Transformer(
+                        easting_northing_list=self.easting_northing_array)
+            return transformer.get_coordinate_latitude_longitude()
+        return None # if no easting/ northing are retrieved
+
+    def _fetch_easting_northing(self):
+        """Fetch easting and northing based on the provided latitude and longitude."""
+        if self.latitude is not None and self.longitude is not None:
+            transformer = determination.Location_Service.Coordinate_Transformer.
+                Coordinate_Transformer(latitude_longitude_list=[self.latitude, 
+                                    self.longitude])
+            return transformer.get_coordinate_easting_northing()
+        return None
+
+    def _fetch_lat_long_from_postcode(self):
+        """Fetch latitude and longitude based on provided postcode."""
+        if self.postcode:
+            fetcher = api_endpoints.api_client.APIClient
+                    (base_url=config.POSTCODE_..._URL)
+            ...
+            try:
+                if response.status_code == 200:
+                    data = json.loads(response.text)
+                    return [...]
+                else:
+                    print(f'...bad response: {response.status_code}')
+            except (AttributeError, KeyError):
+                print(f'Error with provided postcode: {self.postcode}')
+        return None
+    ...
+\end{lstlisting}
+
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cccccccccccc}
+% \hline
+\rowcolor{teal!40} 
+\textbf{M1} & \textbf{M2} & \textbf{M3} & 
+\textbf{M4} & \textbf{M5} & \textbf{M6} \\
+    & \checkmark  &   & 
+    & \checkmark  &   \\
+\hline
+\rowcolor{teal!40} 
+\textbf{A1} & \textbf{A2} & \textbf{A3} & \textbf{A4} & 
+\textbf{A5} & \textbf{A6} & \textbf{A7} & \textbf{A8} & 
+\textbf{A9} & \textbf{A10} & \textbf{A11} & \textbf{A12} \\
+\hline
+    &   &   & \checkmark  &   
+    &   &   &   & 
+    & \checkmark  &   & \checkmark \\
+\hline
+\end{tabular}
+% \caption{Rubric for Group A Techniques}
+\label{tab:implementation_rubric:group_A_techniques}
+\end{table}
+\raggedright

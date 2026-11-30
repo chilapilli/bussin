@@ -1,0 +1,51 @@
+\testTitle{
+    26
+    }
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{0.12\linewidth}|>{\raggedright\arraybackslash}p{0.32\linewidth}|>{\raggedright\arraybackslash}p{0.18\linewidth}|>{\raggedright\arraybackslash}p{0.30\linewidth}|} 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test No.} & 
+            \newTest
+        & \cellcolor{teal!40}\textbf{Objective No.} & 
+            \testReq
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Purpose} & \multicolumn{3}{p{0.8\linewidth}|}{
+            Be able to avoid crashing and output messages for all possible errors      
+        } \\ \hline 
+        \cellcolor{teal!40}\textbf{Test Type} & 
+        \multicolumn{3}{c|}{
+        \cellcolor{olive!25}\textbf{Typical Data}} 
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Expected Result} & 
+          \multicolumn{3}{p{0.8\linewidth}|}{
+            \textbf{(1)} A file with the wrong extension \texttt{'wrong\_extension.pdf'} \& 
+            \textbf{(2)} A non-existent file \texttt{'non\_existent.xml'} \& 
+            \textbf{(3)} An xml file with no content \texttt{'empty.xml'} \& 
+            \textbf{(4)} A malformed xml file \texttt{'invalid.xml'}
+          }
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Actual Result} & 
+            \multicolumn{3}{p{0.8\linewidth}|}{As above}
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Met} & 
+            \multicolumn{3}{p{0.8\linewidth}|}{\met}
+        \\ \hline
+    \end{tabular}
+\end{table}    
+
+\nd{27}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images//Testing//Group 3/testing:grp3:3.9:exception_handling_for_timetable_files.png}
+\end{figure}
+
+The contents of the invalid files can be seen below. As shown by the highlighted part, the raw XML has been manually manipulated to delete a group of data within \texttt{RouteLink id=rl\_0000\_13}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images//Testing//Group 3/testing:grp3:3.9:invalid_files.png}
+\end{figure}
+
+

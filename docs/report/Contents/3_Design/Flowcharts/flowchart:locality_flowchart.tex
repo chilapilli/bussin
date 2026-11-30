@@ -1,0 +1,59 @@
+\begin{figure}
+   \centering
+   \resizebox{\textwidth}{!}{
+       \begin{tikzpicture}[
+            node distance=2cm,
+            every node/.style={scale=0.5},
+            arrow/.style={thick,->,>=stealth}
+       ]
+           % Main flow nodes
+           \node (start) [startstop] {User Location\\Arrived at Endpoint};
+           \node (checkExpiry) [decision, below of=start, yshift=-0.2cm] 
+               {KDTree Expired?};
+           
+           
+           \node (checkTable) [decision, right of=checkExpiry, xshift=5cm, yshift=0cm] {Locality Table Exists?};
+           \node (createTable) [process, above of=checkTable, yshift=0.2cm] {Create Table};
+           
+           % Update check branch
+           \node (checkNetwork) [decision, below of=checkTable, yshift=-1cm] 
+               {Network\\Available?};
+           
+           % Update process branch
+           \node (downloadFile) [process, below of=checkNetwork, yshift=-0.7cm] 
+               {Download Source File\\ from NaPTAN};
+           \node (deleteTable) [process, below of=downloadFile] 
+               {Delete Contents in\\ the Existing Table};
+           \node (insertRecords) [process, below of=deleteTable] 
+               {Insert Records\\into Database};
+           \node (createKD) [process, below of=insertRecords] 
+                {Create a KDTree from the coordinates and store at local directory};
+               
+           
+           % Query process
+           \node (queryDB) [process, below of=checkExpiry, yshift=-4cm]{Query KDTree for\\Locality Info};
+           \node (end) [startstop, below of=queryDB] {Return Locality\\Information};
+           
+           % % Arrows - Main flow
+           \draw [arrow] (start) -- (checkExpiry);
+           \draw [arrow] (checkExpiry) -- node[left] {No} (queryDB);
+           \draw [arrow] (queryDB) -- (end);
+           \draw [arrow] (checkExpiry) -- node[above, yshift=0.5cm] {Yes} (checkTable);
+           \draw [arrow] (checkTable) -- node[right, xshift=0.7cm, yshift=-0.1cm] {No} (createTable);
+           \draw [arrow] (createTable.east) -| ++(0.5, 0) |- (checkTable);
+           
+           \draw [arrow] (checkTable) -- node[right, xshift=0.5cm] {Yes} (checkNetwork);
+           \draw [arrow] (checkNetwork) -- node[above, xshift=-0.2cm] {No} (queryDB);
+           
+           \draw [arrow] (checkNetwork) -- node[right] {Yes} (downloadFile);
+           \draw [arrow] (downloadFile) -- (deleteTable);
+           \draw [arrow] (deleteTable) -- (insertRecords);
+           \draw [arrow] (insertRecords) -- (createKD);
+           \draw [arrow] (createKD.west) -| ++ (-0.8, 0) |- (queryDB.east);
+       \end{tikzpicture}
+        \label{fig:design:fetch_locality_info_flowchart}
+       }
+    \captionsetup{labelfont=bf, labelsep=period}
+    \caption{\textbf{Flowchart for Fetching Locality Information}}
+    \label{fig:design:fetch_locality_info_flowchart}
+\end{figure}

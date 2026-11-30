@@ -1,0 +1,101 @@
+\codeBanner{
+    3.6
+            }{
+    Timetable Generation 
+            }{
+    Python
+            }{
+    microservices/Timetable\_Service/timetable\_parser.py
+    }
+
+
+\begin{lstlisting}[language=Python]
+class TimetableGenerator: ...
+    def __compute_timetable_offsets(self, run_times: List[timedelta],
+        wait_times: List[timedelta]) -> List[timedelta]:"""Compute timetable offsets by summing run & wait times, then calculate prefix sum"""
+        operational_times = [run + wait for run, wait in zip(run_times, wait_times)]
+        operation_times_offset = Cumulative_Sum.VectorPrefixSum
+                        (operational_times).compute_prefix_sum()
+        return operation_times_offset
+
+     def __compute_arrival_times(self, vehicle_journey_info: dict, services_data: dict, journey_patterns_data: dict) -> Tuple[str, Dict]:...
+                direction, service_ref, journey_pattern_ref = self.__extract_route_attributes(
+            vehicle_journey_info=vehicle_journey_info,
+            services_data=services_data)
+
+        departure_time = vehicle_journey_info['DepartureTime']
+        route_details = journey_patterns_data[service_ref][journey_pattern_ref]
+        arrival_times_vector = self.__calculate_arrival_times_vector(
+            # cumulative sum of run times and wait times added to departure time
+            timetable_offset_list=route_details['timetable_offset_list'],
+            departure_time=departure_time)
+
+        return direction, {
+            'arrival_times_vector': arrival_times_vector,
+            'stop_points': route_details['stop_points'] ...}
+
+    def __calculate_arrival_times_vector(self, timetable_offset_list, departure_time):
+
+        departure_time = datetime.strptime(departure_time, '%H:%M:%S')
+        timetable_vector = [departure_time] + [departure_time + offset for offset in timetable_offset_list]
+        return [datetime.strftime(arrival_time, '%H:%M') for arrival_time in timetable_vector]
+            
+    def __populate_journey_pattern_details(self, service_info, journey_patterns) -> dict: 
+    """Populate journey pattern detail from service info & journey pattern""" 
+        ... for journey_pattern_id, journey_pattern_info in service_info['JourneyPatterns'].items():...
+
+            for section_id in journey_pattern_section_refs:  
+            # section_id corressponds to <JourneyPatternSectionRefs> in XML
+                section_info = journey_patterns[section_id] ...
+                wait_times += section_details['wait_times']
+            timetable_offsets = ...__compute_timetable_offsets(...)
+            journey_pattern_details[journey_pattern_id] = {...}
+        return journey_pattern_details
+
+    def _generate_timetables(self, parser: TimetableParser, valid_service_ids: list) -> dict:"""Generates timetables for the valid services"""
+        ...
+        for _ in valid_service_ids:
+            self.__add_stop_points(parser.stop_points_dict)
+            service_journey_details= self.__populate_service_journey_details...
+            for vehicle_journey in parser.vehicle_journeys_list:
+                direction, timetable_info = self.__compute_arrival_times(...)...
+                if direction not in timetables: timetables[direction] = []:
+                    timetables[direction].append(timetable_info)
+        return timetables
+\end{lstlisting} 
+
+Additional methods are also implemented in \texttt{TimetableParser} when bus runtimes are parsed from a string representation to a \texttt{timedelta} object. 
+
+\begin{lstlisting}[language=Python, caption={Relevant Methods in TimetableParser}]
+class TimetableParser:
+    ...
+    @staticmethod
+    def parse_duration(duration_str: str) -> timedelta:
+        """Parses duration strings like 'PT2M' into timedelta."""
+        pattern = re.compile(r'PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?')  
+        match = pattern.match(duration_str)
+        return timedelta(hours=int(match.group(1)) if match.group(1) else 0, ...)
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cccccccccccc}
+% \hline
+\rowcolor{teal!40} 
+\textbf{M1} & \textbf{M2} & \textbf{M3} & 
+\textbf{M4} & \textbf{M5} & \textbf{M6} \\
+  &  \checkmark  &   & 
+  \checkmark   & \checkmark   &   \\
+\hline
+\rowcolor{teal!40} 
+\textbf{A1} & \textbf{A2} & \textbf{A3} & \textbf{A4} & 
+\textbf{A5} & \textbf{A6} & \textbf{A7} & \textbf{A8} & 
+\textbf{A9} & \textbf{A10} & \textbf{A11} & \textbf{A12} \\
+\hline
+    &   &   & \checkmark   &   
+    &   &   & \checkmark   &   
+\checkmark &   &   &   \\
+\hline
+\end{tabular}
+\end{table}
+\raggedright

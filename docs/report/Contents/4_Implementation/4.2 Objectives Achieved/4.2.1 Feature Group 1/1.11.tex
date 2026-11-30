@@ -1,0 +1,71 @@
+\codeBanner{
+    1.11
+            }{
+    KDTree Maintenance
+            }{
+    Python
+            }{
+    microservices/Location\_Service/getLocality.py
+            }   % req num, requirement name, language
+
+
+\begin{lstlisting}[language=Python]
+class getLocality:
+    ...
+    def get_up_to_date_kd_tree(self):
+        """Retrieves the KD Tree if the stored version is up-to-date. If outdated or not available, recreates the KD Tree.
+        :return: KDTree object"""
+        try:
+            with open(file=self.kdtree_binary_file, mode='rb') as file:
+                updated_date = pickle.load(file)
+                data_points = pickle.load(file)  # Load data points
+                kd_tree = pickle.load(file)  # Load KD Tree
+
+                if updated_date is not None and updated_date + datetime.timedelta(
+                    days=config.DB_STOP_POINTS_TABLE_UPDATE_INTERVAL_INT_IN_DAYS) >= datetime.date.today():
+                    print('Locality Microservice: KD Tree is up to date.')
+                    self.data_points = data_points  # Restore data points
+                    self.tree = kd_tree  # Restore KD Tree
+                    return kd_tree
+
+        except (FileNotFoundError, pickle.UnpicklingError): 
+            print('Locality Microservice: No KD Tree file found or unpickling error. Rebuilding KD Tree')
+            return self.build_and_store_kdtree() # rebuild KD Tree
+
+    def build_and_store_kdtree(self) -> None:
+        """Extracts all coordinates in database, creates KD Tree using converted numpy array, and stores both the KD Tree and the data points.
+        :return: None"""
+        coordinate_list = self.handler.extract_eastings_northings() 
+        self.data_points = np.array(
+            [(d['Easting'], d['Northing']) for d in coordinate_list])  
+        self.tree = KDTree(self.data_points)  # constructs KDTree
+
+        with open(file=self.kdtree_binary_file, mode='wb') as file:
+            pickle.dump(obj=datetime.date.today(), file=file)
+            pickle.dump(obj=self.data_points, file=file)  # Save data points
+            pickle.dump(obj=self.tree, file=file)  # Save KD Tree
+        return self.tree
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cccccccccccc}
+% \hline
+\rowcolor{teal!40} 
+\textbf{M1} & \textbf{M2} & \textbf{M3} & 
+\textbf{M4} & \textbf{M5} & \textbf{M6} \\
+    & \checkmark  & \checkmark  & 
+    &  \checkmark &   \\
+\hline
+\rowcolor{teal!40} 
+\textbf{A1} & \textbf{A2} & \textbf{A3} & \textbf{A4} & 
+\textbf{A5} & \textbf{A6} & \textbf{A7} & \textbf{A8} & 
+\textbf{A9} & \textbf{A10} & \textbf{A11} & \textbf{A12} \\
+\hline
+    & \checkmark  &   & \checkmark  &   
+    &   &   &   &   
+    &   &   &   \\
+\hline
+\end{tabular}
+\end{table}
+\raggedright

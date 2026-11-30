@@ -1,0 +1,73 @@
+\codeBanner{
+    3.7
+            }{
+    Prefix Sum Calculation
+            }{
+    Python
+            }{
+    determination/Timetable\_Service/Cumulative\_Sum.py
+            }\label{implementation:3.7}   % req num, requirement name, language
+
+
+\begin{lstlisting}[language=Python]
+class VectorPrefixSum:
+    """Calculate prefix sum of vector using divide and conquer + paralllel processing.
+    Elements in the vector can be any type supporting addition, e.g., float, timedelta"""
+
+    ...
+    def prefix_sum_recursively(self, input_list: List[int]) -> List[int]:
+        """
+        Recursively computes the prefix sum of a sequence
+        :param input_list: list of elements to be passed in recursively
+        :return: list of prefix sums
+        """
+        number_of_elements = len(input_list)
+        if number_of_elements == 1:
+            return input_list  # Base case, call until only 1 item left
+
+        mid = number_of_elements // 2   # split list down the middle into two
+        left_part, right_part = input_list[:mid], input_list[mid:]
+
+        with ThreadPoolExecutor() as executor: # Process both halves in parallel
+            left_future = executor.submit(self.prefix_sum_recursively, left_part)
+            right_future = executor.submit(self.prefix_sum_recursively, right_part)
+            left_half = left_future.result()
+            right_half = right_future.result()
+
+        # Merge back into one single list
+        for i in range(len(right_half)): right_half[i] += left_half[-1]
+        return left_half + right_half
+
+    def compute_prefix_sum(self) -> List[int]:
+        if len(self.sequence) == 1: return self.sequence
+        prefix_sums = self.prefix_sum_recursively(self.sequence)
+        return prefix_sums
+
+if __name__ == '__main__': 
+    vector = VectorPrefixSum(
+        [5, 3, 2, 8, 1, 2, 2, 45, 23, 22, 423, 345, 4342, 4, 2, 5456765456787, 54, 352, 456, 74, 324, 4567, 43, 24, 56, 543, 2, 456, 4])
+    print(vector.compute_prefix_sum())
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cccccccccccc}
+% \hline
+\rowcolor{teal!40} 
+\textbf{M1} & \textbf{M2} & \textbf{M3} & 
+\textbf{M4} & \textbf{M5} & \textbf{M6} \\
+  &  \checkmark  &   & 
+    &  \checkmark  &   \\
+\hline
+\rowcolor{teal!40} 
+\textbf{A1} & \textbf{A2} & \textbf{A3} & \textbf{A4} & 
+\textbf{A5} & \textbf{A6} & \textbf{A7} & \textbf{A8} & 
+\textbf{A9} & \textbf{A10} & \textbf{A11} & \textbf{A12} \\
+\hline
+    &   &   & \checkmark   &   
+    &   & \checkmark   &  \checkmark  &   
+    &   &   &   \\
+\hline
+\end{tabular}
+\end{table}
+\raggedright

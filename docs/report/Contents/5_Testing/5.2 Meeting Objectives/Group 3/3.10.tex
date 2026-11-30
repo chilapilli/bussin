@@ -1,0 +1,80 @@
+\testTitle{
+    28
+    }
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{0.12\linewidth}|>{\raggedright\arraybackslash}p{0.34\linewidth}|>{\raggedright\arraybackslash}p{0.18\linewidth}|>{\raggedright\arraybackslash}p{0.30\linewidth}|} 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test No.} & 
+            \newTest
+        & \cellcolor{teal!40}\textbf{Objective No.} & 
+            \testReq
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Purpose} & \multicolumn{3}{p{0.72\linewidth}|}{
+            Be able to call the database and retrieve holiday dates from a given list of holiday name, parsing them into \texttt{datetime.date} objects and thus determine if the given date is a valid operating day
+        } \\ \hline 
+        \cellcolor{teal!40}\textbf{Test Type} & \cellcolor{olive!25}\textbf{Typical Data} & \cellcolor{olive!25}\textbf{Boundary Data} & \cellcolor{olive!25}\textbf{Erroneous Data} \\ 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test Data} & 
+            \texttt{holiday\_names\_list = ['Christmas Day', 'Boxing Day', 'spring bank holiday']}
+        & 
+            \nav        % boundary test data 
+        & 
+            A list of non-existent public holidays     
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Expected Result} & 
+            returns a list of actual dates of holidays as \texttt{datetime} object
+        & 
+            \nav
+        & 
+            returns an empty list 
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Actual Result} & 
+            As above 
+        & 
+            \nav
+        & 
+            As above
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Met} & 
+            \met 
+        & 
+            \nav
+        & 
+            \met 
+        \\ \hline
+    \end{tabular}
+\end{table}    
+
+\nd{29}
+
+The terminal shows that each holiday name in \texttt{holiday\_names\_list} is first parsed into \texttt{normal\_}\texttt{case}. They are then queried one by one to extract their date as \texttt{SQL.Date} type, which is parsed into \texttt{datetime.date} type.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images//Testing//Group 3/testing:grp3:3.11:determing_dates_of_holiday_from_db.png}
+\end{figure}
+
+Changing the final line to a print statement results in an output of \texttt{False}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images//Testing//Group 3/testing:grp3:3.11:operating_days_checker_final_outcome.png}
+\end{figure}
+
+Manually querying the database with the tested holiday names, we see the output at the \texttt{SQL} console matches that in our main program.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images//Testing//Group 3/testing:grp3:3.11:determining_dates_of_holiday.png}
+\end{figure}
+
+\ed{29}
+
+When supplied with dates that do not exist in the database, the database is queried and an empty list is returned as shown.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images//Testing//Group 3/testing:grp3:3.11:determine_dates_of_holiday_erroneous.png}
+\end{figure}

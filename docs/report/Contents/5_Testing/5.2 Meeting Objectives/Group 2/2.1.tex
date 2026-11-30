@@ -1,0 +1,69 @@
+\testTitle{12}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{0.12\linewidth}|>{\raggedright\arraybackslash}p{0.25\linewidth}|>{\raggedright\arraybackslash}p{0.32\linewidth}|>{\raggedright\arraybackslash}p{0.2\linewidth}|} 
+        \hline
+        \cellcolor{teal!40}\textbf{Test No.} & 
+            \newTest
+        & \cellcolor{teal!40}\textbf{Objective No.} & 
+            \testReq
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Purpose} & \multicolumn{3}{p{0.72\linewidth}|}{
+            Be able to query database for stop point information via an \texttt{AtcoCode}
+        } \\ \hline 
+        \cellcolor{teal!40}\textbf{Test Type} & \cellcolor{olive!24}\textbf{Typical Data} & \cellcolor{olive!27}\textbf{Boundary Data} & \cellcolor{olive!21}\textbf{Erroneous Data} \\ 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test Data} & 
+            \texttt{010000012}
+        & 
+            \texttt{9400ZZWWWEL1}
+        & 
+            \texttt{'invalid'}
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Expected Result} &
+        
+            \texttt{{'latitude': 51.4803, 'longitude': -2.62513}}
+            \texttt{Transport Hub}
+        & 
+            \texttt{'latitude': 52.9496, 'longitude': 0.864404}
+            \texttt{Wells-next-the-Sea (Wells \& Walsingham Railway)}
+        & 
+            Error message printed to console with \texttt{None} returned 
+            
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Actual Result} & 
+            As above 
+            &
+            As above
+            & 
+            As above
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Met} & 
+            \met 
+            &
+            \met
+            & 
+            \met 
+        \\ \hline
+    \end{tabular}
+\end{table}    
+
+\ad{12}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images//Testing//Group 2/testing:grp2:2.1:retrieve_stop_points_info_from_db.png}
+\end{figure}
+
+\testData{12}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images//Testing//Group 2/testing:grp2:2.1:retrieving_stop_points_info_from_db:db_entry.png}
+\end{figure}
+
+
+The data above is retrieved by manually querying the database with \texttt{SQL} statements as seen in the two smaller parts of the image. They match the results outputted in the Python console in the first image. \\
+
+
+
+

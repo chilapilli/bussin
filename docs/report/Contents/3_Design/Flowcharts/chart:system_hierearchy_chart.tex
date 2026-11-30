@@ -1,0 +1,94 @@
+\begin{figure}[h]
+    \centering
+    \begin{tikzpicture}[
+        node distance=1.6cm,  % Reduced from 2.5cm
+        scale=0.7,           % Added overall scaling
+        transform shape,      % Scale node sizes along with the diagram
+        auto
+    ]
+        % Define block styles with smaller dimensions
+        \tikzstyle{parent} = [rectangle, minimum width=3cm, minimum height=1cm, text centered, draw=black, fill=blue!20, font=\sffamily]
+        \tikzstyle{child} = [rectangle, minimum width=3cm, minimum height=1cm, text centered, draw=black, fill=orange!30, font=\sffamily]
+        \tikzstyle{subchild} = [rectangle, minimum width=2.8cm, minimum height=0.8cm, text centered, draw=black, fill=yellow!20, font=\sffamily\small]
+        \tikzstyle{arrow} = [thick,->,>=stealth]
+        
+        % Define main nodes
+        \node (parent) [parent] {Bussin};
+        
+        % First row of child nodes with reduced spacing
+        \node (child1) [child, below of=parent, xshift=-7cm] {api\_endpoints};
+        \node (child2) [child, right of=child1, xshift=2.8cm] {database\_Interactions};
+        \node (child3) [child, right of=child2, xshift=2.8cm] {determination};
+        \node (child4) [child, right of=child3, xshift=2.8cm] {microservice};
+        \node (child5) [child, right of=child4, xshift=2.8cm] {parser};
+        \node (child6) [child, right of=child5, xshift=2.8cm] {service};
+        
+        % Subchild nodes with reduced vertical spacing
+        % For api_endpoints
+        \node (sub1_1) [subchild, below of=child1, yshift=-0.3cm] {Bus\_Live\_Location\_Service};
+        \node (sub1_2) [subchild, below of=sub1_1, yshift=0.6cm] {Location\_Service};
+        \node (sub1_3) [subchild, below of=sub1_2, yshift=0.6cm] {Timetable\_Service};
+        \node (sub1_4) [subchild, below of=sub1_3, yshift=0.6cm] {api\_client};
+
+        \node (sub2_1) [subchild, below of=child2, yshift=-0.3cm] {Database\_connector};
+        
+        % For determination
+        \node (sub3_1) [subchild, below of=child3, yshift=-0.3cm] {Location\_Service};
+        \node (sub3_2) [subchild, below of=sub3_1, yshift=0.6cm] {Timetable\_Service};
+        
+        % For Microservices
+        \node (sub4_1) [subchild, below of=child4, yshift=-0.3cm] {Location\_Service};
+        \node (sub4_2) [subchild, below of=sub4_1, yshift=0.6cm] {Bus\_Live\_Location\_Service};
+        \node (sub4_3) [subchild, below of=sub4_2, yshift=0.6cm] {Timetable\_Service};
+        
+        % For Parser
+        \node (sub5_1) [subchild, below of=child5, yshift=-0.3cm] {Parser\_Interface};
+        \node (sub5_2) [subchild, below of=sub5_1, yshift=0.6cm] {Parser};
+        
+        % For Service
+        \node (sub6_1) [subchild, below of=child6, yshift=-0.3cm] {BusLocationServiceEndpoint};
+        \node (sub6_2) [subchild, below of=sub6_1, yshift=0.6cm] {TimetableServiceEndpoint};
+        \node (sub6_3) [subchild, below of=sub6_2, yshift=0.6cm] {UserLocationServiceEndpoint};
+        
+        % Draw arrows from parent to children
+        \draw [arrow] (parent.south) -- ++(0,-0.3) -| (child1.north);
+        \draw [arrow] (parent.south) -- ++(0,-0.3) -| (child2.north);
+        \draw [arrow] (parent.south) -- ++(0,-0.3) -| (child3.north);
+        \draw [arrow] (parent.south) -- ++(0,-0.3) -| (child4.north);
+        \draw [arrow] (parent.south) -- ++(0,-0.3) -| (child5.north);
+        \draw [arrow] (parent.south) -- ++(0,-0.3) -| (child6.north);
+
+
+        % Draw arrows from parent to children
+        \draw [arrow] (child1.south) -- ++(0,-0.3) -| (sub1_1.north);
+        \draw [arrow] (child2.south) -- ++(0,-0.3) -| (sub2_1.north);
+        \draw [arrow] (child3.south) -- ++(0,-0.3) -| (sub3_1.north);
+        \draw [arrow] (child4.south) -- ++(0,-0.3) -| (sub4_1.north);
+        \draw [arrow] (child5.south) -- ++(0,-0.3) -| (sub5_1.north);
+        \draw [arrow] (child6.south) -- ++(0,-0.3) -| (sub6_1.north);
+
+        % Draw arrows from children to subchildren
+          \foreach \i [count=\j from 2] in {1,2,3} {
+                \draw [->] (sub1_\i.south) -- (sub1_\j.north);
+            }
+
+          \foreach \i [count=\j from 2] in {1} {
+                \draw [->] (sub3_\i.south) -- (sub3_\j.north);
+            }
+
+            \foreach \i [count=\j from 2] in {1,2} {
+                    \draw [->] (sub4_\i.south) -- (sub4_\j.north);
+                }
+    
+          \foreach \i [count=\j from 2] in {1} {
+                \draw [->] (sub5_\i.south) -- (sub5_\j.north);
+            }
+
+           \foreach \i [count=\j from 2] in {1,2} {
+                \draw [->] (sub6_\i.south) -- (sub6_\j.north);
+            }  
+    \end{tikzpicture}
+    \captionsetup{labelfont=bf, labelsep=period}
+    \caption{\textbf{System Hierarchy Chart, Bussin}}
+    \label{chart:design:system_hierarchy_chart}
+\end{figure}

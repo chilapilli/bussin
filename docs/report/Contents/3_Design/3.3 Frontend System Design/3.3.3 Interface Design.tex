@@ -1,0 +1,111 @@
+\subsection{Human Interface Design}
+
+Based on our initial model on Page \pageref{fig:initial_prototype:low_fidelity_wireframes}, the prototype of our application has been combined into five main views and an empty view. You can see this in action in the \href{https://www.youtube.com/watch?v=q4d_uoT_TOk}{video} on Page \pageref{video:product_preview_video}.
+
+\captionsetup{belowskip=12pt, aboveskip=4pt}
+\begin{figure}[h]
+  \centering
+  \begin{minipage}{0.5\textwidth}
+    \centering
+    \includegraphics[width=0.9\linewidth]{Images/Design/UserInterface/fig:design:launch_screen_view.png}
+    \captionsetup{fontsize=small, labelfont=bf, labelsep=period}
+    \caption{\textbf{LaunchScreenView}}
+    \label{fig:design:launch_screen_view}
+  \end{minipage}\hfill
+  \begin{minipage}{0.5\textwidth}
+    \centering
+    \includegraphics[width=0.9\linewidth]{Images/Design/UserInterface/fig:design:supply_location_view.png}
+    \captionsetup{fontsize=small, labelfont=bf, labelsep=period}
+    \caption{\textbf{SupplyLocationView}}
+    \label{fig:design:supply_location_view}
+  \end{minipage}
+\end{figure}
+
+
+\subsubsection{LaunchScreenView}
+
+Upon tapping the app icon, users first see the \texttt{LaunchScreenView} (Figure \ref{fig:design:launch_screen_view}, middle). Meanwhile, the app loads its views in the background. Once this is completed, users are presented with the \texttt{SupplyLocationView} (right, continued on figure \ref{fig:design:supply_location_view}).
+
+\subsubsection{SupplyLocationView}
+
+After obtaining user permission to share their location (Figure \ref{fig:design:supply_location_view}, left), a loading indicator is displayed (middle) whilst information supplied is passed to the backend for processing. 
+
+The area name retrieved are displayed on the button after loading is completed (right). An \texttt{AdminCode} is stored in the frontend, specifying the local region in which the user is at.
+
+\captionsetup{belowskip=12pt, aboveskip=4pt}
+\begin{figure}[h]
+  \centering
+  \begin{minipage}{0.5\textwidth}
+    \centering
+    \includegraphics[width=0.9\linewidth]{Images/Design/UserInterface/fig:design:user_interface_search_bus_homepage_view.png}
+    \captionsetup{fontsize=small, labelfont=bf, labelsep=period}
+    \caption{\textbf{SearchBusHomepageView}}
+    \label{fig:design:user_interface_search_bus_homepage_view}
+  \end{minipage}\hfill
+  \begin{minipage}{0.5\textwidth}
+    \centering
+    \includegraphics[width=0.9\linewidth]{Images/Design/UserInterface/fig:design:user_interface_timetable_launch_screen_view.png}
+    \captionsetup{fontsize=small, labelfont=bf, labelsep=period}
+    \caption{\textbf{TimetableLaunchScreenView}}
+    \label{fig:design:user_interface_timetable_launch_screen_view}
+  \end{minipage}
+\end{figure}
+
+\subsubsection{SearchBusHomepageView}
+
+The top bar (fig \ref{fig:design:user_interface_search_bus_homepage_view}) displays a postcode as supplied by the user/derived from the coordinates supplied by the user. The user can \brhighlight{change their current location} through the \thighlight{`Looking for somewhere else?'} button, from which they will be directed back to \verb|SupplyLocationView| (figure \ref{fig:design:supply_location_view}).
+
+The \verb|AdminCode| stored is passed to the API from which a \thighlight{list of local routes and operators are retrieved} from the API. Users are able to search through them by entering the route number into the search bar (right). String matching with \blhighlight{regex} is implemented per character in real-time (see Page \pageref{design:section:bus_location_service}).
+
+Below the text field, `Recents' displays the \thighlight{two previous routes queried by the user}. Users are able to press on them to be directed to the corresponding \texttt{TimetableLaunchScreenView}.
+
+A map centred at the user's coordinate is displayed beneath the `Recents' tab. Users are able to pinch,  zoom and tap on \brhighlight{dynamically generated bus location icons} to be directed to the corresponding \verb|TimetableLaunchScreenView|.
+
+Users are also able to select routes via a slider located beneath the Map (as shown in Figure \ref{fig:design:user_interface_search_bus_homepage_view}). The \thighlight{`Information Pop-Up' }as shown in Figure \ref{fig:initial_prototype:low_fidelity_wireframes} is featured as a text box beneath this slider (Figure \ref{fig:design:user_interface_timetable_launch_screen_view}, left).
+
+\subsubsection{TimetableLaunchScreenView}
+After the user presses on one of the bus icons/sliders or searches the route on the search bar, they are directed to the \verb|TimetableLaunchScreenView| (Figure \ref{fig:design:user_interface_timetable_launch_screen_view}, middle). A \thighlight{loading indicator} is displayed (Gray bar, middle) whilst a request is passed to the backend to \brhighlight{download, parse and return a sorted timetable} and information regarding the stop closest to the user's current location. 
+
+After the fetching process is complete, the closest stop name is displayed, with the \thighlight{`Get Directions'} button (right) directing the user to \text{AppleMaps}\textsuperscript{\textregistered} where a walking route to the destination is provided. 
+
+Users then could press `Show Timetables' to enter the \verb|BusTimetableView| (fig \ref{fig:design:user_interface_bus_timetable_view}), or swipe left to return to the homepage. 
+
+\captionsetup{belowskip=12pt, aboveskip=4pt}
+\begin{figure}[h]
+  \centering
+  \begin{minipage}{0.5\textwidth}
+    \centering
+    \includegraphics[width=0.9\linewidth]{Images/Design/UserInterface/fig:design:user_interface_bus_timetable_view.png}
+    \captionsetup{fontsize=small, labelfont=bf, labelsep=period}
+    \caption{\textbf{BusTimetableView}}
+    \label{fig:design:user_interface_bus_timetable_view}
+  \end{minipage}\hfill
+  \begin{minipage}{0.5\textwidth}
+    \centering
+    \includegraphics[width=0.9\linewidth]{Images/Design/UserInterface/fig:design:user_interface_empty_states.png}
+    \captionsetup{fontsize=small, labelfont=bf, labelsep=period}
+    \caption{\textbf{Empty States, Bussin}}
+    \label{fig:design:user_interface_empty_states}
+  \end{minipage}
+\end{figure}
+
+
+\subsubsection{BusTimetableView}
+
+The \verb|BusTimetableView| (fig \ref{fig:design:user_interface_bus_timetable_view}) displays the bus timetable as fetched from the backend. The header provides an overview of the source and destination stop name, whilst the map displays a list of bus stops along the route connected with a line mesh. 
+
+Users are able to toggle between directions (e.g., `inbound', `outbound', `clockwise', `anticlockwise' etc. if available) through the purple button and choose to show `All Stops' instead of only major stops with the toggle. 
+
+By default, the timetable displays the most relevant service timetable for the user, showing the arrival time of the nearest stop with the earliest upcoming service. This stop has text \blhighlight{`Closest Stop'} labelled under its stop name. All major stops have text \rhighlight{`Major'} under its timetabled arrival times. 
+
+The time at which the bus arrives at the user's closest stop is displayed next to the `All Stops' toggle, allowing users to quickly evaluate between different routes. They could swipe left or right and scroll up or down to navigate through the entire timetable in an intuitive design. 
+
+\subsubsection{Empty States}
+
+\begin{itemize}
+    \item If the user has entered a non-UK postcode or shares their location via the \blhighlight{blue button} which is non-UK, a flag is returned from the backend, and the share location button is deactivated (middle) after a pop-up (left) is shown. \\ 
+    This could prevent users from repeatedly submitting a non-UK entry to the server, conserve bandwidth. This button could be re-activated upon closing and re-opening the app
+    \item If a bus timetable the user queries is \rhighlight{malformed} due to invalid data sources, the frontend would not crash, but rather display the closest stop as \texttt{`unknown'}. 
+\end{itemize}
+
+

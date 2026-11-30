@@ -1,0 +1,96 @@
+\section{Meeting Objectives}
+
+% Has the student given consideration as to how well the outcome meets the initial requirement?
+% Has the student reflected on the objectives originally set and considered how their solution measures up to those objectives?
+
+
+\definecolor{asidecolor}{RGB}{230, 240, 255}
+\definecolor{objectivecolor}{RGB}{255, 240, 230}
+\definecolor{subobjectivecolor}{RGB}{230, 255, 240}
+
+\newtcolorbox{asidebox}{
+    colback=asidecolor,
+    colframe=blue!50!white,
+    boxrule=0.5pt,
+    arc=4pt,
+    boxsep=0pt,
+    left=6pt,
+    right=6pt,
+    top=6pt,
+    bottom=6pt,
+}
+
+\newtcolorbox{objectivebox}{
+    colback=objectivecolor,
+    colframe=orange!50!white,
+    boxrule=0.5pt,
+    arc=4pt,
+    boxsep=0pt,
+    left=6pt,
+    right=6pt,
+    top=6pt,
+    bottom=6pt,
+}
+
+\newtcolorbox{subobjectivebox}{
+    colback=subobjectivecolor,
+    colframe=green!50!white,
+    boxrule=0.5pt,
+    arc=4pt,
+    boxsep=0pt,
+    left=6pt,
+    right=6pt,
+    top=6pt,
+    bottom=2pt,
+}
+
+\begin{asidebox}
+\subsection{Aside}
+
+\normalsize I embarked on this journey of developing the entire codebase for this application from scratch a little over half a year ago. I began with a faint idea of the kind of tech stack I was going to use, without much clear objectives or idea of what I was getting myself into. 
+\\
+Six months later, I am reaching the end of this journey. Spending over $400$ hours on this project, being interrupted by admissions tests, work, family issues and university rejections, six months of my life is now distilled onto this documentation. 
+\\
+This is a work of blood, sweat and tears. 
+\end{asidebox}
+
+\subsection{Meeting Objectives}
+
+As seen my all objectives being successfully met from the Testing Section (Page \pageref{testing}), I am pleased to say that the outcomes has \thighlight{meet the initial requirement}. I have created an app with a \blhighlight{modern, user-friendly interface} that is able to provide \blhighlight{live bus vehicle} and \blhighlight{timetable updates}, something I have set out to do from the very start. 
+
+In our problem statement (see Page \pageref{section:problem_statement}), we mentioned that we are going to build something that offers \brhighlight{efficient, reliable transit insights in a user-friendly way}. \\
+
+\begin{subobjectivebox}
+\subsubsection*{Efficiency}
+\end{subobjectivebox}
+
+Our application is \thighlight{efficient} as you are able to get information about your local information, search for only bus services that run around you, find out where each bus is at the moment, and do all of that within one app within \brhighlight{few clicks}. There is no longer switching between apps or fishing around a huge bus timetable.
+
+Our application is also \thighlight{efficient} for it is lightweight. The compiled app frontend is organised into a \brhighlight{neat file structure} and \brhighlight{no large datasets} are stored at the frontend. All complex logic and processing are conducted at the backend and this allows for an extremely \thighlight{smooth user experience} even with relatively outdated consumer hardware. Conversions are done \thighlight{mathematically} and locally and \brhighlight{hash tables} are used to organise data in an \thighlight{efficient} way. 
+\newline
+
+\begin{subobjectivebox}
+\subsubsection*{Reliability}
+\end{subobjectivebox}
+
+Our application is also \thighlight{reliable} for we don't store much data for it to go stale. Static information such as stop points, localities or holiday info are stored locally for efficiency, but also \brhighlight{updated automatically} and regularly at set intervals to ensure that they are up-to-date and reliable. 
+
+Each module has been unit tested and the program is annotated and \thighlight{highly modular} with heavy use of composition. This ensures high \brhighlight{flexibility} and allows changes to be made quickly to allow the app to quickly adapt. 
+
+A fail forward design is also used when tagging bus services such that we allow the program to fail to produce an output, rather than forcing it to produce an output that might be sub-optimal and inaccurate. App data are also obtained from \thighlight{authoritative sources}, such as \texttt{GOV.UK} and \texttt{DVLA}. These all ensure data are obtained and processed with the greatest possible accuracy.
+\newline
+
+
+\begin{subobjectivebox}
+\subsubsection*{User Friendliness}
+\end{subobjectivebox}
+
+Our design language is incredibly \brhighlight{minimalistic}. Open the app and you see nothing but two big buttons. Every button is coloured, typeface bold, navigation intuitive, and loading states clearly conveyed to the user. Icons are interactive and animations pop, buttons change colours and the composition of each separate \texttt{View} conveys a meaning.
+
+The app is built with the latest \texttt{SwiftUI} framework, with new features such as \texttt{MapKit} allowing users to interact with transport app in a way that is unprecedented. Users could run it on the latest iPhones, but also those of older models as long as they meet a low system requirement (Page \pageref{tab:system:requirements}).  \\
+\vspace{20pt}
+\begin{objectivebox}
+\subsubsection*{Evaluating Objectives}
+Although our app still has its flaws, the objectives we have started off with have been met in their entirety. In this regard, this project is a success. 
+\end{objectivebox}
+

@@ -1,0 +1,123 @@
+\fBanner{LocationKDTree.py}{Python}{utils/LocationKDTree.py} \label{code:LocationKDTree.py}
+
+\begin{lstlisting}[language=Python, basicstyle=\ttfamily]
+from dataclasses import dataclass
+from typing import List, Tuple, Optional, Dict, Any
+
+@dataclass
+class KDTreeNode:
+    point: Tuple[float, ...]
+    axis: int
+    left: Optional['KDTreeNode'] = None
+    right: Optional['KDTreeNode'] = None
+
+
+class PriorityQueue:
+
+    def __init__(self, k: int, target_point: Tuple[float, ...]):
+        if k <= 0:
+            raise ValueError("k must be positive")
+
+        self.max_size = k
+        self.target_point = target_point
+        self.queue: List[Tuple[float, Tuple[float, ...]]] = []
+
+    def calculate_distance(self, point: Tuple[float, ...]) -> float:
+        """Calculate squared Euclidean distance between two points."""
+        if len(point) != len(self.target_point):
+            raise ValueError("Points must have same dimensions")
+
+        return sum((a - b) ** 2 for a, b in zip(point, self.target_point))
+
+    def enqueue(self, point: Tuple[float, ...]) -> None:
+        """Add point to queue, maintaining k nearest points."""
+        try:
+            distance = self.calculate_distance(point)
+
+            # If queue not full, add point
+            if len(self.queue) < self.max_size:
+                self.queue.append((distance, point))
+                self.queue.sort()
+                return
+
+            # If distance is less than largest distance in queue, add point
+            if distance < self.queue[-1][0]:
+                self.queue.pop()
+                self.queue.append((distance, point))
+                self.queue.sort()
+
+        except (TypeError, ValueError) as e:
+            raise ValueError(f"Invalid point: {point}") from e
+
+    def get_max_distance(self) -> float:
+        """Get the largest distance in the queue."""
+        return self.queue[-1][0] if self.queue else float('inf')
+
+    def get_nearest_neighbors(self) -> Dict[str, List[Any]]:
+        """Return distances and points of k-nearest neighbors."""
+        return {
+            "distances": [x[0] for x in self.queue],
+            "points": [x[1] for x in self.queue]
+        }
+
+class KDTree:
+    """K-dimensional tree for efficient nearest neighbor search."""
+
+    def __init__(self, points: List[Tuple[float, ...]]):
+        if not points:
+            raise ValueError("Cannot build KD-Tree with empty point set")
+        if not all(isinstance(p, tuple) and len(p) == len(points[0]) for p in points):
+            raise ValueError("All points must be tuples of same dimension")
+
+        self.dimensions = len(points[0])
+        self.root = self._build_tree(points)
+
+    def _build_tree(self, points: List[Tuple[float, ...]], depth: int = 0) -> Optional[KDTreeNode]:
+        """Recursively build KD-Tree."""
+        if not points:
+            return None
+
+        axis = depth % self.dimensions
+
+        # Sort points by current axis and find median
+        points.sort(key=lambda x: x[axis])
+        median_idx = len(points) // 2
+
+        return KDTreeNode(
+            point=points[median_idx],
+            axis=axis,
+            left=self._build_tree(points[:median_idx], depth + 1),
+            right=self._build_tree(points[median_idx + 1:], depth + 1)
+        )
+
+    def query(self, target: Tuple[float, ...], k: int) -> Dict[str, List[Any]]:
+        """Find k nearest neighbors to target point."""
+        if k <= 0:
+            raise ValueError("k must be positive")
+        if len(target) != self.dimensions:
+            raise ValueError(f"Target point must have {self.dimensions} dimensions")
+
+        pq = PriorityQueue(k, target)
+
+        def search(node: Optional[KDTreeNode]) -> None:
+            if not node:
+                return
+
+            pq.enqueue(node.point)
+
+            axis = node.axis
+            diff = target[axis] - node.point[axis]
+
+            # Recursively search left or right subtree
+            next_node = node.left if diff < 0 else node.right
+            other_node = node.right if diff < 0 else node.left
+
+            search(next_node)
+
+            # Check if we need to search the other subtree
+            if diff * diff < pq.get_max_distance():
+                search(other_node)
+
+        search(self.root)
+        return pq.get_nearest_neighbors()
+\end{lstlisting}

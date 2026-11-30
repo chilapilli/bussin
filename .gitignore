@@ -1,0 +1,45 @@
+# --- Secrets
+.env
+backend/.env
+
+# --- Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# --- Backend runtime artefacts (downloaded / generated at runtime)
+backend/temp_bus_timetable_dataset/
+backend/temp_bus_timetable_dataset.zip
+backend/temp_bus_location.xml
+backend/temp_stop_points_from_naptan.csv
+backend/locality_info.csv
+backend/regionality.info.xml
+backend/kdtree_localities.bin
+
+# --- Xcode
+ios/Bussin.xcodeproj/
+ios/Bussin/Info.plist
+xcuserdata/
+DerivedData/
+*.xcuserstate
+build/
+
+# --- macOS
+.DS_Store
+
+# --- LaTeX build artefacts (docs/report/main.pdf is committed)
+docs/report/*.aux
+docs/report/*.bbl
+docs/report/*.bcf
+docs/report/*.blg
+docs/report/*.fdb_latexmk
+docs/report/*.fls
+docs/report/*.log
+docs/report/*.out
+docs/report/*.run.xml
+docs/report/*.toc
+docs/report/*.lof
+docs/report/*.lot
+docs/report/*.synctex.gz

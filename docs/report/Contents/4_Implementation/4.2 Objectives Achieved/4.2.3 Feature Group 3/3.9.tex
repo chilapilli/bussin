@@ -1,0 +1,72 @@
+\codeBanner{
+    3.9
+            }{
+    Stop Points Hash Table
+            }{
+    Python
+            }{
+    utils/LocationKDTree.py
+            }   % req num, requirement name, language
+
+\begin{lstlisting}[language=Python]
+class HashTable:
+
+    def __init__(self, size=100):
+        self.load_factor = 1.6
+        self.size = math.ceil(size*self.load_factor)  # Number of buckets
+        self.table = [[] for _ in range(self.size)]  # buckets
+
+    def _hash(self, key): return hash(key) % self.size
+
+    def insert(self, key, value):
+        index = self._hash(key)
+        bucket = self.table[index]
+
+        for i, (key_at_bucket, value_at_bucket) in enumerate(bucket):
+            if key_at_bucket == key: # Check if key already exists in the bucket
+                bucket[i] = (key, value)  # Update existing key
+                break
+        bucket.append((key, value)) # If the key doesn't exist
+
+    def get(self, key):
+        index = self._hash(key)
+        bucket = self.table[index]
+
+        for key_at_bucket, value_at_bucket in bucket:
+            if key_at_bucket == key: return value_at_bucket
+        raise KeyError(f"Key '{key}' is not found in the hash table.")
+
+    def delete(self, key):
+        """Remove a key-value pair from the hash table."""
+        index = self._hash(key)
+        bucket = self.table[index]
+
+        for i, (key_at_bucket, value_at_bucket) in enumerate(bucket):
+            if key_at_bucet == key:
+                del bucket[i]  # Remove the key-value pair
+                return
+        raise KeyError(f"Key '{key}' not found") 
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cccccccccccc}
+% \hline
+\rowcolor{teal!40} 
+\textbf{M1} & \textbf{M2} & \textbf{M3} & 
+\textbf{M4} & \textbf{M5} & \textbf{M6} \\
+  & \checkmark   &   & 
+    &  \checkmark  &   \\
+\hline
+\rowcolor{teal!40} 
+\textbf{A1} & \textbf{A2} & \textbf{A3} & \textbf{A4} & 
+\textbf{A5} & \textbf{A6} & \textbf{A7} & \textbf{A8} & 
+\textbf{A9} & \textbf{A10} & \textbf{A11} & \textbf{A12} \\
+\hline
+    &   &   &  \checkmark  &  
+    &   &   &   &   
+    &   &   &   \\
+\hline
+\end{tabular}
+\end{table}
+\raggedright

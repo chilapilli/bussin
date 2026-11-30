@@ -1,0 +1,55 @@
+\codeBanner{
+    1.7
+            }{
+    Determining User Locality
+            }{
+    Python
+            }{
+    microservices/Location\_Service/getLocality.py
+            }   % req num, requirement name, language
+
+
+
+\begin{lstlisting}[language=Python]
+class getLocality:
+    """Gets locality information from coordinate pair"""
+    ...
+    def find_nearest_locality(self, point_to_find_nearest_coordinate_from: tuple) -> dict:
+        """Finds the nearest locality to a given coordinate pair
+        :return: dict of locality information for the nearest locality"""
+        if self.tree is None:
+            self.get_up_to_date_kd_tree() 
+
+        dist, index = self.tree.query(point_to_find_nearest_coordinate_from, k=1) # k is number of points to query
+        nearest_neighbor = self.data_points[index] # go to self.data_point list to retrieve the exact coordinates of the locality
+
+        easting_northing_dict = {'Easting': int(nearest_neighbor[0]), 
+            'Northing': int(nearest_neighbor[1])} # dict required for db query
+            
+        locality_info: list = self.handler.return_locality_info_
+                              with_coordinates(easting_northing_dict)
+        return locality_info[0] # list is returned. Extract 1st elewment
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cccccccccccc}
+% \hline
+\rowcolor{teal!40} 
+\textbf{M1} & \textbf{M2} & \textbf{M3} & 
+\textbf{M4} & \textbf{M5} & \textbf{M6} \\
+    &  \checkmark &   & 
+    &  \checkmark &   \\
+\hline
+\rowcolor{teal!40} 
+\textbf{A1} & \textbf{A2} & \textbf{A3} & \textbf{A4} & 
+\textbf{A5} & \textbf{A6} & \textbf{A7} & \textbf{A8} & 
+\textbf{A9} & \textbf{A10} & \textbf{A11} & \textbf{A12} \\
+\hline
+    &   & \checkmark  & \checkmark  &   
+    &   &   &   &   
+    &   &   &   \\
+\hline
+\end{tabular}
+\end{table}
+\raggedright

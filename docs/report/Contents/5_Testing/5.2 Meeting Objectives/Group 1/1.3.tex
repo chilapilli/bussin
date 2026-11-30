@@ -1,0 +1,63 @@
+\hrule
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{0.12\linewidth}|>{\raggedright\arraybackslash}p{0.28\linewidth}|>{\raggedright\arraybackslash}p{0.18\linewidth}|>{\raggedright\arraybackslash}p{0.28\linewidth}|} 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test No.} & 
+            \newTest
+        & \cellcolor{teal!40}\textbf{Objective No.} & 
+            \testReq
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Purpose} & \multicolumn{3}{p{0.72\linewidth}|}{
+            Postcodes, Eastings \& Northings, Latitudes \& Longitudes can be converted between one another
+        } \\ \hline 
+        \cellcolor{teal!40}\textbf{Test Type} & \cellcolor{olive!25}\textbf{Typical Data} & \cellcolor{olive!25}\textbf{Boundary Data} & \cellcolor{olive!25}\textbf{Erroneous Data} \\ 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test Data} & 
+            \textbf{(1)} \verb|AL11UJ|
+            \textbf{(2)} \verb|(51.7354, -0.31346)|
+            \textbf{(3)} \verb|(384000, 400000)|
+        & 
+            \nav
+        & 
+            \textbf{(1)} \verb|aaaaaa|
+            \textbf{(2)} \verb|('invalid', 'invalid')|
+            \textbf{(3)} \verb|('test', 'test')|
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Expected Result} & 
+            all of postcodes, lat/ long and eastings/ northings provided 
+        & 
+            \nav
+        & 
+            error printed to console, empty lists returned
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Actual Result} & 
+            as above
+        & 
+            \nav
+        & 
+            as above
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Met} & 
+            \met 
+        & 
+            \nav
+        & 
+            \met
+        \\ \hline
+    \end{tabular}
+\end{table}    
+
+\nd{3}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images/Testing/Group 1/testing:grp1:1.3:converting_between_locations_normal.png}
+\end{figure}
+
+\ed{3}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images/Testing/Group 1/testing:grp1:1.3:converting_between_locations_erroneous.png}
+\end{figure}
+
+\normalsize All erroneous inputs to this module would be returned an empty array. This is permissible for the frontend is able to catch this whilst it was decoded from JSON, and display empty states such as 'unknown' as shown on page \pageref{fig:design:user_interface_empty_states}.

@@ -1,0 +1,88 @@
+\section{Object-Oriented Design} \label{design:oop:diagrams}
+
+The application consists of several feature groups that operate in unison though their inner workings are independent of each other. To ensure maximum flexibility and code reusability, the application would heavily leverage object-oriented principles.
+
+All methods defined reside within a class, each accountable for one overall task. These services are integrated within one another using \textbf{composition} via several \textcolor{blue}{\textbf{assemblers}} and \textcolor{orange}{\textbf{orchestrators}}, which are also classes in nature. Interfaces like \verb|Parser_Interface| are defined to ensure uniformity across classes that implement them.
+
+Due to the complex relationships between the large number of classes, the entity-relationship diagram is divided into four smaller diagrams for each feature group. User input arriving from the frontend at \verb|app.py| are directed to one of the three services.
+
+\begin{table}[H]
+  \centering
+  \begin{tabular}{|c|c|}
+    \hline
+    \rowcolor{teal!80}
+    \textcolor{white}{\textbf{Figure}} & \textcolor{white}{\textbf{Submodule under} \verb|Service| \textbf{Represented}} \\ \hline
+    \ref{fig:design:op:class_diagram:BusLocationServiceEndpoint} & \verb|BusLocationServiceEndpoint| \\ \hline
+    \ref{fig:design:op:class_diagram:TimetableServiceEndpoint} & \verb|TimetableServiceEndpoint| \\ \hline
+    \ref{fig:design:op:class_diagram:UserLocationServiceEndpoint} & \verb|UserLocationServiceEndpoint| \\ \hline
+  \end{tabular}
+  \label{tab:endpoint_er_descriptions}
+\end{table}
+
+
+\begin{itemize}[itemsep=0.5pt]
+    \item The path of the file in which the module resides is given and can be referenced in section \ref{section:design:file_structure}. 
+    \item A short description of its overall task is given in \textit{italics} below the class names.
+    \item Classes denoted with superscript \textbf{1} also derive from the \verb|APIClient| class, \textbf{2} from the \verb|Parser| (and its subclasses), and \textbf{3} from the \verb|DB| class.
+    \item The \texttt{`\_'} and \texttt{`self'} argument in subroutine are omitted from the list of method names.
+    \item Type hints for method parameters and return types are included in the diagram only if they fit within the page.
+\end{itemize}
+
+In each of the class diagrams, arrows used are given by 
+\begin{table}[h]
+  \centering
+  \normalsize
+  \begin{tabular}{ll}
+    \hline
+    \textcolor{red}{\textbf{Red filled diamond}} & \textbf{Composition} \\ \hline
+    \textcolor{blue}{\textbf{Blue dotted}} & \textbf{Implementation} \\ \hline
+    \textcolor{green}{\textbf{Green filled diamond}} & \textbf{Inheritance} \\ \hline
+    \textcolor{brown}{\textbf{Brown hollow diamond}} & \textbf{Aggregation} \\ \hline
+  \end{tabular}
+  \label{tab:arrow_types}
+\end{table}
+
+\newpage 
+\begin{figure}[H]
+    \centering
+    \captionsetup[figure]{position=above}
+    \includegraphics[width=0.85\linewidth]{Images/Design/design:op:class_diagram:BusLocationServiceEndpoint.pdf}
+    \captionsetup{fontsize=small, labelfont=bf, labelsep=period}
+    \caption{\textbf{Class diagram, BusLocationServiceEndpoint}}
+\label{fig:design:op:class_diagram:BusLocationServiceEndpoint}
+\end{figure}
+
+
+
+\newpage
+\begin{figure}[H]
+    % \vspace{5cm} % Move the figure up 
+    \captionsetup[figure]{position=above}
+    \includegraphics[width=1\linewidth]{Images/Design/design:op:class_diagram:TimetableServiceEndpoint.pdf}
+    \captionsetup{fontsize=small, labelfont=bf, labelsep=period}
+    \caption{\textbf{Class diagram, TimetableServiceEndpoint}}
+\label{fig:design:op:class_diagram:TimetableServiceEndpoint}
+\end{figure}
+
+
+\newpage
+\begin{figure}[H]
+    \hspace{1cm} % Move the figure right 
+    \captionsetup[figure]{position=above}
+    \includegraphics[width=0.87\linewidth]{Images/Design/design:op:class_diagram:UserLocationServiceEndpoint.pdf}
+    \captionsetup{fontsize=small, labelfont=bf, labelsep=period}
+    \caption{\textbf{Class diagram, UserLocationServiceEndpoint}}
+\label{fig:design:op:class_diagram:UserLocationServiceEndpoint}
+\end{figure}
+
+\newpage 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images/Design/KD_Tree_Class_Diagram_new-1.pdf}
+    \captionsetup{fontsize=small, labelfont=bf, labelsep=period}
+    \caption{KD Tree referenced in Figure \ref{fig:design:op:class_diagram:BusLocationServiceEndpoint}}
+\end{figure}
+
+
+

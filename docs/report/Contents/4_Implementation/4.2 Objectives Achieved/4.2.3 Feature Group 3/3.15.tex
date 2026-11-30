@@ -1,0 +1,104 @@
+\codeBanner{
+    3.15
+            }{
+    Bus Service tagging
+            }{
+    Python
+            }{
+    microservices/Bus\_Live\_Location\_Service/ServiceTagger.py
+            }   % req num, requirement name, language
+
+\begin{lstlisting}[language=Python]
+class ServiceTagger: 
+    ...
+    def tag_buses(self) -> Dict[str, Any]:
+        """Tags each vehicle by the offset of its corresponding service             :return: Dictionary containing {'Remarks': error message if error occured, 'response': list of tagged vehicles}"""
+        tagged_vehicles = []
+
+        for direction, direction_timetable in self.timetables.items():
+            direction_timetable = self._break_each_timetable_stop_points_into_pairwise_sets(...)
+            vehicle_locations = self._filter_vehicle_locations_by_direction(...)
+            stop_points_with_coordinates = self._get_stop_points_with_coordinates(...)
+            kd_tree = self._build_kd_tree(...)
+
+            tagging_failed = []
+            for vehicle in vehicle_locations:
+                tags = self._tag_vehicle_with_nearest_stops(...)
+                if tags == []:  # tagging failed for a particular vehicle
+                    tagging_failed.append(vehicle)
+                else:
+                    tags = sorted(tags, key=lambda x: x["time_difference"])
+                    if len(tags) == 2:
+                        vehicle['primary_tag'] = tags[0]  # most likely service 
+                        vehicle['secondary_tag'] = tags[1]  # 2nd most likely 
+                    elif len(tags) == 1: 
+                        vehicle['primary_tag'] = tags[0]
+
+                    # buses are too late to be accurately tagged
+                    if vehicle.get('primary_tag',{}).get('time_difference',0) >60:
+                        del vehicle['primary_tag'] 
+                        del vehicle['secondary_tag']  
+                        tagging_failed.append(vehicle)
+            ...
+            if not self._is_tagging_successful(primary_tag_dict=primary_tag_dict):
+                return {'remarks': 'Tagging unsuccessful. Some vehicles are too close to each other and do not match the timetable patterns. Refer to live location of all buses.', 'response': self.vehicle_locations}
+
+            successfully_tagged_vehicles = self._finalize_tagged_vehicles(vehicle_locations=vehicle_locations)
+            tagged_vehicles.extend(successfully_tagged_vehicles)
+            tagged_vehicles.extend(tagging_failed)
+
+        print('Service Tagger - Tagging successful')
+        return {'remarks': None, 'response': tagged_vehicles}
+
+
+        def _tag_vehicle_with_nearest_stops(self, vehicle: dict, kd_tree: 'ServiceKDTree', direction_timetable: list):
+        """Tag a vehicle with the nearest stops and return the primary and secondary tags.
+        :return: List of dictionaries containing primary and secondary tags"""
+        tagged_services = {}
+        vehicle_coordinates = self._get_vehicle_coordinates(vehicle=vehicle)
+        nearest_stops = self._get_nearest_stops(kd_tree=kd_tree, vehicle_location=vehicle_coordinates, number_of_nearest_stops=3)
+        nearest_stops_pairwise_sets = self._pairwise_sets(unpaired_list=nearest_stops)
+        
+        # tag each vehicle
+        for service_timetable in direction_timetable:
+            index, pair = self._find_matching_pairwise_sets_for_service_timetable(
+                        service_timetable=service_timetable,
+                        nearest_stops_pairwise_sets=nearest_stops_pairwise_sets)
+
+            if not index or not pair:
+                print(f"Service Tagger: Tagging failed for vehicle {vehicle['vehicle_unique_id']}.")
+                return []
+
+            self._add_tagged_service(service_timetable=service_timetable, index=index, pair=pair, tagged_services=tagged_services)
+
+        # find the first service that is late & the first that is early -> the corressponding service has to be either
+        time_offsets = sorted(tagged_services.keys())
+
+        differences = self._extract_least_positive_and_negative(sorted_lst=time_offsets)
+        return [self._create_tagged_service(tagged_services=tagged_services, difference=difference) for difference in differences]
+
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cccccccccccc}
+% \hline
+\rowcolor{teal!40} 
+\textbf{M1} & \textbf{M2} & \textbf{M3} & 
+\textbf{M4} & \textbf{M5} & \textbf{M6} \\
+  &  \checkmark &   & 
+    & \checkmark  &   \\
+\hline
+\rowcolor{teal!40} 
+\textbf{A1} & \textbf{A2} & \textbf{A3} & \textbf{A4} & 
+\textbf{A5} & \textbf{A6} & \textbf{A7} & \textbf{A8} & 
+\textbf{A9} & \textbf{A10} & \textbf{A11} & \textbf{A12} \\
+\hline
+    &   &   & \checkmark &   
+    &   &   & \checkmark  &   
+    &   &   &   \\
+\hline
+\end{tabular}
+\end{table}
+\raggedright
+

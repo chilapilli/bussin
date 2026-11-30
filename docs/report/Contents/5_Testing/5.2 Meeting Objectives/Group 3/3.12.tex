@@ -1,0 +1,114 @@
+\newline 
+\testTitle{
+    30
+    }
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{0.12\linewidth}|>{\raggedright\arraybackslash}p{0.42\linewidth}|>{\raggedright\arraybackslash}p{0.18\linewidth}|>{\raggedright\arraybackslash}p{0.20\linewidth}|} 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test No.} & 
+            \newTest
+        & \cellcolor{teal!40}\textbf{Objective No.} & 
+            \testReq
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Purpose} & \multicolumn{3}{p{0.72\linewidth}|}{
+            Should standardise different formats of holiday names, convert them to normal case, stripping prefixes and suffixes
+        } \\ \hline 
+        \cellcolor{teal!40}\textbf{Test Type} & \cellcolor{olive!25}\textbf{Typical Data} & \cellcolor{olive!25}\textbf{Boundary Data} & \cellcolor{olive!25}\textbf{Erroneous Data} \\ 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test Data} & 
+            The same holiday names in different formats: \texttt{['Christmas Day','ChristmasDayHoliday', 'christmas\_day', 'late\_spring\_bank\_holiday', 'early\_spring\_bank\_holiday', 'spring\_bank\_holiday', 'SpringBank', 'BoxingDayHoliday']}
+        & 
+            \nav        % boundary test data 
+        & 
+            Empty springs, \texttt{Nonetype} objects and strings of empty spaces
+                        
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Expected Result} & 
+            All names under the same \texttt{underscore\_case} format: \texttt{christmas\_day \& spring\_bank \& boxing\_day}
+        & 
+            \nav
+        & 
+            Error message to be outputted at console, with empty strings \texttt{''} returned
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Actual Result} & 
+            As above 
+        & 
+            \nav
+        & 
+            Program crashed
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Met} & 
+            \met 
+        & 
+           \nav
+        & 
+            \notmet
+        \\ \hline
+    \end{tabular}
+\end{table}    
+
+From the image for Test 29, you may see that the list of holiday names, such as \texttt{Christmas Day} is normalised as \texttt{christmas\_day}. 
+
+The subroutine \texttt{\_\_normalizing\_holiday\_name} manages such conversion and also passes the input to other functions for processing. For testing purposes, this function is temporarily made public so they can be assessed outside the class.
+
+\nd{31}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images//Testing//Group 3/testing:grp3:3.13:standardising_holiday_names:normal.png}
+\end{figure}
+
+We can see that all holiday names, regardless of cases and format, are correctly converted to \texttt{underscore\_case}.
+
+\ed{31}
+\newline
+As seen from the image below, the program crashed upon erroneous inputs such as \texttt{Nonetype} objects for it uses \texttt{.strip()} without pre-checking for \texttt{str} type inputs. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images//Testing//Group 3/testing:grp3:3.13:standarding_holiday_names_erroneous_crashed.png}
+\end{figure}
+
+\boxed{\textbf{Remedial Actions}}
+
+Additional type-checking statements were added to first check for if the entry is a string. 
+
+\begin{lstlisting}[language=Python, frame=single, rulecolor=\color{gray}, backgroundcolor=\color{white}, basicstyle=\ttfamily\footnotesize]
+def normalizing_holiday_name:
+
+    if OperatingDaysChecker.check_string_type(holiday_name) == False:
+        return ''
+        # only check empty string second because it uses .strip()
+        # if the entry is not of string type then this throws an error
+    elif OperatingDaysChecker.check_empty_string(holiday_name) == False:
+        return ''
+    ...
+\end{lstlisting}
+
+The type-checking subroutines implemented in this excerpt is defined as follows:
+
+\begin{lstlisting}[language=Python, frame=single, rulecolor=\color{gray}, backgroundcolor=\color{white}, basicstyle=\ttfamily\footnotesize]
+@staticmethod
+def check_empty_string(entry: str) -> bool:
+    """Checks if the given string is empty or not using sum of ascii of each character in the entry"""
+    if sum(ord(character) for character in entry.strip()) == 0: 
+        print(f"Input '{entry}' is an empty string")
+        return False
+    return True
+
+@staticmethod
+def check_string_type(entry):
+    """Checks if the given entry is a string or not"""
+    if not isinstance(entry, str): # check for non string inputs
+        print(f"Input '{entry}' is not a string")
+        return False
+    return True
+\end{lstlisting}
+
+This solution works and the correct output is produced below.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images//Testing//Group 3/testing:grp3:3.13:standardising_holiday_names_fixed.png}
+\end{figure}

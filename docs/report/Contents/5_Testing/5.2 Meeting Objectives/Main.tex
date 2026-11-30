@@ -1,0 +1,35 @@
+\section{Meeting Objectives}
+
+In this section, objectives highlighted on page \pageref{analysis:objectives:objective_breakdown} are tested to ensure all objectives are met. 
+
+A short test program is placed within an \texttt{if \_\_name\_\_ == "\_\_main\_\_"} block on each program file, with additional print statements indicating which part of the module is tested. These additional statements are retained as example code and can be found in the Appendix.
+
+To allow certain modules to be tested, certain methods will be temporarily changed from \texttt{private} to \texttt{public} with mock data/ source files hard coded in the main test code, which can be seen in the screenshots. 
+
+Wherever possible, the file name of the test code can be seen on the top left of each screenshot. These should match those in the Implementation Section (page \pageref{section:technical_solution}). You could also see the high-level file structure of these at page \pageref{section:design:file_structure}.
+
+
+\newcounter{testFeatureGroup}
+\setcounter{testFeatureGroup}{1}
+\setcounter{reqnum}{0}
+\newcounter{reqnum}[testFeatureGroup] 
+
+\renewcommand{\thereqnum}{\thetestFeatureGroup.\arabic{reqnum}}
+\newcommand{\testReq}{\stepcounter{reqnum}\textbf{(\thereqnum)} }
+\subsection{Feature Group 1 - User Location Service}
+\input{Contents/5_Testing/5.2 Meeting Objectives/Group 1/Main}
+\newline
+
+\stepcounter{testFeatureGroup}
+\subsection{Feature Group 2 - Bus Location Service}
+\input{Contents/5_Testing/5.2 Meeting Objectives/Group 2/Main}
+\newline
+
+\stepcounter{testFeatureGroup}
+\subsection{Feature Group 3 - Timetable Service}
+\input{Contents/5_Testing/5.2 Meeting Objectives/Group 3/Main}
+\newline
+
+For testing of \textbf{Feature Group 4 - Frontend Service}, see 'Testing Video' (Page \pageref{video:additional_testing_video})
+
+

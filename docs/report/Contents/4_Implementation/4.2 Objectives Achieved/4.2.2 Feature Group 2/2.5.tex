@@ -1,0 +1,61 @@
+\codeBanner{
+    2.5
+            }{
+    Filtering Stale Bus Locations
+            }{
+    Python
+            }{
+    api\_endpoints/Bus\_Live\_Location\_Service/BusLocationFetcher.py
+            }   % req num, requirement name, language
+
+
+\begin{lstlisting}[language=Python]
+class BusLocationFetcher:
+    ...
+    def _filter_expired_data(self, bus_info_list):
+        """
+        Filters out expired bus information based on the recorded at time
+        Throws out records that are more than 15 mins old
+
+        :param bus_info_list: List of bus information dictionaries
+        :return: Filtered list of valid bus information
+        """
+        valid_bus_info_list = []
+        for bus_info in bus_info_list:
+
+            recorded_at_time = datetime.strptime(bus_info['recorded_at_time'], '%Y-%m-%dT%H:%M:%S%z').astimezone(timezone.utc)
+            time_difference_mins = round((datetime.utcnow().replace(tzinfo=timezone.utc) - recorded_at_time).total_seconds()/60)
+
+            if time_difference_mins <= 15:
+                valid_bus_info_list.append(bus_info | {'recorded_minutes_ago': time_difference_mins})
+
+        return valid_bus_info_list
+    ...
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cccccccccccc}
+% \hline
+\rowcolor{teal!40} 
+\textbf{M1} & \textbf{M2} & \textbf{M3} & 
+\textbf{M4} & \textbf{M5} & \textbf{M6} \\
+    &  \checkmark &   & 
+    & \checkmark  &   \\
+\hline
+\rowcolor{teal!40} 
+\textbf{A1} & \textbf{A2} & \textbf{A3} & \textbf{A4} & 
+\textbf{A5} & \textbf{A6} & \textbf{A7} & \textbf{A8} & 
+\textbf{A9} & \textbf{A10} & \textbf{A11} & \textbf{A12} \\
+\hline
+    &   &   & \checkmark  &   
+    &   &   &   &   
+    &   &   &   \\
+\hline
+\end{tabular}
+\end{table}
+\raggedright
+
+
+
+

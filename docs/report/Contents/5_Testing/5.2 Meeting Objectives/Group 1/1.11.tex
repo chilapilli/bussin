@@ -1,0 +1,46 @@
+\testTitle{11}
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{0.12\linewidth}|>{\raggedright\arraybackslash}p{0.27\linewidth}|>{\raggedright\arraybackslash}p{0.27\linewidth}|>{\raggedright\arraybackslash}p{0.26\linewidth}|} 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test No.} & 
+            \newTest
+        & \cellcolor{teal!40}\textbf{Objective No.} & 
+            \testReq
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Purpose} & \multicolumn{3}{p{0.72\linewidth}|}{
+            Be able to update the stored KDTree Binary File automatically
+        } \\ \hline 
+        \cellcolor{teal!40}\textbf{Test Type} & \cellcolor{olive!25}\textbf{Typical Data} & \cellcolor{olive!25}\textbf{Boundary Data} & \cellcolor{olive!25}\textbf{Erroneous Data} \\ 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test Data} & 
+            \multicolumn{3}{p{0.8\linewidth}|}{
+                Setting \texttt{DB\_STOP\_POINTS\_TABLE\_UPDATE\_INTERVAL\_INT\_IN\_DAYS} in the \texttt{.env} file as 0 
+            }
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Expected Result} & 
+            \multicolumn{3}{p{0.8\linewidth}|}{
+            Binary KDTree file updated with logs printed at the console
+            }
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Actual Result} & 
+            \multicolumn{3}{p{0.8\linewidth}|}{
+            As above
+            }
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Met} & 
+          \multicolumn{3}{p{0.8\linewidth}|}{
+          \met 
+          }
+        \\ \hline
+    \end{tabular}
+\end{table}    
+
+The image below is taken when the \texttt{DB\_STOP\_POINTS\_TABLE\_UPDATE\_INTERVAL\_INT\_IN\_DAYS} is set to 30. We see that since the KDTree was just updated (\texttt{'Updated 0 days ago'}), the Python console outputs that the table is \texttt{'up to date'} and that the tree is directly traversed and not rebuilt/ updated. 
+
+At \texttt{5:09} of the \href{https://www.youtube.com/watch?v=pRPGCZ9rFfk}{\textbf{additional testing video}}, we see that when \texttt{DB\_STOP\_POINTS\_TABLE\_UPDATE\_INTERVAL} \texttt{\_INT\_IN\_DAYS} is set to \texttt{0}, the program first updates the data in the \texttt{locality} database as the stop points to produce the \texttt{KDTree} is derived from the database. Then at \texttt{5:34}, the program reconstructs the \texttt{KDTree} and stores it as a local binary file, then resumes operation by returning the locality info as requested in the program.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images//Testing//Group 1/testing:grp1:1.11:kd_tree_up_to_date.png}
+\end{figure}

@@ -1,0 +1,51 @@
+\documentclass[a4paper,12pt]{report}
+\usepackage[a4paper, total={7in, 9in}]{geometry}
+\input{Settings/Packages}
+\input{Settings/Config}
+
+\begin{document}
+\newpage
+\AddToShipoutPictureBG*{
+  \includegraphics[width=1\paperwidth,height=\paperheight]{Images/Bussin Cover Page/1.png}
+}
+\thispagestyle{empty} \null\newpage\newpage
+
+
+\include{Contents/0_Prefaces/title_page}    
+\setstretch{1.5} \tableofcontents \singlespacing \newpage 
+\include{Contents/0_Prefaces/flush}         
+\include{Contents/1_Problem Investigation/Main}
+\include{Contents/2_Analysis/Main}
+\include{Contents/3_Design/Main}
+\renewcommand{\arraystretch}{1.1} 
+\include{Contents/4_Implementation/Main}
+\include{Contents/5_Testing/Main}
+\include{Contents/6_Evaluation/Main}
+
+\printbibliography[title={Appendix A}]
+\addcontentsline{toc}{chapter}{Appendix A} 
+\include{Contents/7_Appendix/Main}
+
+\newpage
+\begin{center}
+    \vspace*{2cm} 
+    \begin{minipage}{0.8\textwidth} 
+        \centering
+        \includegraphics[width=0.4\linewidth]{Images/bussin_logo.png}
+
+        \vspace{4cm} 
+
+        {\Huge\bfseries End of Documentation} \\ [0.5em]
+        {\footnotesize Appendix B is omitted in the printed version of this document.} \\ [2em]
+        {\normalsize\bfseries February 2025} \\ [5em]
+        
+    \end{minipage}
+\end{center}
+\newpage
+\newpage \thispagestyle{empty}
+\newpage \AddToShipoutPictureBG*{
+  \includegraphics[width=\paperwidth,height=\paperheight]{Images/Bussin Cover Page/2.png}
+}
+.
+\newpage 
+\end{document}

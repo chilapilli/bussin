@@ -1,0 +1,62 @@
+\codeBanner{1.2}{Coordinate Conversion}{Python}{determination/Location\_Service/Coordinate\_Transformer.py}
+
+
+\begin{lstlisting}[language=Python, label={implementation:1.2:coordinate_conversion}]
+class Coordinate_Transformer:
+  ...
+    def _helmert_transform(self, latitude, longitude, h) -> tuple[float, float, float]:
+        """Converts between WGS84 and OSGB36 ellipsoids/ coordinate systems"""
+        ...
+        # calculate prime vertical radius of curvature
+        e2_wgs84 = 2 * f_wgs84 - f_wgs84 ** 2
+        N = a_wgs84 / np.sqrt(1 - e2_wgs84 * np.sin(latitude_radians) ** 2)
+
+        # Convert to Cartesian 
+        x_wgs84 = (N + h) * np.cos(latitude_radians) * np.cos(longitude_radians)  
+        y_wgs84 = (N + h) * np.cos(latitude_radians) * np.sin(longitude_radians)
+        z_wgs84 = ((1 - e2_wgs84) * N + h) * np.sin(latitude_radians)
+
+        # Helmert transform
+        R = np.array([[1 + s, -r_z, r_y], 
+                      [r_z, 1 + s, -r_x],
+                      [-r_y, r_x, 1 + s]])
+        T = np.array([t_x, t_y, t_z])
+        ...
+        
+        ...# Convert back to geodetic OSGB36 coord
+        e2_osgb36 = 2 * f_osgb36 - f_osgb36 ** 2  # calculate eccentricity
+       ...
+
+    def _latlon_to_osgb36_easting_northing(self, latitude_float_in_osgb36, longitude_float_in_osgb36):
+        ...
+        # calculate easting
+        easting = (E0 + nu * (longitude_float_in_osgb36 - lon0) * np.cos(latitude_float_in_osgb36)...latitude_float_in_osgb36) ** 4 + 14 * eta2 - 58 * np.tan(latitude_float_in_osgb36) ** 2 * eta2))
+
+        # calculate northing
+        northing = (N0 + M + nu * np.sin(latitude_float_in_osgb36) *  np.cos(latitude_float_in_osgb36) * (
+               ...
+             latitude_float_in_osgb36) ** 2 * eta2) / 720) ... 
+\end{lstlisting}
+
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cccccccccccc}
+% \hline
+\rowcolor{teal!40} 
+\textbf{M1} & \textbf{M2} & \textbf{M3} & 
+\textbf{M4} & \textbf{M5} & \textbf{M6} \\
+& \checkmark & & \checkmark & \checkmark & \\
+\hline
+\rowcolor{teal!40} 
+\textbf{A1} & \textbf{A2} & \textbf{A3} & \textbf{A4} & 
+\textbf{A5} & \textbf{A6} & \textbf{A7} & \textbf{A8} & 
+\textbf{A9} & \textbf{A10} & \textbf{A11} & \textbf{A12} \\
+\hline
+    &   &   &  &  
+    & \checkmark  &   &   &  
+    &  &   &  \\
+\hline
+\end{tabular}
+\end{table}
+\raggedright

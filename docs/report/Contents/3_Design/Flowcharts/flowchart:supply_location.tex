@@ -1,0 +1,55 @@
+
+\begin{figure}
+    \centering
+    \resizebox{\textwidth}{!}{
+        \begin{tikzpicture}[
+            node distance=2cm,
+            every node/.style={scale=0.8},
+            arrow/.style={thick,->,>=stealth}
+        ]
+
+            % Main nodes
+            \node (start) [startstop] {Open App};
+            \node (input) [process, below of=start] {Load Supply Location Screen};
+            \node (enterLocation) [io, below of=input] {User Supplies Location};
+            \node (checkLocationFormat) [decision, below of=enterLocation, yshift=-0.6cm] {Is Location Latitude/Longitude?};
+
+            % Below decision
+            \node (checkPostcodeFormat) [decision, below of=checkLocationFormat, yshift=-1.3cm] 
+                {Passes Regex Check \\\ for Postcode?};
+
+            % Right branch
+            \node (apiCall) [process, right of=checkPostcodeFormat, xshift=5.5cm] 
+                {API call to get Coordinate Pair};
+
+            % Processing nodes
+            \node (projection) [process, below of=checkPostcodeFormat, yshift=-1cm] {Pass Coordinates to Projection Algorithm};
+            \node (getLocalityInfo) [subroutine, below of=projection] {\nodepart{two} Fetch Locality Info};
+            \node (getRegionalityInfo) [subroutine, below of=getLocalityInfo]{\nodepart{two} Fetch Regionality Info};
+            \node (outputToUI) [io, below of=getRegionalityInfo] 
+                {Output City and County Name};
+            \node (storeLocationToUI) [process, right of=outputToUI, xshift=3.5cm] {Store Location AdminCode to UI};
+            \node (end) [startstop, above of=storeLocationToUI, yshift = 2cm] {End};
+
+            % Arrows - Main flow
+            \draw [arrow] (start) -- (input);
+            \draw [arrow] (input) -- (enterLocation);
+            \draw [arrow] (enterLocation) -- (checkLocationFormat);
+            \draw [arrow] (checkLocationFormat) -- node[near start, right, yshift=-0.15cm] {No} (checkPostcodeFormat);
+            \draw [arrow] (projection) -- (getLocalityInfo);
+            \draw [arrow] (getLocalityInfo) -- (getRegionalityInfo);
+            \draw [arrow] (getRegionalityInfo) -- (outputToUI);
+            \draw [arrow] (outputToUI) -- (storeLocationToUI);
+            \draw [arrow] (storeLocationToUI) -- (end);
+
+            % Decision paths
+            \draw [arrow] (checkLocationFormat.east) -- ++(6cm,0) |- node[near start, above, xshift=-6cm, yshift=2cm] {Yes} (projection);
+            \draw [arrow] (apiCall) |- (projection);
+            \draw [arrow] (checkPostcodeFormat.east) -- ++(0.3cm,0) |- node[near start, above] {Yes} (apiCall);
+            \draw [arrow] (checkPostcodeFormat.west) -- ++(-1cm,0) node[near start, above] {No} |- (enterLocation);
+        \end{tikzpicture}
+    }
+    \captionsetup{labelfont=bf, labelsep=period}
+    \caption{\textbf{Feature Flowchart for User Location Service}}
+    \label{fig:design:get_local_info_flowchart}
+\end{figure}

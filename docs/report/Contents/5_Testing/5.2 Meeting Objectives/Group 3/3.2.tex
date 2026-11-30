@@ -1,0 +1,99 @@
+\testTitle{
+    20
+    }
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{0.12\linewidth}|>{\raggedright\arraybackslash}p{0.39\linewidth}|>{\raggedright\arraybackslash}p{0.18\linewidth}|>{\raggedright\arraybackslash}p{0.23\linewidth}|} 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test No.} & 
+            \newTest
+        & \cellcolor{teal!40}\textbf{Objective No.} & 
+            \testReq
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Purpose} & \multicolumn{3}{p{0.8\linewidth}|}{
+            Be able to download timetable files from a particular dataset \texttt{id} into local directory, whether it is of type \texttt{xml} or \texttt{zip}
+        } \\ \hline 
+        \cellcolor{teal!40}\textbf{Test Type} & \cellcolor{olive!25}\textbf{Typical Data} & \cellcolor{olive!25}\textbf{Boundary Data} & \cellcolor{olive!25}\textbf{Erroneous Data} \\ 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test Data} & 
+            \textbf{(1)} \texttt{dataset\_id = 10481} (for xmls) \& 
+            \textbf{(2)} \texttt{dataset\_id = 2648} (for zipped files)  
+        & 
+            \nav        
+        & 
+            \textbf{(1)} \texttt{dataset\_id = 'invalid'} \& 
+            \textbf{(2)} \texttt{dataset\_id = None} 
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Expected Result} & 
+            File downloaded to local directory, returning \textbf{(1)} \texttt{'temp\_bus\_timetable\_file.xml'} (for xmls) for \textbf{(2)} list of all sub-files within the zipped dataset
+        & 
+            \nav
+        & 
+            Empty list returned
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Actual Result} & 
+            % actual result for normal data
+            As above 
+        & 
+            \nav
+        & 
+            % actual result for erroneous data
+            As above
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Met} & 
+            \met 
+            % \notmet
+        & 
+           \nav
+        & 
+            \met 
+            % \notmet
+        \\ \hline
+    \end{tabular}
+\end{table}    
+
+
+\nd{20}
+
+\boxed{\textbf{XML Files}}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images//Testing//Group 3/testing:grp3:3.2:retrieving_timetable_datasets_from_dataset_id_normal.png}
+\end{figure}
+The url for dataset \texttt{10481} shown above is downloaded by the program into the local directory (image below, bottom part).
+To verify its validity, we manually download the timetable file from the url given in the first image (image below, top part). Comparing the file headers for the two files, we see that the file downloaded by the program matches the file specified in the URL.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images//Testing//Group 3/testing:grp3:3.2:retrieving_timetable_datasets_from_dataset_id_proof_of_correct_file.png}
+\end{figure}
+
+We can further see that this is the correct file for it contains bus services matching that displayed at the output. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images//Testing//Group 3/testing:grp3:3.2:retrieving_timetable_datasets_proof_of_correct_service}
+\end{figure}
+
+
+\boxed{\textbf{Zipped Files}}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images//Testing//Group 3/testing:grp3:3.2:retrieving_timetable_datasets_for_zipped_files.png}
+\end{figure}
+
+In the image above, we first called \texttt{retrieve\_datasets\_info\_by\_noc\_and\_operator} for \texttt{atco\_code = 210} and discovered dataset \texttt{2648} as a zipped dataset file as indicated in \texttt{extension} (top).
+
+We thus call \texttt{download\_datasets\_by\_id} (bottom, left) to download the dataset into our local directory. The output in the terminal (bottom, right) shows that all files are \texttt{extracted to temp\_bus\_timetable\_dataset}, which can be seen on the left within the IDE. We see that the file names matches that outputted in the terminal. 
+
+Although not always the case, the file names here starts with a \texttt{line\_ref}. The lines seen, e.g., \texttt{3} and \texttt{7} can also be seen in the original terminal printout (top), verifying that the correct dataset has been downloaded.
+
+\ed{20}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images//Testing//Group 3/tetsing:grp3:3.2:retrieving_timetable_datasets_erroneous.png}
+\end{figure}

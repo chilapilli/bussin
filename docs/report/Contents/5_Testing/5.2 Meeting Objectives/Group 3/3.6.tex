@@ -1,0 +1,79 @@
+\testTitle{
+    24
+    }
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{0.12\linewidth}|>{\raggedright\arraybackslash}p{0.24\linewidth}|>{\raggedright\arraybackslash}p{0.32\linewidth}|>{\raggedright\arraybackslash}p{0.24\linewidth}|} 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test No.} & 
+            \newTest
+        & \cellcolor{teal!40}\textbf{Objective No.} & 
+            \testReq
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Purpose} & \multicolumn{3}{p{0.8\linewidth}|}{
+            Be able to use Regex to extract journey times, cumulatively add them to the origin departure time to generate a \texttt{arrival\_time\_vector}, stating the expected arrival time of each bus at each stop
+        } \\ \hline 
+        \cellcolor{teal!40}\textbf{Test Type} & \cellcolor{olive!25}\textbf{Typical Data} & \cellcolor{olive!25}\textbf{Boundary Data} & \cellcolor{olive!25}\textbf{Erroneous Data} \\ 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test Data} & 
+            Normal XML Timetable Files searched for regular weekdays 
+        & 
+            Normal XML Timetable Files searched for Christmas Day, where there isn't a service and thus isn't a timetable
+        & 
+            A non-existent/ Nonetype file
+                        
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Expected Result} & 
+            Timetables with lists of equal length containing corresponding data
+        & 
+            Empty Timetable
+        & 
+            Error message at console, empty timetable
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Actual Result} & 
+            As above
+        & 
+            As above
+        & 
+            See Test 23
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Met} & 
+            \met 
+        & 
+           \met
+        & 
+            \met 
+        \\ \hline
+    \end{tabular}
+\end{table}    
+
+\nd{24}
+
+The image below illustrates how journey pattern run times such as \texttt{'PT4M'} is interpreted as \texttt{4} minutes and \texttt{0} seconds.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images//Testing//Group 3/testing:grp3:3.6:testing_with_regex_to_get_duration.png}
+\end{figure}
+
+Expanding from the test code for Test 23 (Page \pageref{testing:test23}), we added additional print statements to illustrate how the timetable is stored in the program. 
+
+For each 'timetable', the elements on each list corresponds to each other. For example in timetable 15 (image below), the bus would leave the stop with \texttt{atco\_code = 210021001800}, which is not a major stop, at \texttt{22:15}. In a nutshell, the elements at each index corresponds to each other.
+
+To retrieve information from a particular \texttt{atco\_code}, we query the \texttt{stop\_point\_info} dict, which according to the first row in our terminal output (image below), corresponds to it being the \texttt{Potters Bar Gus Garage}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images//Testing//Group 3/testing:grp3:3.6:generate_timetable_normal.png}
+\end{figure}
+
+\bd{24}
+
+From the image below, we can see that our program has correctly produced no timetable for Christmas Day, when no services for this line runs.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images//Testing//Group 3/testing:grp3:3.6:generating_timetables_boundary.png}
+\end{figure}
+

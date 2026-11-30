@@ -1,0 +1,76 @@
+\codeBanner{
+    1.9
+            }{
+    Priority Queue
+            }{
+    Python
+            }{  
+    microservices/Location\_Service/getLocality.py
+            }   % req num, requirement name, language
+
+
+\begin{lstlisting}[language=Python]
+class KDTreePriorityQueue:
+
+    def __init__(self, k, coordinate_to_search_nearest_neighbors: tuple):
+        self.max_length = k
+        self.queue = [(float('inf'), (None, None)) 
+            for _ in range(self.max_length - 1)]
+        self.coordinate_to_search_nearest_neighbors =
+                coordinate_to_search_nearest_neighbors
+        self.dimensions = len(self.coordinate_to_search_nearest_neighbors)
+
+    def calculate_distance_squared_from_x_y(self, coordinate: tuple):
+        """does pythagoras on coordinate pairs"""
+        if len(coordinate) != self.dimensions:
+            raise ValueError...
+        ...
+        for i in range(self.dimensions):
+            comp_diff = coordinate[i] - 
+                self.coordinate_to_search_nearest_neighbors[i]
+                distance_squared += comp_diff ** 2
+        return distance_squared
+
+    def enQueue(self, coordinate: tuple):
+        distance = self.calculate_distance_squared_from_x_y(coordinate) ...
+        
+        for i in range(self.max_length):
+            if distance < self.queue[i][0]:
+                self.queue_deepcopy = self.queue[0:i] +
+                    [(distance, coordinate)] + self.queue[i:self.max_length-1]
+                self.queue = self.queue_deepcopy
+                break
+
+    def get_queue(self):
+        """Outputs two lists as values in a dict, one for the distances of each coordinate from a point, another for the actual coordinates"""
+        self.queue = [node for node in self.queue 
+                if isinstance(node, (list, tuple))
+                and len(node) > 1 and node[1]]
+        ...
+        return {"distance": dist_list, "coordinate": coord_list}
+
+    def get_first_coordinate_on_queue(self):...
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cccccccccccc}
+% \hline
+\rowcolor{teal!40} 
+\textbf{M1} & \textbf{M2} & \textbf{M3} & 
+\textbf{M4} & \textbf{M5} & \textbf{M6} \\
+  & \checkmark  &   & 
+    & \checkmark  &   \\
+\hline
+\rowcolor{teal!40} 
+\textbf{A1} & \textbf{A2} & \textbf{A3} & \textbf{A4} & 
+\textbf{A5} & \textbf{A6} & \textbf{A7} & \textbf{A8} & 
+\textbf{A9} & \textbf{A10} & \textbf{A11} & \textbf{A12} \\
+\hline
+    &   &   & \checkmark  &   
+  \checkmark  &   &   &   &   
+    &   &   &   \\
+\hline
+\end{tabular}
+\end{table}
+\raggedright

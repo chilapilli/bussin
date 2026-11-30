@@ -1,0 +1,53 @@
+\codeBanner{
+    2.7
+            }{
+    Get Vehicle Information
+            }{
+    Python
+            }{
+    api\_endpoints/Bus\_Live\_Location\_Service/VehicleInfoFetcher.py
+            }   % req num, requirement name, language
+
+
+\begin{lstlisting}[language=Python]
+class VehicleInfoFetcher:
+    """Fetch vehicle info from the DVLA API for vehicle make, colour etc."""
+    @staticmethod
+    def fetch_vehicle_info(vehicle_registration: str, extract_attributes: list):
+        """Fetches vehicle information from the DVLA API."""
+        headers = {'x-api-key': config.DVLA_API_KEY,
+                   'Content-Type': 'application/json'}
+        handler = api_endpoints.api_client.APIClient(..., headers=headers)
+        response = handler.post(endpoint=config.DVA_API_ENDPOINT, 
+                        params={'registrationNumber': vehicle_registration})
+
+        vehicle_info_dict = VehicleInfoFetcher
+            ._parse_dvla_response(response=..., extract_attributes=...)
+        return vehicle_info_dict
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cccccccccccc}
+% \hline
+\rowcolor{teal!40} 
+\textbf{M1} & \textbf{M2} & \textbf{M3} & 
+\textbf{M4} & \textbf{M5} & \textbf{M6} \\
+  &   &   & 
+    & \checkmark  &   \\
+\hline
+\rowcolor{teal!40} 
+\textbf{A1} & \textbf{A2} & \textbf{A3} & \textbf{A4} & 
+\textbf{A5} & \textbf{A6} & \textbf{A7} & \textbf{A8} & 
+\textbf{A9} & \textbf{A10} & \textbf{A11} & \textbf{A12} \\
+\hline
+    &   &   &   &   
+    &   &   &   &   
+    &   &   & \checkmark  \\
+\hline
+\end{tabular}
+\end{table}
+\raggedright
+
+
+

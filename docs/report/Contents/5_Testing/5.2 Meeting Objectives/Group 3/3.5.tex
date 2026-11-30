@@ -1,0 +1,73 @@
+\testTitle{
+    23
+    }\label{testing:test23}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{0.12\linewidth}|>{\raggedright\arraybackslash}p{0.38\linewidth}|>{\raggedright\arraybackslash}p{0.18\linewidth}|>{\raggedright\arraybackslash}p{0.24\linewidth}|} 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test No.} & 
+            \newTest
+        & \cellcolor{teal!40}\textbf{Objective No.} & 
+            \testReq
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Purpose} & \multicolumn{3}{p{0.8\linewidth}|}{
+            Be able to filter through a list of timetable files, extract service dates and determine which service is relevant                 
+        } \\ \hline 
+        \cellcolor{teal!40}\textbf{Test Type} & \cellcolor{olive!25}\textbf{Typical Data} & \cellcolor{olive!25}\textbf{Boundary Data} & \cellcolor{olive!25}\textbf{Erroneous Data} \\ 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test Data} & 
+            List of filenames \texttt{(str)} and test dates: \textbf{(1)} a regular weekday \textbf{(2)} a holiday
+        & 
+            \nav        % boundary test data 
+        & 
+            List of non-existent/ \texttt{Nonetype} file names            
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Expected Result} & 
+            Terminal outputs of only the relevant file being processed, with reasons for rejecting other files.
+        & 
+            \nav
+        & 
+            Error message outputted to the console
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Actual Result} & 
+            As above 
+        & 
+            \nav
+        & 
+            As above
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Met} & 
+            \met 
+        & 
+           \nav
+        & 
+            \met 
+        \\ \hline
+    \end{tabular}
+\end{table}    
+
+\nd{23}
+
+The module was first tested using the date $3^{rd}$ February, 2025 (Monday). From the output terminal, we can see that the program first traversed \texttt{file\_1} and discovered that it only operates on \texttt{'Sunday'}. It then skipped to traverse \texttt{file\_2}, which is a valid route operation. Thus it proceeded to extract the full timetable from the file.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images//Testing//Group 3/testing:grp3:3.5:filtering_for_correct_timetable_weekday.png}
+\end{figure}
+
+Testing further with the Christmas Day in 2025 as an input, the program skipped the $1^{st}$ and $3^{rd}$ file for it only works on weekends, and skipped the $2^{nd}$ and $4^{th}$ for it has detected that is a public holiday through querying the \texttt{holidays} relation, and thus reported that \texttt{No valid services found}. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images/Testing/Group 3/testing:grp3:3.5:filtering_correct_timetable_public_holiday.png}
+\end{figure}
+
+\ed{23}
+
+We can see that an appropriate error message is outputted for both cases, with the program terminating by outting \texttt{No valid services} being \texttt{found}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images//Testing//Group 3/testing:grp3:3.5:filtering_correct_timetable_erroneous.png}
+\end{figure}

@@ -1,0 +1,86 @@
+\section{Consulting Stakeholders}
+
+To assess the degree of success of this project from a more objective lens I have decided to obtain independent feedbacks from our initial stakeholders, Christy and Matei. 
+
+
+\subsection*{Interview with Christy}
+
+\begin{interview}
+
+\bigskip
+\noindent\textbf{Q: A long time ago you mentioned that the apps you use such as Google Maps doesn't show you the full bus timetable for planning ahead (see Page \pageref{analysis:interview transcript:Christy}). How do you find the application I have created?}
+
+\noindent\textit{Yes it is great! It does a good job in displaying the full timetable overlaid on a map. I really like the feature when you scroll left or right for each cell in the timetable. This is much more nice to use than having to find the one small arrival time in the whole timetable, whilst constantly scrolling left to make sure it is the stop we want.}
+
+\bigskip
+\noindent\textbf{Q: You also mentioned previously that the lateness of buses has been really disruptive. Whilst we can't physically make the buses more on time, does this app help to reduce the impact of such disruptions?}
+
+\noindent\textit{Of course! The real time bus location map render on the homepage is really helpful as it shows all nearby buses and I get to pinch and find buses further out. Although \url{https://bustimes.org} already has this feature, your app does a better job in that you get to see the important information in one glance. I like how the bus numbers have a bolder typeface unlike that in Bustimes, where all texts are jumbled together in the same font and similar colour.}
+
+\bigskip
+\noindent\textbf{Q: Are there any features that you suggest that we continue to work in the future?}
+
+\noindent\textit{Definitely bus arrival time predictions. That is the pinnacle of an excellent commuting app. I still have to look at the bus on the map on your map and eye-ball how long to I still have to run to a stop. It also makes the app unhelpful in unfamiliar towns. That said, the app still has its merits and sets a nice foundation to adding this feature in the future!}
+
+\end{interview}
+
+\keyFindingsBox{Key Interview Findings with Christy}{
+    \item The app is praised for its ability to display the full bus timetable on a map and its user-friendly scrolling feature
+    \item The real-time bus location feature is of significant advantage to the user as it offers a greater information visibility compared to other apps
+    \item Suggests Bus Arrival Time predictions to be implemented in the future to further enhance consumer experience
+}
+
+\subsection*{Interview with Matei}
+
+\begin{interview} 
+\noindent\textbf{Q: You mentioned previously that you are shroulded in a constant fear (see Page \pageref{analysis:interview transcript:Matei}) of the bus not coming at all. Does this application help you solve this concern superior than other existing apps?}
+
+\noindent\textit{Yes! I think I've mentioned this but the live bus map is so much better than other apps! The map on your app shows the congestion on each road and if I see the bus near me but the road is red, I know I have an extra couple minutes to catch onto the bus. Also I like how it filters out old bus locations. When I use Bustimes, sometimes it says that a bus is at a particular location but when I click on the little icon, it always say something like the bus was there like 20 minutes ago and when I actually go there, there's nothing there.}
+
+\bigskip
+\noindent\textbf{Q: You also previously mentioned that you often have to search through all buses in the UK with the same bus number to find your bus, does our application help address that?}
+
+\noindent\textit{Very much so! I love how I enter the app by providing my location, and that everything afterwards is based around it: maps centred at that location, bus routes results only run there and so on! It even exceeded my expectation by showing the postcode of the location I have entered! One time I was at my friend's house and I needed to leave and tell my parents my location. Instead of having to go on Google Maps, click and scroll through pages to find the postcode, I was able to use your app to directly get my postcode after passing in my coordinates, and get travel directions from there directly within 2 clicks!}
+
+\bigskip
+\noindent\textbf{Q: Do you find the app user-friendly, intuitive and easy to navigate?}
+
+\noindent\textit{Yes I particularly love the timetables page. I notice that the timetable row that shows by default is the one for the next service that comes at my closest stop. I don't have to scroll around and it is these little things that makes your app uniquely great to use. I also love how you are able to show the name of the Closest Stop as the timetables are loaded. This is so much better than Bustimes as it doesn't offer that.}
+
+\bigskip
+\noindent\textbf{Q: Are there any features that you suggest that we continue to work in the future?}
+
+\noindent\textit{   
+    There are! On Bustimes or Google Maps you can enter a date and get travel directions for that date. I think your app could add a field that allows users to enter a particular date in the future, and get the timetables for that date! Also it could be more helpful to show how many minutes is each bus late by in the bus icons on the Map!
+}
+\end{interview}
+
+\keyFindingsBox{Key Interview Findings with Matei}{
+    \item The live bus map feature is able to provide better user experience compared to other apps as it shows congestion information and filters outdated bus locations
+    \item Searching bus routes and timetables around a given location has been successful in increasing the ease of use 
+    \item The app is friendly to our end users and intuitive to navigate. Features such as showing the next service at a nearby stop by default is recognised by the user
+    \item A future potential area of improvement would be incorporating bus delay information into the app 
+}
+
+\subsection*{Reflection and Evaluation}
+
+From the findings of the interview above, we can see the success of the application in several key areas. The app is noted for its \thighlight{accessible} and \thighlight{intuitive} interfaces, ability to \blhighlight{retrieve and arrange appropriate timetables in a useful format}, and show \brhighlight{bus locations at real time}. 
+
+Yet I must also acknowledge the could have been, how this application has \rhighlight{failed} to implement additional features that are truly useful to the end user. 
+
+Despite having elucidated the implausibility of providing arrival time predictions on page \pageref{analysis:Objectives:Achnowledging_Limitations}, I still feel the need to keep this goal at heart, and pursue it in future iterations of this application where possible. Should the app scale and open up the possibility of using dedicated servers, we would be able to \thighlight{store and process the big data} required for this purpose. 
+
+Another way that the project could have progressed, and is rightly pointed out, has been providing more bus vehicle information, such as \blhighlight{lateness times} to the end user. Objective 3.15 has laid down the technical framework at the backend to handle such processing, and our testing data have shown that this goal has been met. 
+
+Similarly, objective 3.6 has laid down the technical standard for crawling through a lot of timetable files, and finding the right one that operates at a particular \texttt{date}. Instead of defaulting this to the present date, \brhighlight{small teaks to the frontend} could allow for users to search for any other date, something that Bustimes and Google Maps could do. 
+
+Yet these two modifications have to be made possible via modifying the source code for the \blhighlight{frontend}. Being barely acquainted with \texttt{SwiftUI}, from learning the language from scratch to creating the interface we now have has \brhighlight{taken up too much time}. The added pressure of school and life has taken a toll, and I felt physically unable to pursue further in this regard at present. But I have had flexibility in mind from creating this backend, and should I have been given more time, I shall be able to complete these features. 
+
+\subsection*{Critical Path}
+
+In terms of if there are \thighlight{alternative ways} to solve the problem, I believe I have mostly done the right thing. The only way to get those bus location and timetable data for free legally is via the Government's API. We had overcome the trouble of \brhighlight{spending a long time} studying and trying to understanding its structure, the challenge to select the right file for the right timetable for the file names returned are often \rhighlight{scrambled} and \rhighlight{devoid of real meaning}, the difficulty of implementing additional processing to allow for malformed or incomplete \texttt{XML}s from bus service operators and so on. There are many ways we can go about solving these, but we maintained \thighlight{modular} and we have a high \thighlight{code re-usability} and \thighlight{flexibility}, and did not scrape any data illegally from websites or paid for well-maintained private data streams. 
+
+\textbf{In this regard, I believe I have done the right thing.}
+
+% Has the student obtained independent feedback and reflected upon this?
+% The evaluation should be an honest appraisal by the student.

@@ -1,0 +1,125 @@
+\swiftBanner{
+    4.2}{
+    Decoding Data Retrieved into Defined Data Models
+    }{
+    Swift
+    }
+For each of the four information, a data model is defined in the corresponding \verb|Model| and logic is defined in \verb|ViewModel| to parse the API response that conforms to \verb|Model|. Excerpts for two of such API actions are attached hereafter
+
+\begin{lstlisting}[language=Python, caption=Decoding in SupplyLocationViewModel]
+class LocationViewModel: NSObject, ObservableObject ...{ ... // Attempt to decode data
+    do {
+        let decoder = JSONDecoder()
+        print(String(data: data, encoding: .utf8) ?? "An Error has occured.")
+        let locationData = try decoder.decode(UserLocationModel.self, from: data)
+       
+        DispatchQueue.main.async { // Call completion on the main thread 
+            completion(locationData, nil)
+            self.storedLatitude = locationData.latitude ...
+            self.storedAtcoAreaCode = String(locationData.atcoAreaCode)
+            self.storedRegion = locationData.name
+            self.storedPostcode = locationData.postcode
+        }
+    } catch { // Decoding error: \(error.localizedDescription)
+        DispatchQueue.main.async {
+            completion(nil, error)
+        }
+    }
+\end{lstlisting}
+
+
+\begin{lstlisting}[language=Swift, caption={Data Model in SupplyLocationModel}, label={implementation:parse_json_into_data_model}]
+    struct UserLocationModel: Codable {
+    
+    let administrativeAreaCode, atcoAreaCode, easting: Int
+    let localityName, name: String
+    let northing: Int
+    let nptgLocalityCode, qualiferName, shortName: String?
+    let latitude, longitude: Double
+    let postcode: String
+    let remarks: String?
+
+    enum CodingKeys: String, CodingKey {
+        case latitude, longitude, postcode, remarks
+        ...
+        case atcoAreaCode = "AtcoAreaCode"
+        case localityName = "LocalityName"
+        case name = "Name"
+    }
+}
+\end{lstlisting}
+
+Since the bus timetable contains large amounts of information embedded within a deeply nested API, our API returns a dictionary to our server consisting of several distinct data objects. Parsed in a similar way as listing \ref{implementation:parse_json_into_data_model}, they are formatted into a data model as follows:
+
+\begin{lstlisting}[language=Swift, caption={Data Model in TimetableModel}]
+struct LiveLocationTimetable: Codable { // MARK: - LiveLocationTimetable
+    let content: Content
+    let remarks: String?
+    let status: TimetableTaggingStatus}
+
+enum TimetableTaggingStatus: String, Codable {
+    case success = "Success"
+    case failure = "Failure"}
+
+struct Content: Codable {   // MARK: - Content
+    let busStops, closestStops: [Stop]
+    let timetables: [Timetable]
+    let vehicleLocations: [VehicleLocations]
+
+    enum CodingKeys: String, CodingKey {
+        case busStops = "bus_stops"
+        case closestStops = "closest_stops"...
+        case vehicleLocations = "vehicle_locations"}
+}
+
+struct Stop: Codable {  // MARK: - Stop
+    let stopID, stopName: String
+    let stopLatitude, stopLongitude: Double
+
+    enum CodingKeys: String, CodingKey {
+        case stopID = "stop_id"
+        case stopLatitude = "stop_latitude"...
+        case stopName = "stop_name"}
+}
+
+struct Timetable: Codable { // MARK: - Timetable
+    let direction: String
+    let services: [Service]
+}
+
+struct Service: Codable {   // MARK: - Service
+    let serviceArrivalTime, serviceOperatorName: String
+    let serviceOffset: Int
+    let serviceStops: [ServiceStop]
+    enum CodingKeys: String, CodingKey {
+        case serviceArrivalTime = "service_arrival_time"
+        case serviceOffset = "service_offset"...
+        case serviceStops = "service_stops"}
+}
+...
+\end{lstlisting}
+
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cccccccccccc}
+% \hline
+\rowcolor{teal!40} 
+\textbf{M1} & \textbf{M2} & \textbf{M3} & 
+\textbf{M4} & \textbf{M5} & \textbf{M6} \\
+  & \checkmark  &   & 
+    &  \checkmark & \checkmark \\
+\hline
+\rowcolor{teal!40} 
+\textbf{A1} & \textbf{A2} & \textbf{A3} & \textbf{A4} & 
+\textbf{A5} & \textbf{A6} & \textbf{A7} & \textbf{A8} & 
+\textbf{A9} & \textbf{A10} & \textbf{A11} & \textbf{A12} \\
+\hline
+    &   &   &  \checkmark   &   
+    &   &   &   &   
+    &   &   &   \\
+\hline
+\end{tabular}
+\end{table}
+\raggedright
+

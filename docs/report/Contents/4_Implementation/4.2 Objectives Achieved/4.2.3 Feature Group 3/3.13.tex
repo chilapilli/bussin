@@ -1,0 +1,75 @@
+\codeBanner{
+    3.13
+            }{
+    Timetable Offet Labelling
+            }{
+    Python  
+            }{
+    microservices/Timetable\_Service/stop\_locator\_and\_timetable\_sorter.py 
+            }   % req num, requirement name, language
+
+\begin{lstlisting}[language=Python]
+class StopLocatorAndTimetableSorter:
+    ...
+    def _label_timetables_with_offset(self, sorted_timetables: list, current_time: datetime) -> list:
+        """Label each timetable with an offsets based on the current time"""
+        offsets = [None for _ in range(len(sorted_timetables))]  
+        labeled_timetables = []  # dictionaries appended here after labeling
+        ...
+        future_found = False  
+        for i, timetable in enumerate(sorted_timetables):
+            arrival_time = timetable['arrival_time'].time()
+            ...
+            if arrival_time >= current_time and not future_found:  
+                offsets[i] = 0  # 1st future timetable
+                future_found = True
+            elif future_found: offsets[i] = offsets[i - 1] + 1
+            else: # start labelling the first with -1, next with -2
+                offsets[i] = -1 if i == 0 else offsets[i - 1] - 1
+        offsets = self.__invert_negative_elements(offsets) 
+
+        for i, timetable in enumerate(sorted_timetables): 
+                    # convert arrival times back to str
+            timetable['arrival_time'] = timetable['arrival_time'].
+                                        strftime('%H:%M')
+            timetable['offsets'] = offsets[i]
+            labeled_timetables.append(timetable)
+        return labeled_timetables
+
+    def __invert_negative_elements(self, list_to_invert: list) -> list:
+        """Inverts all the negative elements in a list of numbers"""
+        if list_to_invert != []:
+            negative_component = [element for element in list_to_invert if 
+                                    element < 0]
+            positive_component = [element for element in list_to_invert if 
+                                   element >= 0]
+            list_to_invert = [negative_component[i] for i in
+                              range(len(negative_component) - 1, -1, -1)] +
+                              positive_component
+        return list_to_invert
+\end{lstlisting}
+
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cccccccccccc}
+% \hline
+\rowcolor{teal!40} 
+\textbf{M1} & \textbf{M2} & \textbf{M3} & 
+\textbf{M4} & \textbf{M5} & \textbf{M6} \\
+  & \checkmark  &   & 
+    &   &   \\
+\hline
+\rowcolor{teal!40} 
+\textbf{A1} & \textbf{A2} & \textbf{A3} & \textbf{A4} & 
+\textbf{A5} & \textbf{A6} & \textbf{A7} & \textbf{A8} & 
+\textbf{A9} & \textbf{A10} & \textbf{A11} & \textbf{A12} \\
+\hline
+    &   &   & \checkmark  &   
+    &   &   & \checkmark  &   
+    &   &   &   \\
+\hline
+\end{tabular}
+\end{table}
+\raggedright
+

@@ -1,0 +1,209 @@
+\section{API Documentation}
+
+Upon receiving user input, the frontend \texttt{Swift} application formats and passes user input to the backend via a set of API. Documentation for the \texttt{Flask}-based API is outlined in Table \ref{design:tab:api_documentation}.
+
+\subsection{RESTful API Design}
+
+The API follows the \textcolor{teal}{\textbf{RESTful design principles}} and exhibits the following properties:
+
+\begin{itemize}[itemsep=0.5pt, topsep=0.5pt]
+  \item \textcolor{olive}{\textbf{Resource-Based}:} The API uses a clear set of endpoints like `\texttt{/location}', `\texttt{/routes}', and `\texttt{/timetables}', each representing a specific resource the frontend could access.
+  \item \textcolor{olive}{\textbf{Statelessness}:} Each API request contains all the necessary information to complete the request. No record of previous transactions or server-side sessions are stored and each request does not affect others.
+  \item \textcolor{olive}{\textbf{Uniform Interface}:} The API endpoints follow a uniform, consistent pattern, where all data are retrieved using HTTP \textcolor{blue}{\texttt{GET}}
+  \item  \textcolor{olive}{\textbf{Representation-Oriented}:} Responses are returned in \textcolor{blue}{\texttt{JSON}} format, which is a widely used standard for REST APIs.
+  \item \textcolor{olive}{\textbf{Client-Server Architecture}:} The server and client are \textcolor{teal}{\textbf{decoupled}}, allowing each of them to evolve independently. The client does not know how does the server fulfil its request.
+\end{itemize}
+
+\subsection{Concurrency and Asynchronous Processing}
+Our \texttt{Flask}-based API application leverages asynchronous processing to execute operations concurrently.
+
+For example, in the \texttt{/live\_bus\_location\_timetable} endpoint, we require both live bus locations and the timetable to be passed to the user. These both involve calling separate external APIs and parsing separate XMLs and the two tasks are independent of each other. The use of asynchronous processing greatly speeds up the processing time. Figure \ref{Design:API:Parallel_Processing} shows a flowchart for this endpoint.
+
+\begin{figure}[h!]
+    \centering
+    \resizebox{\textwidth}{!}{
+        \begin{tikzpicture}[
+            node distance=2cm,
+            every node/.style={scale=0.6},
+            arrow/.style={thick,->,>=stealth},
+            async/.style={thick,dotted,->,>=stealth},
+        ]
+            % Main flow
+            \node (start) [startstop] {live\_bus\_location \\ \_timetable called};
+            \node (checkParams) [decision, right of=start, xshift=4cm] {All params present?};
+            \node (err) [io, right of=checkParams, xshift=4cm] {Return \\ Error Message};
+            \node (fetchInfo) [process, below of=getLocation] {fetch informations};
+            
+            % Left branch - Bus Locations
+            \node (fetchTB) [subroutine, below left of=fetchInfo, xshift=-2cm, yshift=-0.4cm] {\nodepart{two} Fetch Timetables};
+            \node (emptyTB) [decision, below of=fetchTB] {Tables not Empty?};
+            \node (tagBuses) [io, below of=emptyTB] {Tag Buses to Timetable};
+            \node (tagSuccessful) [decision, below of=displayBuses, yshift=-0.3cm] {Tagging Successful?};
+            \node (returnTagged) [io, below of=tagSuccessful, yshift=-0.9cm] {Return tagged bus timetable};
+            
+            % Right branch - Bus Services
+            \node (fetchBuses) [subroutine, below right of=renderMap, xshift=2cm, yshift=-0.4cm] {\nodepart{two} Fetch Vehicle Locations};
+            \node (checkBuses) [decision, below of=fetchBuses] {Vehicles Present?};
+            \node (returnTB) [io, below of=checkBuses, yshift=-0.6cm] {Return Timetable \& Buses retrieved from APIs};
+            \node (end) [startstop, right of=returnTB, yshift=-2cm, xshift=-1.8cm] {End};
+
+            
+            % % Main arrows
+            \draw [arrow] (start) -- (checkParams);
+            \draw [arrow] (checkParams) -- (err) node[near start, right, xshift=-2cm, yshift=-1cm] {Yes};
+            
+            % % Branch connections from renderMap
+            \draw [async] (fetchInfo) -| (fetchTB) node[near start, above] {async};
+            \draw [async] (fetchInfo) -| (fetchBuses) node[near start, above right] {async};
+            
+            % % Left branch arrows
+            \draw [arrow] (fetchTB) -- (emptyTB);
+            \draw [arrow] (fetchBuses) -- (checkBuses);
+            \draw [arrow] (checkParams) -- (fetchInfo) node[near start, right, xshift=2.9cm, yshift=1.8cm] {No};
+            \draw [arrow] (emptyTB.east) -- (checkBuses) node[near start, xshift=0.8cm, yshift=0.5cm, left] {Yes};
+            \draw [arrow] (emptyTB.south) -| ++(1.7,0) |- (returnTB) node[near start, xshift=-0.5cm, yshift=0.8cm, above] {No};
+            
+            \draw [arrow] (tagBuses) -- (tagSuccessful);
+            \draw [arrow] (tagSuccessful) -- (returnTagged) node[near start, right]{Yes};
+            \draw [arrow] (checkBuses.south) -| ++(-1.8,0) |- (tagBuses) node[near start, left]{Yes};
+            \draw [arrow] (checkBuses.east) -| ++(0.2,0) |- (returnTB) node[near start, left] {No};
+            \draw [arrow] (tagSuccessful.east) -| ++(0.2,0) |- (returnTB) node[near start, right] {No};
+            \draw [arrow] (returnTagged) -| ++(2.2,0) |- (end);
+            \draw [arrow] (returnTB) -- (end);
+            \draw [arrow] (err.east) |- ++(0, -6.24) -| (end.east);
+            
+        \end{tikzpicture}
+    }
+    \captionsetup{fontsize=small, labelfont=bf, labelsep=period}
+    \caption{\textbf{Asynchronous Processing: Endpoint} \texttt{live\_bus\_location\_timetable}}
+    \label{Design:API:Parallel_Processing}
+\end{figure}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\begin{longtable}{|L{3cm}|L{1.43cm}|L{12cm}|}
+    \captionsetup{font=small, labelfont=bf, labelsep=period}
+    \setlength{\tabcolsep}{4.5pt} 
+    \rowcolor{teal!80} 
+    \textcolor{white}{\textbf{Endpoint}} & 
+    \textcolor{white}{\textbf{Method}} & 
+    \textcolor{white}{\textbf{Description}} \\
+    \hline
+    \endfirsthead
+    
+    \rowcolor{teal!80} 
+    \textcolor{white}{\textbf{Endpoint}} & 
+    \textcolor{white}{\textbf{Method}} & 
+    \textcolor{white}{\textbf{Description}} \\
+    \hline
+    \endhead
+
+    \hline
+    \rowcolor{olive!5}\multicolumn{3}{|r|}{\textcolor{black}{\textbf{Continued on next page}}} \\ \hline
+    \endfoot
+
+    \hline
+    \endlastfoot
+
+    \cellcolor{olive!10}\texttt{/location} & \textbf{GET} & 
+
+    \begin{minipage}[t]{\linewidth}
+        Provides location information based on query parameters:
+        \begin{itemize}[nosep,leftmargin=20pt,topsep=2pt]
+            \item \texttt{postcode} 
+            \item \texttt{latitude} \& \texttt{longitude}
+            \item \texttt{easting} \&\texttt{northing} 
+        \end{itemize}
+        Returns JSON with location details. \textbf{At least one} of the three bullet points must not be \texttt{None}
+
+        \newline \textbf{Example:} \texttt{GET /location?postcode=SW1A1AA}
+    \vspace{0.2cm}
+    \end{minipage} \\
+    \hline
+
+    \cellcolor{olive!10}\texttt{/routes} & \textbf{GET} & 
+    \begin{minipage}[t]{\linewidth}
+        Returns routes for a given local \texttt{AtcoCode}:
+        \begin{itemize}[nosep,leftmargin=20pt,topsep=2pt]
+            \item \texttt{atco\_code} (\textcolor{red}{\textbf{required}})
+        \end{itemize}
+        Returns dictionary of route numbers with operator information.
+
+        \newline \textbf{Example:} \texttt{GET /routes?atco\_code=210}
+    \vspace{0.2cm}
+    \end{minipage} \\
+    \hline
+
+    \cellcolor{olive!10}\texttt{/timetables} & \textbf{GET} & 
+    \begin{minipage}[t]{\linewidth}
+        Finds timetable based on parameters:
+        \begin{itemize}[nosep,leftmargin=20pt,topsep=2pt]
+            \item \texttt{atco\_code} (\textcolor{red}{\textbf{required}})
+            \item \texttt{route\_number} (\textcolor{red}{\textbf{required}})
+            \item \texttt{noc} (\textcolor{red}{\textbf{required}})
+            \item \texttt{date\_to\_search\_from\_ISO8601} (\textcolor{red}{\textbf{required}})
+            \item \texttt{latitude} (\textcolor{red}{\textbf{required}})
+            \item \texttt{longitude} (\textcolor{red}{\textbf{required}})
+        \end{itemize}
+        Returns JSON with stops, timetables, and remarks.
+
+        \newline \textbf{Example:} \texttt{GET /timetables?atco\_code=210\& \\ route\_number=626 \&noc=SULV\&...}
+    \end{minipage}
+    \vspace{0.2cm}
+    \\
+    \hline
+
+    \cellcolor{olive!10}\texttt{/vehicle\_locat} \texttt{ion\_bound} \texttt{ing\_box} & \textbf{GET} & 
+    \begin{minipage}[t]{\linewidth}
+        Retrieves bus locations within a bounding box:
+        \begin{itemize}[nosep,leftmargin=20pt,topsep=2pt]
+            \item \texttt{min\_lat} \quad\quad(\textcolor{red}{\textbf{required}})
+            \item \texttt{max\_lat} \quad\quad(\textcolor{red}{\textbf{required}})
+            \item \texttt{min\_lon} \quad\quad(\textcolor{red}{\textbf{required}})
+            \item \texttt{max\_lon} \quad\quad(\textcolor{red}{\textbf{required}})
+        \end{itemize}
+        Returns JSON with bus locations.
+
+        \newline \textbf{Example:} \texttt{GET /vehicle\_location\_bounding\_box? min\_lat=51.0\&max\_lat=52.0\&...}
+    \end{minipage} 
+    \vspace{0.2cm}
+    \\
+    \hline
+
+    \cellcolor{olive!10}\texttt{/vehicle\_locat} \texttt{ion} & \textbf{GET} & 
+    \begin{minipage}[t]{\linewidth}
+        Finds vehicle location based on parameters:
+        \begin{itemize}[nosep,leftmargin=20pt,topsep=2pt]
+            \item \texttt{route\_number} (\textcolor{red}{\textbf{required}})
+            \item \texttt{noc}(\textcolor{red}{\textbf{required}})
+        \end{itemize}
+        Returns JSON with vehicle location.
+
+        \newline \textbf{Example:} \texttt{GET /vehicle\_location?route\_number=321 \\ \&noc=ARBB}
+    \end{minipage} 
+    \vspace{0.2cm}
+    \\
+    \hline
+
+    \cellcolor{olive!10}\texttt{/live\_bus\_locat} \texttt{ion\_timetable} & \textbf{GET} & 
+    \begin{minipage}[t]{\linewidth}
+        Asynchronously retrieves timetable and vehicle location:
+        \begin{itemize}[nosep,leftmargin=20pt,topsep=2pt]
+            \item \texttt{route\_number} (\textcolor{red}{\textbf{required}})
+            \item \texttt{noc} (\textcolor{red}{\textbf{required}})
+            \item \texttt{atco\_code}  (\textcolor{red}{\textbf{required}})
+            \item \texttt{latitude} (\textcolor{red}{\textbf{required}})
+            \item \texttt{longitude} (\textcolor{red}{\textbf{required}})
+        \end{itemize}
+        Returns JSON with timetable and vehicle location.
+
+        \newline \textbf{Example:} \texttt{GET /live\_bus\_location\_timetable? \\ route\_number=321\&noc=ARBB\&...}
+    \end{minipage} 
+    \vspace{0.2cm}
+    \\
+    \hline
+    \captionsetup{fontsize=small, labelfont=bf, labelsep=period}
+    \caption{\textbf{Bussin: API Specification}}
+    \label{design:tab:api_documentation}
+\end{longtable}
+
+Note in \texttt{/timetables}, the \texttt{date\_to\_search\_from\_ISO8601} is a string of the form \texttt{YYYY-MM-DDTHH:} \texttt{MM:SS+00:00}. This is because the system time returned by \texttt{SwiftUI} is of this format by default.

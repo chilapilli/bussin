@@ -1,0 +1,62 @@
+\\ \hrule
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{0.12\linewidth}|>{\raggedright\arraybackslash}p{0.42\linewidth}|>{\raggedright\arraybackslash}p{0.18\linewidth}|>{\raggedright\arraybackslash}p{0.19\linewidth}|} 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test No.} & 
+            \newTest
+        & \cellcolor{teal!40}\textbf{Objective No.} & 
+            \testReq
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Purpose} & \multicolumn{3}{p{0.72\linewidth}|}{
+            Be able to retrieve locality information through querying database from \texttt{(easting, northing)}
+        } \\ \hline 
+        \cellcolor{teal!40}\textbf{Test Type} & \cellcolor{olive!25}\textbf{Typical Data} & \cellcolor{olive!25}\textbf{Boundary Data} & \cellcolor{olive!25}\textbf{Erroneous Data} \\ 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test Data} & 
+            \texttt{(504370, 248740)}
+        & 
+            \nav
+        & 
+            \texttt{('test', 'test')}
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Expected Result} & 
+           \texttt{[{'NptgLocalityCode': 'E0000012', 'LocalityName': 'Cauldwell', 'QualiferName': 'Bedford', 'Easting': 504370, 'Northing': 248740, 'AdminCode': 69}]}
+        & 
+            \nav
+        & 
+            An empty list is returned 
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Actual Result} & 
+            As above 
+        & 
+            \nav
+        & 
+            As above
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Met} & 
+            \met
+        & 
+            \nav
+        & 
+            \met 
+        \\ \hline
+    \end{tabular}
+\end{table}
+
+\nded{4}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images/Testing/Group 1/testing:grp1:1.4:retrieving_locality_information_from_db.png}
+\end{figure}
+
+From the image above, the line \texttt{'Table is up to date'} indicates that a read has been made to the database schema to check its write timestamp for auto-updating purpose. 
+
+The image below has been produced by manually querying the database with the \texttt{NptgLocalityCode} of \texttt{E0000012}. It could be seen that this matches that as shown in the Python console output. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images/Testing/Group 1/testing:grp1:1.4:retrieving_locality_inforation_from_db_db_entry.png}
+\end{figure}
+

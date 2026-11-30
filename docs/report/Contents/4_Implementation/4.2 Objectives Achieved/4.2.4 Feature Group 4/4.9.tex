@@ -1,0 +1,70 @@
+\swiftBanner{
+    4.9
+            }{
+    Defaulting to Appropriate Bus Timetable
+            }{
+    Swift
+            }
+
+\begin{lstlisting}[language=Swift]
+class LiveLocationViewModel: ObservableObject {...
+    @Published var liveLocationTimetable: LiveLocationTimetable? {
+        didSet {
+            if let firstDirection = liveLocationTimetable?.content.timetables.first?.direction {
+                self.selectedDirection = firstDirection
+                updateAnnotations(for: firstDirection)
+    } } } 
+
+    init(busRoute: BusRoute, liveLocationTimetable: LiveLocationTimetable? = nil) {
+        self.busRoute = busRoute
+        self.liveLocationTimetable = liveLocationTimetable
+        if let timetable = liveLocationTimetable {
+            if let firstDirection = timetable.content.timetables.first?.direction {
+                self.selectedDirection = firstDirection
+                updateAnnotations(for: firstDirection)
+        } } }
+    ...    
+\end{lstlisting}
+
+\begin{lstlisting}[language=Swift]
+struct TimetableScrollView: View {
+    @ObservedObject var viewModel: LiveLocationViewModel
+
+    var body: some View {
+        if let selectedDirection = selectedDirection {
+            ScrollViewReader { proxy in
+                ScrollView(.horizontal, showsIndicators: false) {
+                ... // the bus timetables }
+                .onAppear {
+                    // Scroll to the target service when the view appears
+                    scrollToDefaultService(proxy: proxy, selectedDirection: selectedDirection)
+    } } } } 
+
+    private func scrollToDefaultService(proxy: ScrollViewProxy, selectedDirection: String) {
+        if let targetService = viewModel.liveLocationTimetable?.content.timetables.first(where: { $0.direction == selectedDirection })?.services.first(where: { $0.serviceOffset == 1 }) { // Scroll to the target service's unique ID
+            proxy.scrollTo(targetService.serviceArrivalTime, anchor: .center)
+} } }
+\end{lstlisting}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{cccccccccccc}
+% \hline
+\rowcolor{teal!40} 
+\textbf{M1} & \textbf{M2} & \textbf{M3} & 
+\textbf{M4} & \textbf{M5} & \textbf{M6} \\
+  & \checkmark  &   & 
+    & \checkmark  &   \\
+\hline
+\rowcolor{teal!40} 
+\textbf{A1} & \textbf{A2} & \textbf{A3} & \textbf{A4} & 
+\textbf{A5} & \textbf{A6} & \textbf{A7} & \textbf{A8} & 
+\textbf{A9} & \textbf{A10} & \textbf{A11} & \textbf{A12} \\
+\hline
+    &   &   & \checkmark  &   
+    &   &   & \checkmark  &   
+    &   &   &   \\
+\hline
+\end{tabular}
+\end{table}
+\raggedright

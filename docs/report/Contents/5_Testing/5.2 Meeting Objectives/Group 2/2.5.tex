@@ -1,0 +1,57 @@
+\testTitle{16}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{0.12\linewidth}|>{\raggedright\arraybackslash}p{0.40\linewidth}|>{\raggedright\arraybackslash}p{0.18\linewidth}|>{\raggedright\arraybackslash}p{0.22\linewidth}|} 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test No.} & 
+            \newTest
+        & \cellcolor{teal!40}\textbf{Objective No.} & 
+            \testReq
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Purpose} & \multicolumn{3}{p{0.72\linewidth}|}{
+            Filter out supplied bus locations that are more than 15 minutes out of date
+        } \\ \hline 
+        \cellcolor{teal!40}\textbf{Test Type} & \cellcolor{olive!25}\textbf{Typical Data} & \cellcolor{olive!25}\textbf{Boundary Data} & \cellcolor{olive!25}\textbf{Erroneous Data} \\ 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test Data} & 
+            \texttt{line\_ref= '84'} \& \texttt{'operator\_ref' = 'SULV'}
+        & 
+        \multicolumn{2}{p{0.38\linewidth}|}{Module does not take in user inputs}
+        
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Expected Result} & 
+            list of dictionaries of vehicle information, all recorded within the last 15 minutes
+        & 
+            \nav
+        & 
+            \nav 
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Actual Result} & 
+            As above
+        & 
+            \nav
+        & 
+            \nav 
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Met} & 
+            \met
+        & 
+           \nav
+        & 
+            \nav
+        \\ \hline
+    \end{tabular}
+\end{table}    
+
+Additional print statements are added to the \texttt{\_filter\_expired\_data} method to output a message to the terminal for expired data. 
+
+From the time given on the top right of the screen, the image was taken on $4:38$ pm and that the bus location was recorded at $12:40$ pm, which is $20+60\times3+38\approx236$ minutes ago, thus the output produced is correct.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images/Testing/Group 2/testing:grp2:filtering_stale_bus_locations.png}
+\end{figure}
+
+\ed{16} \newline
+It is not possible to test invalid data due to the nature of how the \texttt{XML}s are obtained: they are downloaded directly from \texttt{API}s.

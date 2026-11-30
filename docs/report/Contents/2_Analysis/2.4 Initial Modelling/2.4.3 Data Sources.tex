@@ -1,0 +1,86 @@
+\subsection{Data Sources}\label{analysis:initial_modelling:data_sources}
+
+The main goal of my application is to provide a variety of useful information for the user in one place. The data we process could be categorised into three types: \textbf{(i) }\textcolor{teal}{\textbf{preloaded static data}},\textbf{ (ii)} \textcolor{teal}{\textbf{queried static data}}, and \textbf{(iii)} \textcolor{teal}{\textbf{dynamic data}}. 
+
+\subsubsection{Preloaded Static Data}
+
+These are datasets that get changed and updated occasionally. To optimise query time and improve user experience, most static data that is required will be stored in my databases as assets and normalised for efficient querying.
+
+These data will be sourced from government sources and updated regularly into the database at set intervals. The process of retrieving and updating data will be automated. Information on such data can be found in Table \ref{tab:initial_prototyping:data_sources:off_demand_static_data_table}). They all do not require API keys.
+
+\noindent{\small \textcolor{gray}{\textit{Note that the 'Attributes' specified in table \ref{tab:initial_prototyping:data_sources:off_demand_static_data_table}, \ref{tab:initial_prototyping:data_sources:on_demand_static_data_table}, and
+\ref{tab:initial_prototyping:data_sources:dynamic_data_table} are the attribute names provided by APIs. Additional attributes returned from the API that is irrelevant to my application is also omitted.}}}
+
+\input{Contents/2_Analysis/2.4 Initial Modelling/2.4.3s Tables/2.4.3s.1 Off Demand Static Data Table}
+
+\begin{itemize}[itemsep=0.2pt, bottomsep=1pt, topsep=1pt]
+    \item \texttt{Stop Points Info} would be \blhighlight{updated every month} as bus stops are frequently added, marked out of service, or removed from the network.
+    \item \texttt{Locality Info \& Regionality Info} contains information on county boundaries and city names and these hardly ever change. As a precaution, I would set them to \blhighlight{update every year}.
+    \item \texttt{Holiday Info} are typically set and does not change with the exception of national tragedies. The \texttt{GOV.UK API} provides holiday information for the next five years so \blhighlight{updating every three years} would suffice.
+    \item Since coordinate information are returned in the form of \texttt{(Easting, Northing)}, my application shall work with this coordinate system. Thus we would \thighlight{need an algorithm to convert between a familiar \texttt{(latitude, longitude)} to a \texttt{(northing, easting)} pair and back}. This is because the \texttt{SwiftUI} frontend only handles coordinates in \texttt{(latitude/longitude)}.
+\end{itemize}
+
+Details of how these data are organised in the database is found on page \pageref{fig:design:entity_relationship_diagram}.
+
+\subsubsection{Queried Static Data}\label{design:data_sources:on_demand_static_data}
+
+These are data that are inherently static but large in volume, making it impractical to store them locally. Instead of storing a copy in my server's database, they are retrieved directly from external APIs, and processed immediately when they requested by users at the frontend.
+
+This approach \thighlight{minimises storage requirements} and can also ensure that my application always provides the \thighlight{most up-to-date version} of the data. However, it comes with the trade-off of a \rhighlight{slower query time} for they have to be downloaded and parsed before returning to the frontend. Information on such data can be found in Table \ref{tab:initial_prototyping:data_sources:on_demand_static_data_table}.
+
+\input{Contents/2_Analysis/2.4 Initial Modelling/2.4.3s Tables/2.4.3s.2 On Demand Static Data Table}
+
+\subsubsection{Dynamic Data}
+Such data are constantly changing in real time and are of immediate interest to the user. It would be impossible to store them, and thus they are retrieved from APIs and processed upon request. Information on such data is shown in table \ref{tab:initial_prototyping:data_sources:dynamic_data_table} 
+
+\input{Contents/2_Analysis/2.4 Initial Modelling/2.4.3s Tables/2.4.3s.3 Dynamic Data Table}
+
+\subsection{Data Flow Diagram}
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[node distance=2cm, scale=1.4]
+
+        % Define block styles
+        \tikzstyle{externalentity} = [rectangle, minimum width=3cm, minimum height=1.2cm, text centered, draw=black, fill=blue!20, font=\sffamily]
+        \tikzstyle{process} = [rectangle, minimum width=3.5cm, minimum height=1.2cm, text centered, draw=black, fill=orange!30, font=\sffamily]
+        \tikzstyle{datastore} = [cylinder, shape border rotate=90, minimum height=1.2cm, minimum width=2cm, text centered, draw=black, fill=purple!20, font=\sffamily, aspect=0.3]
+        \tikzstyle{arrow} = [thick,->,>=stealth]
+
+        % Define nodes 
+        \node (user) [externalentity] {User};
+        \node (BussinUI) [process, below of=user, yshift=-0.5cm] {Bussin UI};
+        \node (BussinServer) [process, right of=BussinUI, xshift=7cm] {Bussin Server};
+        \node (sqlDB) [datastore, below of=BussinServer, yshift=-3.5cm] {mySQL Database};
+        \node (obds) [externalentity, left of=sqlDB, xshift=-7cm] {OBDS};
+        \node (naptan) [externalentity, below of=obds, xshift=1cm, yshift=0.5cm] {NapTAN};
+        \node (holidays) [externalentity, below right of=sqlDB, xshift=1.2cm, yshift=0cm] {GOV.UK};
+        
+        
+
+        % Draw arrows 
+        \draw [arrow] (user) -- node[anchor=east] {\small Queries} (BussinUI);
+        \draw [arrow] ([xshift=3mm] BussinUI.north) -- ([xshift=3mm] user.south) node[xshift=1.7cm, yshift=-1.2cm, anchor=south, align=left] {\small Filter and \\ Display Data};
+        
+        \draw [arrow] ([yshift=-2mm] BussinServer.west) -- node[anchor=south, yshift=-0.6cm] {\small Parsed JSON data} ([yshift=-2mm] BussinUI.east);
+        \draw [arrow] ([yshift=5mm] BussinUI) -- ([yshift=0mm] BussinServer.west) node[midway, anchor=south] {\small Send HTTP Request};
+
+        \draw [arrow] (sqlDB) -- node[anchor=west, xshift=-2.5cm, align=left] {\small Return Raw \\ SQL Data} (BussinServer);
+        \draw [arrow] ([xshift=3mm] BussinServer.south) -- ([xshift=3mm] sqlDB.north)  node[midway, anchor=west, xshift=0.5cm, align=left] {\small Query Holiday \& \\ StopPoints \\ Data from Database} ;
+
+
+    
+        \draw [arrow] (sqlDB.west) -- node[midway, anchor=south, xshift=-1.2cm, yshift=3.4mm, align=left] {\small Requests Bus \\ Stop Data} (naptan.east);
+        \draw [arrow] ([yshift=3mm] naptan.east) -- ([yshift=3mm] sqlDB.west) node[midway, anchor=north, yshift=-6.5mm, align=left] {\small XML Files};
+
+        \draw [arrow]  ([xshift=-1cm]  BussinServer.south) -- node[midway, anchor=south, yshift=0cm, xshift=-2.5cm, align=left] {\small Request Bus Timetable \\ \& Vehicle Live Locations}  ([xshift=0cm] obds.north);
+        \draw [arrow] ([xshift=0.5cm] obds.north) -- ([xshift=-0.5cm] BussinServer.south)  node[midway, anchor=south, xshift=1mm, yshift=-1cm] {\small XML Files};
+
+        \draw [arrow] (sqlDB.east) -| ++(0.75, 0) |- (holidays.north);
+        \draw [arrow]  ([xshift=0.05cm] holidays.north) -| ++(0.5, 0) |- ([yshift=0.25cm] sqlDB.east) node[midway, anchor=east, xshift=0.2cm, yshift=0.6cm, align=left] {Holidays \\ JSON};
+
+    \end{tikzpicture}
+    \caption{\textbf{Data Flow Diagram, Bussin.org}}
+    \label{fig:analysis:Bussin_data_flow_fixed}
+\end{figure}
+
+\vspace{-20pt}

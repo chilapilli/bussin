@@ -1,0 +1,104 @@
+\subsection{Data Structures}
+\begin{itemize}
+    \item \textbf{\textcolor{teal}{K-Dimensional Trees}} are used extensively throughout the application for discovering a nearest coordinate from a list of coordinate pairs. Points on a Euclidean Space are clustered based on proximity and allow for searches at $O(\log N)$ efficiency. 
+
+    \\ It is, for example, used to discover the nearest locality from a given \textcolor{teal}{\texttt{(easting, northing)}} coordinate pair to determine the local area the user resides in. The index of the closest node is then queried from which its \textcolor{teal}{\texttt{CommonName}} and \textcolor{teal}{\texttt{AtcoAreaCode}} are retrieved.
+    
+    \item \textbf{\textcolor{teal}{Binary files organised for direct access}} are used to reduce processing time and improve efficiency. Instances of objects are stored directly in binary in the local directory such that reusing them is possible without having to reconstruct them.
+    
+    \\ It is, for example, used to store the aforementioned \texttt{\textcolor{olive}{KDTree}} as a binary object in \textcolor{teal}{\texttt{microservices/} \textcolor{teal}{\texttt{Location\_Service/locality.py}}}. This \texttt{\textcolor{olive}{KDTree}} can then be traversed to find the closest node. To prevent having to re-build the tree, which takes up to 20 seconds of computing time on my computer, the computed tree is stored in the local directory and directly accessed on subsequent queries.
+
+    \item \textbf{\textcolor{teal}{Matrices and Vectors}} are used to manipulate and store spatial information within our application. 
+
+    \\ For example, the user \texttt{(latitude, longitude)} coordinate pair is stored as a two-dimensional vector. This is then multiplied with a rotation matrix and translation vector to convert it into a \texttt{(eastings, northings)} coordinate pair. The detailed implementation can be found in section \ref{section:algorithm:coordinate_transformation_algorithm}.
+
+    \\ In our program, vectors are implemented as a one-dimensional \texttt{numpy} array, whilst matrices are represented as a two-dimensional \texttt{numpy} array, e.g., 
+
+    \begin{verbatim}
+        R = np.array([[1 + s, -r_z, r_y], 
+                      [r_z, 1 + s, -r_x],
+                      [-r_y, r_x, 1 + s]])
+        T = np.array([t_x, t_y, t_z])
+    \end{verbatim}
+    \vspace{-30pt}
+    \item \textcolor{teal}{\textbf{Lists and Dictionaries}} are used throughout the application to store information such as bus arrival times and bus stop \textcolor{teal}{\texttt{AtcoCode}}. 
+\end{itemize}
+
+
+\subsubsection{Timetable Dictionaries}
+Upon executing algorithm \ref{design:algorithm:parsing_timetable} to generate a bus timetable, the data is modelled as a Python dictionary and passed between classes for processing. 
+
+This dictionary-based approach is particularly useful because \texttt{vehicleID}s and \texttt{bus\_stop\_ref} are parsed as a list. Thus allow us to iterate through these list and efficiently retrieve the corresponding information from the timetable dictionary using each element as key. The program can thus dynamically navigate the data structure, making lookups and modifications seamless across different layers of our application.
+
+The schema for the timetable dictionary is illustrated in the excerpt below: 
+
+\begin{lstlisting}[language=Python]
+{'closest_stops': {[
+        '210021504640':{'CommonName': 'Drakes Drive', 'Longitude': -0.312469, 'Latitude': 51.737484},
+        '210021507200': {'CommonName': 'Drakes Drive', 'Longitude': -0.313147, 'Latitude': 51.737575}} ...
+    ],
+'timetables':{
+    'inbound': [
+        {
+            'arrival_time': '09:00',
+            'arrival_times_vector': ['07:25', '07:26', '07:27', ... '09:43', '09:45', '09:46', '09:48'],
+            'stop_points': ['210021500700', '210021500460', '210021500520', '210021500526',...],
+            'major_stops': [True, False, True, False... False, True],
+            'operator_info': {'tkt_oid': {'NationalOperatorCode': 'RRTR', 'OperatorShortName': 'Red Rose Travel'}},
+            'offsets': -1}, 
+        {
+            ...}
+        ... ],
+    'outbound': [{...}, ...]
+'stop_points': {
+        '210021500561': {'CommonName': 'Broadstone Road', 'Longitude': -0.338536, 'Latitude': 51.804244},
+        '210021500700': {'CommonName': 'The Plough and Harrow PH', 'Longitude': -0.34512, 'Latitude': 51.80743},
+    ... }
+'remarks': None}
+}
+\end{lstlisting}
+\begin{itemize}[itemsep=0.5pt, topsep=0.5pt, leftmargin=20pt]
+    \item \textbf{Major, high-level information} such as \texttt{closest\_stops}, \texttt{timetables} and \texttt{remarks} are the only keys in the \blhighlight{dictionary}.
+    \item The \texttt{timetables} key holds a \blhighlight{nested dictionary}, where the name of each direction, such as \texttt{inbound} serve as a key.
+    \item Each direction's timetable holds a \blhighlight{list of dictionaries}, each representing one service, containing
+    \begin{itemize}[itemsep=0.5pt, topsep=1pt, bottomsep=1pt]
+        \item \texttt{arrival\_time} - a \blhighlight{string} specifying the time at which the next immediate service arrives at the \texttt{closest\_stops}.
+        \item \texttt{arrival\_times\_vector} - a \blhighlight{list} of the arrival time at each stop along \texttt{stop\_points}.
+        \item \texttt{stop\_points} - an \blhighlight{ordered list} of bus stops for the service.
+        \item \texttt{major\_stops} - a \blhighlight{list} of \blhighlight{boolean}, indicating whether each \texttt{stop} in \texttt{stop\_points} is a major stop.
+        \texttt{offsets} - an \blhighlight{integer} specifying how relevant that service is to the user. The closer the offset is to $0$, the more relevant the service is.
+    \end{itemize}
+    \item The \texttt{stop\_points} corresponds to another \blhighlight{nested dictionary}, where details of each \texttt{stop\_point\_ref} referred to in \texttt{stop\_points} are specified.
+\end{itemize}
+
+Since the actual \texttt{ID} values are used as keys, more descriptive identifiers, such as `stop\_id', are required when the program passing the data to the frontend using JSON. Thus, the class \texttt{OutputDictionaryTransformer} (see Page \pageref{code:busLocationServiceEndpoint}) is written to convert such dictionaries into a JSONable format.
+
+\subsubsection{Bus Location Dictionaries}
+Similar dictionary structures are held for bus locations as illustrated in the excerpt below.
+\begin{lstlisting}[language=Python]
+[
+    {'offsets': 0,
+        'route_link': ['210021504950', '210021504955'],
+        'nearest_stops': [
+            {'CommonName': 'High Street', 'Longitude': -0.293261, 'Latitude': 51.720662}, {'CommonName': 'Caledon Road', 'Longitude': -0.296656, 'Latitude': 51.719704}
+        ],
+        'status': 'late', 
+        'time_difference': 6}, 
+    {'offsets': 1, 
+    ...} ...
+]
+\end{lstlisting}
+
+Here, bus locations are represented as a \blhighlight{list of dictionary}. Iterating through the list, each vehicle dictionary holds the attributes
+\begin{itemize}[itemsep=0.5pt, topsep=1pt, bottomsep=1pt]
+    \item \texttt{offsets} - an \blhighlight{integer} corresponding to a service in the `\textbf{Timetable Dictionaries}', indicating which service that vehicle is associated with 
+    \item \texttt{route\_link} - a \blhighlight{list} of two \blhighlight{strings}, corresponding to the \texttt{stop\_point\_ref} of the two adjacent stops along the route the bus is currently in between
+    \item \texttt{nearest\_stops} - a \blhighlight{list of dictionaries}, each containing:
+    \begin{itemize}[itemsep=0.5pt, topsep=1pt, bottomsep=1pt]
+        \item \texttt{CommonName} - a \blhighlight{string} specifying the name of the bus stop.
+        \item \texttt{Longitude} - a \blhighlight{float} representing the longitude of the stop.
+        \item \texttt{Latitude} - a \blhighlight{float} representing the latitude of the stop.
+    \end{itemize}
+    \item \texttt{status} - a \blhighlight{string} indicating the current status of the service, take the values `\texttt{early}', `\texttt{on time}' or `\texttt{late}'.
+    \item \texttt{time\_difference} - an \blhighlight{integer} representing the delay in minutes.
+\end{itemize}

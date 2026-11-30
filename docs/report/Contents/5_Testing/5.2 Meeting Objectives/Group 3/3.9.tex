@@ -1,0 +1,54 @@
+\testTitle{
+    27
+    }
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|p{0.12\linewidth}|>{\raggedright\arraybackslash}p{0.31\linewidth}|>{\raggedright\arraybackslash}p{0.18\linewidth}|>{\raggedright\arraybackslash}p{0.31\linewidth}|} 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test No.} & 
+            \newTest
+        & \cellcolor{teal!40}\textbf{Objective No.} & 
+            \testReq
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Purpose} & \multicolumn{3}{p{0.72\linewidth}|}{
+            Be able to maintain a hash table allowing direct access to bus stop information from \texttt{atco\_code}
+        } \\ \hline 
+        \cellcolor{teal!40}\textbf{Test Type} & \cellcolor{olive!25}\textbf{Typical Data} & \cellcolor{olive!25}\textbf{Boundary Data} & \cellcolor{olive!25}\textbf{Erroneous Data} \\ 
+        \hline 
+        \cellcolor{teal!40}\textbf{Test Data} & 
+            Getting stop points which are inserted into the Hash Table beforehand
+        & 
+            \nav        
+        & 
+            Getting stop points which are not in the Hash Table                        
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Expected Result} & 
+            Stop point information are returned 
+        & 
+            \nav
+        & 
+            Error message outputted, with \texttt{None} returned
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Actual Result} & 
+            As above 
+        & 
+            \nav
+        & 
+            As above
+        \\ \hline 
+        \cellcolor{teal!40}\textbf{Met} & 
+            \met 
+        & 
+            \nav
+        & 
+            \met
+        \\ \hline
+    \end{tabular}
+\end{table}    
+
+\nded{28}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Images//Testing//Group 3/testing:grp3:3.10:stop_points_hash_table.png}
+\end{figure}

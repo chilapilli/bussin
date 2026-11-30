@@ -1,0 +1,27 @@
+\begin{figure}[h]
+    \centering
+    \begin{tikzpicture}[node distance=1cm, auto]
+        % Define block styles
+        \tikzstyle{parent} = [rectangle, minimum width=3.5cm, minimum height=1.2cm, text centered, draw=black, fill=blue!20, font=\sffamily]
+        \tikzstyle{child} = [rectangle, minimum width=3.5cm, minimum height=1.2cm, text centered, draw=black, fill=orange!30, font=\sffamily]
+        \tikzstyle{arrow} = [thick,->,>=stealth]
+        
+        % Define nodes
+        \node (parent) [parent] {Bussin};
+        
+        % Position child nodes equidistantly below the parent
+        \node (child1) [child, below left of=parent, xshift=-6cm, yshift=-1.5cm] {User Location Service};
+        \node (child2) [child, below left of=parent, xshift=-1.5cm, yshift=-1.5cm] {Bus Location Service};
+        \node (child3) [child, below right of=parent, xshift=1.5cm, yshift=-1.5cm] {Timetable Service};
+        \node (child4) [child, below right of=parent, xshift=6cm, yshift=-1.5cm] {Frontend Service};
+        
+        % Draw vertical arrows
+        \draw [arrow] (parent.south) -- ++(0,-0.4) -| (child1.north);
+        \draw [arrow] (parent.south) -- ++(0,-0.4) -| (child2.north);
+        \draw [arrow] (parent.south) -- ++(0,-0.4) -| (child3.north);
+        \draw [arrow] (parent.south) -- ++(0,-0.4) -| (child4.north);
+    \end{tikzpicture}
+    \captionsetup{labelfont=bf, labelsep=period}
+    \caption{\textbf{Feature Groups, Bussin}}
+    \label{chart:design:feature_groups}
+\end{figure}

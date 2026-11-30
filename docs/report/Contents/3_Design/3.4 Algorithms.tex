@@ -1,0 +1,347 @@
+\section{Mathematical Algorithms}
+
+Within our application, two parts primarily rely on mathematical algorithms. 
+
+\subsection{Vector Prefix Sum Algorithm}\label{section:design:algorithm:vector_prefix_sum_algorithm}
+
+\subsubsection{Motivation}
+When using the \texttt{BODS API} to retrieve bus timetable information, datasets often only provide a \texttt{Departu-} \texttt{reTime}, that is the time at which buses are scheduled to leave the origin. Meanwhile, a \verb|route| is broken down into \verb|journeyPatternSections|, which are further broken down into \verb|routeSections| which in itself is composed of different \verb|routeLink|s. Each \verb|routeLink| specifies the time it takes for a bus to traverse between two bus stops. 
+
+Let's illustrate this with the following example, and the algorithm we used to compute the timetable.
+
+\textit{An excerpt from an XML file retrieved from the OBDS API for TFL bus service 258 operating from South Harrow to Watford Junction is given as follows:} \\
+
+\hline
+\small 
+
+\begin{lstlisting}[language=XML, label={design:algorithms:xml_example:timetable_file}, basicstyle=\ttfamily\scriptsize] 
+    <JourneyPatternSections>
+    ...
+        <JourneyPatternSection id="JPS_49-258-_-y05-60977-93-O-1">
+			<JourneyPatternTimingLink id="JPL_49-258-_-y05-60977-93-O-1-1">
+				<From SequenceNumber="1">
+					<Activity>pickUp</Activity>
+					<StopPointRef>210021903896</StopPointRef>
+					<TimingStatus>PTP</TimingStatus>
+				</From>
+				<To SequenceNumber="2">
+					<Activity>pickUpAndSetDown</Activity>
+					<StopPointRef>210021901760</StopPointRef>
+					<TimingStatus>OTH</TimingStatus>
+				</To>
+				<RouteLinkRef>RL_49-258-_-y05-60977-O-1-1</RouteLinkRef>
+				<RunTime>PT1M10S</RunTime>
+			</JourneyPatternTimingLink>
+			<JourneyPatternTimingLink id="JPL_49-258-_-y05-60977-93-O-1-2">
+				<From SequenceNumber="2">
+					<Activity>pickUpAndSetDown</Activity>
+					<StopPointRef>210021901760</StopPointRef>
+					<TimingStatus>OTH</TimingStatus>
+				</From>
+				<To SequenceNumber="3">
+					<Activity>pickUpAndSetDown</Activity>
+					<StopPointRef>210021902040</StopPointRef>
+					<TimingStatus>PTP</TimingStatus>
+				</To>
+				<RouteLinkRef>RL_49-258-_-y05-60977-O-1-2</RouteLinkRef>
+				<RunTime>PT50S</RunTime>
+			</JourneyPatternTimingLink> 
+            ...
+        </JourneyPatternSections>
+        ...
+    	<StandardService> 
+				<Origin>Watford Junction Railway Station</Origin>
+				<Destination>South Harrow Bus Station</Destination>
+				<JourneyPattern id="JP_49-258-_-y05-60977-93-O-1">
+					...
+					<RouteRef>R_49-258-_-y05-60977-O-1</RouteRef>
+					<JourneyPatternSectionRefs>
+                        JPS_49-258-_-y05-60977-93-O-1
+                    </JourneyPatternSectionRefs>
+				</JourneyPattern> 
+            ...
+        </StandardServices>
+    ...
+    <VehicleJourneys> 
+		<VehicleJourney SequenceNumber="67">
+			<PrivateCode>tfl-49-258-_-y05-60977-1-Sa</PrivateCode>
+			<DestinationDisplay>South Harrow</DestinationDisplay>
+			<OperatorRef>OId_LU</OperatorRef>
+            </DaysOfNonOperation>
+			...
+						<DateRange>
+							<StartDate>2022-06-18</StartDate>
+							<EndDate>2022-06-18</EndDate>
+						</DateRange>
+			...
+					</DaysOfNonOperation>
+				</SpecialDaysOperation>
+				<BankHolidayOperation>
+					<DaysOfOperation>
+						<GoodFriday />
+					</DaysOfOperation>
+					<DaysOfNonOperation>
+						<ChristmasDay />
+						...
+						<NewYearsEve />
+					</DaysOfNonOperation>
+				</BankHolidayOperation>
+			</OperatingProfile>
+			<VehicleJourneyCode>VJ_49-258-_-y05-60977-1-Sa</VehicleJourneyCode>
+			<ServiceRef>UZ000LUTD:258</ServiceRef>
+			<LineRef>LUTD:UZ000LUTD:258:258</LineRef>
+			<JourneyPatternRef>JP_49-258-_-y05-60977-93-O-1</JourneyPatternRef>
+			<DepartureTime>05:25:00</DepartureTime>
+		</VehicleJourney> 
+        ...       
+\end{lstlisting}
+\hline 
+\normalsize
+
+\boxed{\textbf{{To generate a timetable for this service, we}}}
+\begin{enumerate}
+    \item Go to the \verb|<VehicleJourney>| container using \verb|<LineRef>| as key to retrieve a particular vehicle journey. In our example, say the service \verb|UZ000LUTD:258| with a \verb|DepartureTime| of \verb|05:25:00|. Store a list of the \verb|JourneyPatternRef| that it takes 
+    \item For each \verb|JourneyPatternRef|, go to the \verb|<StandardService>| container to find and store the \verb|JourneyPatternSectionRefs|
+    \item For each \verb|JourneyPatternSectionRefs|, go to \verb|<JourneyPatternSections>| container to find the section with the same \verb|id|. Extract the \verb|RunTime| and \verb|StopPointRef| of each stop in sequential order. In our example, store 
+    \begin{itemize}
+        \item \verb|StopPoints = [210021903896, 210021901760, 210021902040...]|
+        \item \verb|RunTimes = [0M0S, 1M10S, 50S...]|
+    \end{itemize}
+    \\ Note that the \verb|StopPointRef| corressponds to the \verb|AtcoCode| stored in our database (fig \ref{fig:design:entity_relationship_diagram}, relation \verb|stop_point_info|). Their \verb|CommonName| and coordinates are retrieved via database calls.
+    \item Compute the \textbf{cumulative sum} of the RunTimes: \verb|RunTimes| become \verb|[0M0S, 1M10S, 2M0S]|.
+    \item Add each element in \verb|RunTimes| to the \verb|DepartureTime| to get a timetable. For our example:
+    \begin{itemize}
+        \item \verb|ArrivalTimes|: \verb|[05:25:00, 05:26:10, 05:27...]|
+        \item \verb|BusStopPoints|: \verb|[210021903896, 210021901760, 210021902040...]|
+    \end{itemize}
+\end{enumerate}
+
+
+
+
+
+With the thousands of bus arrivals to be processed per timetable, we require an efficient algorithm, the \thighlight{Vector Prefix Sum Algorithm}, to efficiently add these arrival time vector to a starting element.
+
+\subsubsection{Pseudocode}
+
+A prefix sum is the cumulative sum of the elements in a vector. For example, given the vector \([1, 2, 3, 4, 5]\), the prefix sum would be \([1, 3, 6, 10, 15]\) (the first element is kept at $1$, the second element is the first plus the second, so  $1+2=3$...). At the index \(i\), the prefix sum of the vector \( [a_0, a_1, \dots, a_n] \) is given by:
+
+\begin{equation}
+    S_i = \sum_{j=1}^{i} a_j \quad \text{for} \quad i \in[1, n]
+\end{equation}
+
+where $n$ is the number of elements in the list.
+
+This algorithm is expressed below as pseudocode. The actual implementation can be found on page \pageref{implementation:3.7}. \\ 
+
+\begin{lstlisting}[language=pseudocode]
+COMPUTING_PREFIX_SUM (INPUT_LIST) DO
+
+    IF NUM OF ELEMENTS IN LIST == 1:
+        RETURN input_list  # BASE CASE, CALL UNTIL ONLY 1 ITEM LEFT
+
+    middle = NUM OF ELEMENTS % 2   # split list into two
+    left_part = input_list[:mid] 
+    right_part = input_list[mid:]
+
+    ASYNCHRONOUSLY DO # PROCESS BOTH HALVES IN PARALLEL
+        left_half = COMPUTE_PREFIX_SUM(left_part)
+        right_half = COMPUTE_PREFIX_SUM(right_part)
+
+    FOR i IN RANGE(0 TO LEN(right_half)): 
+        APPEND right_half[i] TO left_half[-1]
+        
+    RETURN left_half ADDED TO right_half
+\end{lstlisting}
+
+This \texttt{VectorPrefixSum} algorithm provides an efficient way to compute this by recusively breaking the list in half and finding their prefix sums \cite{blelloch_prefix_sum}. 
+
+
+\subsection{Coordinate Transformation Algorithm}\label{section:algorithm:coordinate_transformation_algorithm}
+
+\subsubsection{Rationale}
+
+As mentioned in Section \ref{analysis:initial_modelling:data_sources}, my application processes and stores coordinates in \texttt{Northings} and \texttt{Eastings}, a coordinate system created by projecting the Earth's surface onto a 2D flat grid. Yet the Earth is spherical and spherical coordinates, such as \texttt{latitude}/ \texttt{longitude}, are required by the iOS system at the frontend to specify where individual icons should be placed. Thus I would need a way to project the spherical coordinates supplied onto this 2-D plane and determine the corresponding \texttt{easting/northing} coordinates. Therefore, a \textcolor{teal}{\textbf{coordinate transformation algorithm}} is required.
+
+The World Geodetic System 1984 (WGS84) is a system for specifying geographical coordinates with latitudes and longitudes through an ellipsoidal model, which means it is approximating the Earth as a slightly flattened sphere.
+
+Meanwhile, \texttt{Eastings} and \texttt{Northings} are projections of another coordinate system, OSGB36. OSGB36 is a much older and is primarily used only within Britain. It models the Earth as a more 'squashed' sphere than WSG84\footnote{OSGB36 has a smaller semi-major axis than WSG84.}.
+
+\paragraph{WSG84/ OSGB36 Geodesics Conversion} The algorithm for converting from between these systems involves several steps. Although I do not understand what is happening, I am able to live with it as all I need to do is code this up and get it to work.
+
+First of all, we let $(\phi, \lambda, h)$ represent the latitude, longitude, and height of a point on the WGS84 ellipsoid. We convert the latitude and longitude to radians, then convert these to Cartesian coordinates. This is given by 
+
+\begin{equation}
+    x_\text{wgs84}=(N+h)\cos{\phi}\cos {\lambda}
+\end{equation}
+\begin{equation}
+    y_\text{wgs84}=(N+h)\cos{\phi}\sin {\lambda}
+\end{equation}
+\begin{equation}
+    z_\text{wgs84}=(N-Ne^2_\text{wgs84})+h)\sin {\phi}
+\end{equation}
+
+where the parameter $N$, the prime vertical radius of curvature, and $e^2_\text{wsg84}$, the first square of the first eccentricity under the WSG84 ellipsoid, are given by,
+
+\begin{equation}
+    e^2_\text{wgs84} = 2f_\text{wgs84} - f_\text{wgs84}^2
+\end{equation}
+\begin{equation}
+    N = a_\text{wgs84} / \sqrt{1 - e^2_\text{wgs84}\sin^2(\phi)}
+\end{equation}
+
+The Helmert transformation is applied using matrix multiplication with equation \eqref{eqn:design:helmert_transformation}. 
+
+\[
+\mathbf{R} = 
+\begin{bmatrix}
+    1 + s & -r_z & r_y \\
+    r_z & 1 + s & -r_x \\
+    -r_y & r_x & 1 + s
+\end{bmatrix} \quad 
+\mathbf{T} = \begin{bmatrix} t_x \\ t_y \\ t_z \end{bmatrix}
+\]
+
+The transformation will convert our WGS84 Cartesian coordinates, given in \textbf{$T$}, $(x_{\text{wgs84}}, y_{\text{wgs84}}, z_{\text{wgs84}})$, into OSGB36 Cartesian coordinates $(x_{\text{osgb36}}, y_{\text{osgb36}}, z_{\text{osgb36}})$ if we apply the formula:
+
+\begin{equation}
+{C}_{\text{osgb36}} = \mathbf{T} + \mathbf{R} \cdot \mathbf{C}_{\text{wgs84}}
+\label{eqn:design:helmert_transformation}
+\end{equation}
+
+Here, $\mathbf{C}$ denotes the Cartesian coordinates $(x_\text{wgs84}, y_\text{wgs84}, z_\text{wgs84})$, and $R\cdot C_\text{wgs84}$ represents a matrix multiplication that performs a linear transformation upon the vector \textbf{$C_\text{wgs84}$} with the rotation matrix \textbf{R}.
+
+Table \ref{tab:design:algorithms:constants_for_helmert_projection} gives constants used within this subsection. They are retrieved from on the \href{https://www.ordnancesurvey.co.uk/gps/transformation/}{Ordnance Survey} website. 
+\begin{table}[ht]
+    \centering
+    \captionsetup{font=small, labelfont=bf, labelsep=period}
+    \renewcommand{\arraystretch}{1.2}
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{|p{3.5cm}|p{2.5cm}|p{3.5cm}|p{6.5cm}|}
+        \hline
+        \multicolumn{1}{|c|}{\cellcolor{teal!80}\textcolor{white}{\textbf{Parameter}}} & 
+        \multicolumn{1}{c|}{\cellcolor{teal!80}\textcolor{white}{\textbf{Symbol}}} & 
+        \multicolumn{1}{c|}{\cellcolor{teal!80}\textcolor{white}{\textbf{Value}}} & 
+        \multicolumn{1}{c|}{\cellcolor{teal!80}\textcolor{white}{\textbf{Description}}} \\ \hline
+        \multicolumn{4}{|c|}{\cellcolor{olive!10}\textbf{Helmert Transformation Parameters}} \\ \hline
+        Translation & $t_x, t_y, t_z$ & \begin{tabular}[c]{@{}l@{}} -446.448 m\\ 125.157 m\\ -542.060 m \end{tabular} & Coordinate shifts from WGS84 to OSGB36 \\ \hline
+        Rotation & $r_x, r_y, r_z$ & \begin{tabular}[c]{@{}l@{}} -0.1502"\\ -0.2470"\\ -0.8421" \end{tabular} & Rotation angles about coordinate axes \\ \hline
+        Scale difference & $s$ & $20.4894 \times10^{-6}$ & Overall scale adjustment \\ \hline
+        \multicolumn{4}{|c|}{\cellcolor{olive!10}\textbf{WGS84 Parameters}} \\ \hline
+        Semi-major axis & $a_{wsg84}$ & 6378137.0 m & WGS84 equatorial radius \\ \hline
+        Flattening & $f_{wsg84}$ & 1/298.257223 & WGS84 inverse flattening \\ \hline
+    \end{tabular}
+    \caption{\textbf{Constants and Parameters for WSG84/ OSGB36 Geodesics Conversion}}
+    \label{tab:design:algorithms:constants_for_helmert_projection}
+\end{table}
+
+
+\vspace{-30pt}
+\paragraph{Latitude/Longitude to Easting/Northing Conversion}
+
+With \texttt{latitude}/\texttt{longitude} under the OSGB84 system, we first work out the meridional arc \( M \) and transverse radius of curvature. We will then use this and the OSGB36 projection formula to calculate \texttt{easting} and \texttt{northing}.
+
+The formula to calculate the meridional arc $M$ is given by
+
+\begin{equation}
+    \begin{split}
+    M = b f_0 \bigg[
+    \left(1 + n + \frac{5}{4}n^2 + \frac{5}{4}n^3\right)(\phi - \phi_0)  
+    - \left(3n + 3n^2 + \frac{21}{8}n^3\right) \\ \sin(\phi - \phi_0) \cos(\phi + \phi_0) 
+    + \left(\frac{15}{8}n^2 + \frac{15}{8}n^3\right) \sin(2(\phi - \phi_0)) \\ \cos(2(\phi + \phi_0)) 
+    - \frac{35}{24}n^3 \sin(3(\phi - \phi_0)) \cos(3(\phi + \phi_0)) \bigg]
+    \end{split}
+\end{equation}\label{eqn:design:algorithm:meridional_arc}
+
+Substituting this value of $M$ into the formula for the \texttt{Northing} and \texttt{Easting},
+
+\begin{equation}
+    \text{Northing} = N_0 + M + \nu \sin \phi \cos \phi \left( \lambda - \lambda_0 \right)^2
+\end{equation}\label{eqn:design:algorithm:northing}
+
+\begin{equation}
+    \text{Easting} = E_0 + \nu \left( \lambda - \lambda_0 \right) \cos \phi + \frac{\nu}{6} \cos^3 \phi \left( \lambda - \lambda_0 \right)^3 \left( 1 - \tan^2 \phi + \eta^2 \right)
+\end{equation}\label{eqn:design:algorithm:easting}
+
+
+Where \( \nu \) is the transverse radius of curvature, given by 
+
+\begin{equation}
+   \nu = \frac{a f_0}{\sqrt{1 - e^2 \sin^2\phi}}
+\end{equation}\label{eqn:design:algorithm:nu}
+
+and \( \eta \) is the parameter for the meridional arc, given by 
+
+\begin{equation}
+    \eta^2 = \frac{\nu}{\rho} - 1
+\end{equation}\label{eqn:design:algorithm:eta_squared}
+
+with the parameter $\rho$ given by
+
+\begin{equation}
+    \rho = \frac{a f_0(1-e^2)}{(1 - e^2 \sin^2\phi)^{3/2}}
+\end{equation}\label{eqn:design:algorithm:rho}
+
+The constants used in these formulae are given in table \ref{tab:design:lat_long_to_easting_northing_conversion}.
+
+\begin{table}[h]
+    \centering
+    \captionsetup{font=small, labelfont=bf, labelsep=period}
+    \renewcommand{\arraystretch}{1.2}
+    \setlength{\tabcolsep}{4pt}
+    \begin{tabular}{|p{3.5cm}|p{2.5cm}|p{3.5cm}|p{6.5cm}|}
+        \hline
+        \multicolumn{1}{|c|}{\cellcolor{teal}\textcolor{white}{\textbf{Parameter}}} & 
+        \multicolumn{1}{c|}{\cellcolor{teal}\textcolor{white}{\textbf{Symbol}}} & 
+        \multicolumn{1}{c|}{\cellcolor{teal}\textcolor{white}{\textbf{Value}}} & 
+        \multicolumn{1}{c|}{\cellcolor{teal}\textcolor{white}{\textbf{Description}}} \\ \hline
+        \multicolumn{4}{|c|}{\cellcolor{olive!10}\textbf{Projection Parameters}} \\ \hline
+        Scale factor & $f_0$ & $0.9996012717$ & Scale factor on central meridian \\ \hline
+        Central latitude & $\phi_0$ & 49° & Latitude of true origin \\ \hline
+        Central longitude & $\lambda_0$ & -2° & Longitude of true origin \\ \hline
+        False northing & $N_0$ & $-100000$ m & Northing offset \\ \hline
+        False easting & $E_0$ & $400000$ m & Easting offset \\ \hline
+        \multicolumn{4}{|c|}{\cellcolor{olive!10}\textbf{Derived Parameters}} \\ \hline
+        First eccentricity squared & $e^2$ & $1 - \frac{b^2}{a^2}$ & Measure of ellipsoid flattening \\ \hline
+        Third flattening & $n$ & $\frac{a-b}{a+b}$ & Alternative flattening parameter \\ \hline
+        \multicolumn{4}{|c|}{\cellcolor{olive!10}\textbf{OSGB36 Ellipsoid Parameters}} \\ \hline
+        Semi-major axis & $a$ & $6377563.396$ m & Equatorial radius (Airy 1830) \\ \hline
+        Semi-minor axis & $b$ & $6356256.909$ m & Polar radius (Airy 1830) \\ \hline
+        \multicolumn{4}{|c|}{\cellcolor{olive!10}\textbf{Helmert Transformation Parameters}} \\ \hline
+        Translation & $t_x, t_y, t_z$ & \begin{tabular}[c]{@{}l@{}} $-446.448$ m\\ $125.157$ m\\ $-542.060$ m \end{tabular} & Coordinate shifts from WGS84 to OSGB36 \\ \hline
+        Rotation & $r_x, r_y, r_z$ & \begin{tabular}[c]{@{}l@{}} $-0.1502^{''}$\\ $-0.2470^{''}$\\ $ -0.8421^{"}$ \end{tabular} & Rotation angles about coordinate axes \\ \hline
+        Scale difference & $s$ & $20.4894\times10^{-6}$ & Overall scale adjustment \\ \hline
+    \end{tabular}
+    \caption{\textbf{Latitude/Longitude to Easting/Northing Conversion}}
+    \label{tab:design:lat_long_to_easting_northing_conversion}
+\end{table}
+
+\subsubsection{Pseudocode for the Conversion Process}
+
+This algorithm is expressed below as pseudocode. The actual implementation can be found on page \pageref{implementation:1.2:coordinate_conversion}.
+
+\begin{lstlisting}[language=pseudocode]
+class Coordinate_Transformer:
+    function __init__(latitude_longitude_list, easting_northing_list):
+        check if latitude_longitude_list is supplied
+        set iteration to high accuracy level
+
+    function __fetch_missing_data():
+        if both coordinates are provided, no action needed
+        if lat/long is provided and easting/northing is missing:
+            apply _helmert_transform to convert to OSGB36 Cartesian Coordinates
+            Convert Cartesian to easting and northing
+
+    function _helmert_transform(latitude, longitude, h):
+        convert lat/lon to Cartesian (WGS84)
+        apply Helmert matrix to transform to OSGB36
+        convert back to geodetic (OSGB36)
+        return lat, lon, height
+
+    function _latlon_to_osgb36_easting_northing(latitude, longitude):
+        apply Helmert transformation
+        compute easting and northing using OSGB36 projection formulae
+        return easting, northing
+\end{lstlisting}
+
+Formulae used in this subsection have been slightly modified from their original versions at \cite{ordnance_survey_guide_2015}. You could find worked examples can be found in this cited guide.
